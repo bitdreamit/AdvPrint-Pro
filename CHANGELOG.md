@@ -1,6 +1,47 @@
 # Changelog - AdvPrint Pro (Advanced Printer)
 by Bit Dream IT - Innovative Healthcare Solutions
 
+## v3.5.12 - SILENT-PRINT RATE LIMIT CONTROL + AUTO-UPDATE BY DEFAULT (2026-11-22)
+
+The two v3.5.12 features the owner asked for ("ui also controlled ...
+otherwise how controlled" / "extension update auto check ... by own ...
+otherwise normal user cant easly update"):
+
+### Added
+
+- **hookPrintAllow(tabId) is now OWNER-CONTROLLED** (extends the v3.5.11
+  audit S7 fix): the per-tab rate limit for PAGE-triggered silent
+  printing (default unchanged: max 3 jobs / 10 s per tab) is two REAL
+  settings - `hookPrintRateMax` + `hookPrintWindowSec` - with two number
+  fields in Console > Power Switches ("Page-triggered silent print rate
+  limit"). They ride the ext_prefs mirror like every other power key,
+  so every paired browser adopts them within seconds. `EXT_PREF_KEYS`
+  and `managed.json` know the new keys (enterprise pinning possible).
+- **READABLE "rate limited" ERROR**: a page that hits the limit now
+  gets `rate limited - max 3 page-triggered print jobs per 10 s on this
+  tab; wait a few seconds or raise the limit in the Console (Power
+  Switches > Page-triggered silent print rate limit)` instead of the
+  old short refusal - the operator SEES why nothing printed. Prints the
+  USER starts (popup, console, selection, screenshot, right-click)
+  never ride this path.
+- **AUTOMATIC EXTENSION UPDATES, ON BY DEFAULT**: manifest.json carries
+  `update_url: http://127.0.0.1:9235/extension/updates.xml` (the hub
+  has served gupdate 2.0 XML + the signed CRX since v3.0.7), so every
+  CRX-installed Chrome/Edge/Brave checks for a newer extension BY
+  ITSELF and installs it. Plus a 6-hourly in-extension update check
+  (chrome.alarms `advprintUpdateCheck` + on startup + on install,
+  `autoUpdate: true` default) that raises a notification with a
+  click-to-update shortcut when the hub serves a higher version - and
+  the new "Automatic extension updates" switch in Console > Power
+  Switches (index 6, ext_prefs mirror) controls the check from the ONE
+  UI. A normal user no longer needs chrome://extensions to get updates.
+
+### Version data
+
+- Full bump 3.5.11 -> 3.5.12 across VERSION.txt, extension/manifest.json
+  (+ update_url), popup.html, api.js, i18n.js, options.html, setup.nsi,
+  deb control, hub VERSION/VERSION_NAME and the console boot fallbacks.
+
 ## v3.5.11 - SECURITY HARDENING (the v3.5.10 source audit fixes) (2026-11-21)
 
 The external audit of the v3.5.10 tree (static review + pytest run)

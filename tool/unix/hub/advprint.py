@@ -96,8 +96,8 @@ if _HUB_DIR not in sys.path:
     sys.path.insert(0, _HUB_DIR)
 
 
-VERSION = "3.5.11"
-VERSION_NAME = ("v3.5.11 (CRX SIGNATURE VERIFIED + LAN ADMIN CONSOLE + IPP:// PRINTER URLS - THE ONE UI console can now be driven from any PC or phone on the SAME NETWORK as the hub (ui_admin_mode=lan, the factory default), with an extra admin_ips allow-list for trusted admin devices on any other network and a self/any mode switch, while the print surface keeps exactly the v3.2.3 Allowed-IPs rules and every remote console session lands in the audit trail. Every printer URL the hub shows for OS/Android manual add now DISPLAYS the ipp:// scheme (ipp://ip:631/ipp/print) that Android's manual-add screen actually accepts - an http:// URL disables its Save button - the hub still SPEAKS plain HTTP/IPP underneath, only the displayed URI changed. NEW IN v3.5.11 - SECURITY HARDENING (THE v3.5.10 SOURCE AUDIT FIXES, APPLIED WITHOUT CHANGING ANY FEATURE): the external audit of the v3.5.10 tree found eight security issues and one API bug - this release applies every fix that can land WITHOUT breaking a single existing client or workflow. (1) Chunked request bodies can no longer bypass MAX_BODY - the chunk-size header must now be 1-8 hex digits (the old int(b'-5',16) accepted a NEGATIVE size that lowered the running total and made rfile.read(-5) read until EOF) and a Transfer-Encoding: chunked request is treated as a LARGE body by the pre-auth gate, so an unauthenticated caller can no longer feed the hub an unbounded stream before the token check (native IPP routes keep their exemption). (2) /print answers auto_queued as a REAL BOOLEAN again (the old `a and b` expression returned the hold-reason STRING when a job was held - typed clients like the Laravel integration got \"auto_queued\": \"printer X is offline...\" - the text now travels in its own held_reason response field). (3) config.json (which holds the API token) is written 0600 via os.open+fsync+os.replace and the data folder is created/tightened 0700, so on a multi-user machine other local users can no longer read the token, plus the Linux user-unit gains NoNewPrivileges + PrivateTmp. (4) Every response now carries Referrer-Policy: no-referrer so token-bearing pages and PDFs cannot leak the hub URL through the Referer header (token_header_only stays opt-in for old installs on purpose - flipping it would break existing QR /send links). (5) Raw CUPS printing spools through tempfile.mkstemp instead of the predictable advprint-raw-<pid>.prn that every raw job in the process SHARED (two concurrent raw jobs raced on one filename and a shared /tmp allowed a symlink pre-create), deleted in finally. (6) A web page can no longer feed paper to the printer without a real user gesture - the window.print hook now requires navigator.userActivation.isActive and the service worker adds a per-tab rate limit (max 3 print jobs / 10 s), while Ctrl+P keeps working because it IS a user gesture. (7) db_update() validates UPDATE column names against a JOB_UPDATE_COLUMNS allow-list (values were always parameterised - this removes the identifier foot-gun for future callers). (8) The no-op identity placeholder that only looked like escaping is gone from the console and the signing key folder is now git-ignored (key rotation + history purge remain an explicit owner decision - documented in RELEASE-NOTES-v3.5.11.md). KEEPS the v3.5.10 ONE POWER SWITCH (POPUP + CONSOLE + OPTIONS = THE SAME SWITCH): the popup master switch could turn itself back ON - it wrote only the browser\'s local storage while the hub sync copied the STALE console value back over it on the 5-minute alarm, and the hub never even learned about popup changes (popup switch and console switch performed DIFFERENT operations). Fixed in depth: every local power-key change is PUSHED into the hub ext_prefs mirror within a second (debounced, full-object POST that preserves print_defaults) and retried every minute / on popup open / on startup while the hub is offline, adoption SKIPS the stale hub copy while a local push is pending (last writer wins - nothing flips itself back any more), a fast 1-minute ext-pref sync alarm plus getCfg-sync and a popup storage listener make every flip visible on every other surface within seconds, and the Queue tab status card is LIVE now (it was static demo HTML - Queue mode ON / hub #2047 hardcoded - so the Queue-mode switch had no visible effect anywhere; it now renders the real queueMode + the real pause state + the real printing count on every poll). Keeps the v3.5.9 UNBREAKABLE DEB BUILD (SCANNER-PROOF STAGING), the v3.5.8 REAL WINDOW BUTTONS + BRAND + TAB MEMORY console and the v3.5.7 SILENT WINDOWS guarantee: CREATE_NO_WINDOW on every helper the hub launches, zero flicker. Keeps the full v3.5.5 build kit: build.cmd / scripts/build-all.py packs the CRX with the stable key, syncs + Chrome-verifies every embedded copy, builds the extension zip, a WSL-free pure-Python DEB and the NSIS Setup EXE, and hard-fails on any missing source file, any drifted unix/windows twin copy or any setup.nsi File reference that does not resolve.")
+VERSION = "3.5.12"
+VERSION_NAME = ("v3.5.12 (CRX SIGNATURE VERIFIED + LAN ADMIN CONSOLE + IPP:// PRINTER URLS - THE ONE UI console can now be driven from any PC or phone on the SAME NETWORK as the hub (ui_admin_mode=lan, the factory default), with an extra admin_ips allow-list for trusted admin devices on any other network and a self/any mode switch, while the print surface keeps exactly the v3.2.3 Allowed-IPs rules and every remote console session lands in the audit trail. Every printer URL the hub shows for OS/Android manual add now DISPLAYS the ipp:// scheme (ipp://ip:631/ipp/print) that Android's manual-add screen actually accepts - an http:// URL disables its Save button - the hub still SPEAKS plain HTTP/IPP underneath, only the displayed URI changed. NEW IN v3.5.12 - PAGE-TRIGGERED SILENT PRINT RATE LIMIT, OWNER-CONTROLLED + AUTOMATIC EXTENSION UPDATES BY DEFAULT: (1) hookPrintAllow(tabId) is no longer a hardcoded-only guard - the per-tab rate limit for PAGE-triggered silent printing (the v3.5.11 audit S7 protection, defaults unchanged: a web page may start at most 3 silent jobs per 10 seconds per tab) is now TWO REAL SETTINGS (hookPrintRateMax / hookPrintWindowSec) that the owner tunes in Console > Power Switches (\"Page-triggered silent print rate limit\", two number fields: max jobs + window seconds); they ride the ext_prefs mirror like every other power key, so every paired browser adopts them within seconds, and a page that hits the limit now gets a READABLE \"rate limited - max 3 page-triggered print jobs per 10 s on this tab; wait a few seconds or raise the limit in the Console\" error instead of a silent refusal - the POS / dashboard operator SEES why nothing printed and the owner knows exactly which field to raise. Prints the USER starts (popup, console, selection, screenshot, right-click) never ride this path and are never rate-limited. (2) AUTOMATIC EXTENSION UPDATES - ON BY DEFAULT: manifest.json now carries update_url -> http://127.0.0.1:9235/extension/updates.xml (the hub has served the gupdate 2.0 XML + the signed CRX since v3.0.7), so every CRX-installed Chrome/Edge/Brave checks for a newer AdvPrint extension BY ITSELF on Chrome's own schedule and installs it without any user action; on top of that the service worker gains a 6-hourly update check (chrome.alarms + on startup + on install, ON by default, the new \"Automatic extension updates\" switch in Console > Power Switches, managed deployments can pin it via managed.json) that raises a notification with a click-to-update shortcut the moment the hub serves a higher version - a normal user no longer has to know what chrome://extensions is to receive the fixed extension (\"otherwise normal user cant easly update\"). KEEPS the v3.5.11 SECURITY HARDENING (THE v3.5.10 SOURCE AUDIT FIXES, APPLIED WITHOUT CHANGING ANY FEATURE): the external audit of the v3.5.10 tree found eight security issues and one API bug - this release applies every fix that can land WITHOUT breaking a single existing client or workflow. (1) Chunked request bodies can no longer bypass MAX_BODY - the chunk-size header must now be 1-8 hex digits (the old int(b'-5',16) accepted a NEGATIVE size that lowered the running total and made rfile.read(-5) read until EOF) and a Transfer-Encoding: chunked request is treated as a LARGE body by the pre-auth gate, so an unauthenticated caller can no longer feed the hub an unbounded stream before the token check (native IPP routes keep their exemption). (2) /print answers auto_queued as a REAL BOOLEAN again (the old `a and b` expression returned the hold-reason STRING when a job was held - typed clients like the Laravel integration got \"auto_queued\": \"printer X is offline...\" - the text now travels in its own held_reason response field). (3) config.json (which holds the API token) is written 0600 via os.open+fsync+os.replace and the data folder is created/tightened 0700, so on a multi-user machine other local users can no longer read the token, plus the Linux user-unit gains NoNewPrivileges + PrivateTmp. (4) Every response now carries Referrer-Policy: no-referrer so token-bearing pages and PDFs cannot leak the hub URL through the Referer header (token_header_only stays opt-in for old installs on purpose - flipping it would break existing QR /send links). (5) Raw CUPS printing spools through tempfile.mkstemp instead of the predictable advprint-raw-<pid>.prn that every raw job in the process SHARED (two concurrent raw jobs raced on one filename and a shared /tmp allowed a symlink pre-create), deleted in finally. (6) A web page can no longer feed paper to the printer without a real user gesture - the window.print hook now requires navigator.userActivation.isActive and the service worker adds a per-tab rate limit (max 3 print jobs / 10 s), while Ctrl+P keeps working because it IS a user gesture. (7) db_update() validates UPDATE column names against a JOB_UPDATE_COLUMNS allow-list (values were always parameterised - this removes the identifier foot-gun for future callers). (8) The no-op identity placeholder that only looked like escaping is gone from the console and the signing key folder is now git-ignored (key rotation + history purge remain an explicit owner decision - documented in RELEASE-NOTES-v3.5.11.md). KEEPS the v3.5.10 ONE POWER SWITCH (POPUP + CONSOLE + OPTIONS = THE SAME SWITCH): the popup master switch could turn itself back ON - it wrote only the browser\'s local storage while the hub sync copied the STALE console value back over it on the 5-minute alarm, and the hub never even learned about popup changes (popup switch and console switch performed DIFFERENT operations). Fixed in depth: every local power-key change is PUSHED into the hub ext_prefs mirror within a second (debounced, full-object POST that preserves print_defaults) and retried every minute / on popup open / on startup while the hub is offline, adoption SKIPS the stale hub copy while a local push is pending (last writer wins - nothing flips itself back any more), a fast 1-minute ext-pref sync alarm plus getCfg-sync and a popup storage listener make every flip visible on every other surface within seconds, and the Queue tab status card is LIVE now (it was static demo HTML - Queue mode ON / hub #2047 hardcoded - so the Queue-mode switch had no visible effect anywhere; it now renders the real queueMode + the real pause state + the real printing count on every poll). Keeps the v3.5.9 UNBREAKABLE DEB BUILD (SCANNER-PROOF STAGING), the v3.5.8 REAL WINDOW BUTTONS + BRAND + TAB MEMORY console and the v3.5.7 SILENT WINDOWS guarantee: CREATE_NO_WINDOW on every helper the hub launches, zero flicker. Keeps the full v3.5.5 build kit: build.cmd / scripts/build-all.py packs the CRX with the stable key, syncs + Chrome-verifies every embedded copy, builds the extension zip, a WSL-free pure-Python DEB and the NSIS Setup EXE, and hard-fails on any missing source file, any drifted unix/windows twin copy or any setup.nsi File reference that does not resolve.")
 FULL_BRAND = ("AdvPrint Pro (Advanced Printer) by "
               "Bit Dream IT - Innovative Healthcare Solutions")
 BRANDING = ("AdvPrint Pro (Advanced Printer) - Version %s - by "
@@ -10624,7 +10624,7 @@ html[data-frame="flush"] .window{max-width:none;border-radius:0;border:none;box-
             <div class="stat g"><div class="d">7d 17 ok / 1 fail</div><div class="v">94.7%</div><div class="l">Success Rate</div></div>
             <div class="stat w"><div class="d">live</div><div class="v">4</div><div class="l">In Queue</div></div>
             <div class="stat r"><div class="d">1 offline</div><div class="v">3/4</div><div class="l">Printers Ready</div></div>
-            <div class="stat"><div class="d">hub</div><div class="v">v3.5.11</div><div class="l">Version</div></div>
+            <div class="stat"><div class="d">hub</div><div class="v">v3.5.12</div><div class="l">Version</div></div>
           </div>
 
           <!-- v3.2.3: the Quick-actions card is GONE - all six of its
@@ -11315,13 +11315,17 @@ https://reports.example.com/*</textarea>
               <div class="tgl"><span class="sw"><span class="switch on"></span></span>
                 <div><b>Auto-print rules (silent background printing)</b><p>The power switch for every rule in the Rules tab. OFF (paused) = NO rule auto-prints; manual prints keep working.</p></div></div>
               <div class="tgl"><span class="sw"><span class="switch on"></span></span>
-                <div><b>Intercept window.print() (web app prints go silent)</b><p>Web apps (Odoo, POS, dashboards) that call window.print() print silently through the hub instead of opening the dialog. Also intercepts Ctrl+P / Cmd+P.</p></div></div>
+                <div><b>Intercept window.print() (web app prints go silent)</b><p>Web apps (Odoo, POS, dashboards) that call window.print() print silently through the hub instead of opening the dialog. Also intercepts Ctrl+P / Cmd+P. v3.5.12: a real user gesture is required and page-triggered prints are rate-limited (default 3 jobs / 10 s per tab &#8212; the limit fields below tune it; at the limit the page gets a readable &#34;rate limited&#34; error, never a silent refusal).</p></div></div>
               <div class="tgl"><span class="sw"><span class="switch"></span></span>
                 <div><b>Debug mode — find problems fast</b><p>ON = the extension reports every error to the hub and the hub logs verbosely. Open the Debug tab to see WHEN / WHY / WHERE printing fails.</p></div></div>
               <div class="tgl"><span class="sw"><span class="switch on"></span></span>
                 <div><b>Retry when the hub comes back</b><p>If the hub is offline, jobs are kept in the browser and sent automatically as soon as the hub answers again (checked every minute).</p></div></div>
               <div class="tgl"><span class="sw"><select class="inp" style="min-width:110px"><option>Automatic</option><option>English</option><option>&#2476;&#2494;&#2434;&#2455;&#2509;&#2482;&#2494;</option></select></span>
                 <div><b>UI language</b><p>English or &#2476;&#2494;&#2434;&#2455;&#2509;&#2482;&#2494; for the extension pages and notifications. "Automatic" follows the browser language.</p></div></div>
+              <div class="tgl"><span class="sw"><input type="number" id="hookRateMax" class="inp" min="1" max="60" step="1" value="3" style="width:74px;padding:4px 6px">&nbsp;<span style="color:var(--muted);font-size:12px">jobs /</span>&nbsp;<input type="number" id="hookRateWin" class="inp" min="1" max="600" step="1" value="10" style="width:74px;padding:4px 6px">&nbsp;<span style="color:var(--muted);font-size:12px">s per tab</span></span>
+                <div><b>Page-triggered silent print rate limit (v3.5.12)</b><p>A web page that calls window.print() may start at most <b>3 silent jobs per 10 seconds per tab</b> (the audited default, shown here &#8212; raise or lower it and every paired browser follows within seconds). Beyond the limit the page gets a <b>readable "rate limited" error</b> instead of a silent refusal. Prints <b>you</b> start (popup, console, selection, screenshot, right-click) are never rate-limited.</p></div></div>
+              <div class="tgl"><span class="sw"><span class="switch on"></span></span>
+                <div><b>Automatic extension updates (v3.5.12 &#8212; ON by default)</b><p>The extension checks the hub every 6 hours and Chrome checks the manifest update_url on its own schedule; when the hub serves a newer CRX it installs automatically (policy installs silently, drag-and-drop with one click) and a notification with a click-to-update shortcut appears. A normal user never has to open chrome://extensions to get the fixed extension. OFF stops only the in-extension 6-hourly check.</p></div></div>
             </div>
           </div>
           <div class="note">These switches are <b>THE SAME switches</b> as the extension popup and the Options page — one shared setting, one source of truth. Flip a switch anywhere and it is saved <b>instantly</b>: the Console, the popup and every paired Chrome/Edge follow within <b>seconds</b>, and the last flip always wins — nothing flips itself back.</div>
@@ -14039,7 +14043,7 @@ function renderExt(audit){
     rows.slice(0, 6).forEach(function(r2){
       var tr = tmpl.cloneNode(true), td = tr.querySelectorAll("td");
       td[0].innerHTML = "<b>" + esc(r2.who) + "</b>";
-      td[1].textContent = "v" + (BOOT.version || "3.5.11");
+      td[1].textContent = "v" + (BOOT.version || "3.5.12");
       td[2].textContent = r2.at ? r2.at.slice(11, 19) : "\u2014";
       td[3].innerHTML = '<span class="chip ok"><span class="d"></span>PAIRED</span>';
       tbl.appendChild(tr);
@@ -14061,7 +14065,7 @@ function renderExt(audit){
       m2.textContent = BASE + "/extension/updates.xml";
   });
   var crxChip = document.querySelector("#p-extension .frow .chip.ok");
-  if (crxChip) crxChip.innerHTML = '<span class="d"></span>CRX v' + (BOOT.version || "3.5.11") + " READY";
+  if (crxChip) crxChip.innerHTML = '<span class="d"></span>CRX v' + (BOOT.version || "3.5.12") + " READY";
   /* v3.2.8 STALE-CRX GUARD: ask the hub which package it really
    * serves (/extension/info is open, no token). Older than the hub
    * itself -> Chrome never updates -> browsers keep the old bugs.
@@ -14270,7 +14274,7 @@ async function renderUpdate(res){
    full-page /docs stays available via the "Full guide page" button.
    ============================================================ */
 function docsHtml(){
-  var v = esc(BOOT.version || "3.5.11");
+  var v = esc(BOOT.version || "3.5.12");
   var ip = esc(BOOT.lan_ip || location.hostname || "127.0.0.1");
   var port = esc(String(BOOT.port || location.port || "9235"));
   var base = "http://" + ip + ":" + port;
@@ -15200,7 +15204,17 @@ function extPrefsFromPanels(){
     closeAfterPrint: swOn(1, "#p-browser"),
     failFallback: fbSel ? (getSel(fbSel).indexOf("Open the URL") >= 0 ? "tab" : "none") : null,
     contextMenu: swOn(2, "#p-browser"),
-    badge: swOn(3, "#p-browser")
+    badge: swOn(3, "#p-browser"),
+    /* v3.5.12: page-triggered silent print rate limit + auto-update
+       ride the SAME ext_prefs mirror - the extension adopts them
+       1:1 (background.js EXT_PREF_KEYS). null = key untouched. */
+    hookPrintRateMax: (function(){ var e = document.getElementById("hookRateMax");
+      var v = e ? parseInt(e.value, 10) : NaN;
+      return (v >= 1 && v <= 60) ? v : null; })(),
+    hookPrintWindowSec: (function(){ var e = document.getElementById("hookRateWin");
+      var v = e ? parseInt(e.value, 10) : NaN;
+      return (v >= 1 && v <= 600) ? v : null; })(),
+    autoUpdate: swOn(6, "#p-power")
   };
 }
 async function saveExtPrefs(){
@@ -15212,6 +15226,7 @@ async function saveExtPrefs(){
     /* v3.2.2: saved -> the poll may refresh the switches again */
     Object.keys(dirtyKeys).forEach(function(k){
       if (k.indexOf("#p-power") === 0 || k.indexOf("#p-browser") === 0) delete dirtyKeys[k]; });
+    delete dirtyKeys["hookRateMax"]; delete dirtyKeys["hookRateWin"];   /* v3.5.12 */
     toast("Power/Browser switches saved \u2014 the popup and every paired browser adopt them within seconds", "ok");
     poll();
   } catch (e) { toast("Save failed: " + e.message, "err"); }
@@ -15229,6 +15244,14 @@ function renderExtPrefs(prefs){
   setSw("#p-power", 3, prefs.hookPrint);
   setSw("#p-power", 4, prefs.debugMode);
   setSw("#p-power", 5, prefs.retryOffline);
+  /* v3.5.12: rate-limit fields + automatic-update switch */
+  var rm = document.getElementById("hookRateMax");
+  if (rm && prefs.hookPrintRateMax !== null && prefs.hookPrintRateMax !== undefined
+      && !dirtyKeys["hookRateMax"]) rm.value = prefs.hookPrintRateMax;
+  var rw = document.getElementById("hookRateWin");
+  if (rw && prefs.hookPrintWindowSec !== null && prefs.hookPrintWindowSec !== undefined
+      && !dirtyKeys["hookRateWin"]) rw.value = prefs.hookPrintWindowSec;
+  setSw("#p-power", 6, prefs.autoUpdate);
   setSw("#p-browser", 0, prefs.autoPrintAllPdfs);
   setSw("#p-browser", 1, prefs.closeAfterPrint);
   setSw("#p-browser", 2, prefs.contextMenu);
@@ -15510,6 +15533,16 @@ function bindSwitches(){
     }
     swDirty(scope, s);
     swSave(scope);
+  });
+  /* v3.5.12: page-triggered rate-limit fields save through the SAME
+     path as the power switches (debounced saveExtPrefs) */
+  ["hookRateMax", "hookRateWin"].forEach(function(rid){
+    var el = document.getElementById(rid);
+    if (!el) return;
+    el.addEventListener("change", function(){
+      dirtyKeys[rid] = 1;
+      swSave("p-power");
+    });
   });
   /* history inputs dirty flags */
   var hq = document.querySelector("#p-history input.inp");

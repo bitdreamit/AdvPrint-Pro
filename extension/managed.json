@@ -42,6 +42,21 @@
       "type": "boolean",
       "description": "Intercept window.print() calls and route them to the hub"
     },
+    "hookPrintRateMax": {
+      "type": "integer",
+      "default": 3,
+      "description": "v3.5.12 Page-triggered silent print rate limit: max print jobs per window per tab (default 3). User-started prints are never rate-limited."
+    },
+    "hookPrintWindowSec": {
+      "type": "integer",
+      "default": 10,
+      "description": "v3.5.12 The page-triggered rate-limit window in seconds (default 10)."
+    },
+    "autoUpdate": {
+      "type": "boolean",
+      "default": true,
+      "description": "v3.5.12 Automatic extension updates, ON by default: the extension checks the hub every 6 h (/extension/info) and raises a click-to-update notification when a newer CRX is served; Chrome also auto-checks the manifest update_url. Set false only for frozen controlled environments."
+    },
     "autoPrintAllPdfs": {
       "type": "boolean",
       "default": true,

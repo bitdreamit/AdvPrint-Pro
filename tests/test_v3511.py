@@ -58,8 +58,12 @@ def console():
 # ---------------- version coherence 3.5.11 ------------------------------
 
 def test_v3511_hub_version():
-    assert advprint.VERSION == V == "3.5.11"
-    assert advprint.VERSION_NAME.startswith("v3.5.11 (")
+    # v3.5.12: dynamic version (reads VERSION.txt) - the release notes
+    # strings stay asserted, the version number itself must NOT be pinned
+    # or every later bump would break this file (same pattern as
+    # test_v353 / test_v359).
+    assert advprint.VERSION == V
+    assert advprint.VERSION_NAME.startswith("v%s (" % V)
     assert "SECURITY HARDENING" in advprint.VERSION_NAME
     # carried guarantees stay in the release string
     assert "ONE POWER SWITCH" in advprint.VERSION_NAME
@@ -331,7 +335,10 @@ def test_v3511_background_rate_limit():
     assert "const HOOK_PRINT_MAX = 3;" in b
     assert "const HOOK_PRINT_WINDOW_MS = 10000;" in b
     assert "function hookPrintAllow(" in b
-    assert "hookPrintAllow(tab && tab.id != null ? tab.id : -1)" in b
+    # v3.5.12: the call site now passes the CONFIGURABLE limits - the
+    # tab-id expression and the rate-limit call are unchanged in spirit
+    assert "hookPrintAllow(tab && tab.id != null ? tab.id : -1" in b
+    assert "rlMax, rlWin * 1000" in b
 
 
 def test_v3511_extension_js_still_parses():
@@ -384,7 +391,10 @@ def test_v3511_ext_id_stable():
 
 
 def test_v3511_release_notes_exist():
-    p = os.path.join(ROOT, "docs", "RELEASE-NOTES-v%s.md" % V)
+    # v3.5.12: this test documents THE v3.5.11 release notes - the file
+    # name is pinned to 3.5.11 (immutable release history) instead of
+    # following the current VERSION.txt
+    p = os.path.join(ROOT, "docs", "RELEASE-NOTES-v3.5.11.md")
     assert os.path.exists(p)
     body = open(p, encoding="utf-8").read()
     for probe in ("S2", "S4", "S6", "S7", "S8", "B1", "held_reason",

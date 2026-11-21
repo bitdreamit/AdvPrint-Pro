@@ -1,7 +1,7 @@
-AdvPrint Pro (Advanced Printer) v3.5.11 - COMPLETE SOURCE MANIFEST
+AdvPrint Pro (Advanced Printer) v3.5.12 - COMPLETE SOURCE MANIFEST
 by Bit Dream IT - Innovative Healthcare Solutions
 
-This file lists EVERY file in the v3.5.11 source tree (the manifest
+This file lists EVERY file in the v3.5.12 source tree (the manifest
 file itself ships in the zip on top of this count). After extracting
 the source zip you can compare: the number of files and the total
 size must match. If anything on this list is missing from your local
@@ -9,15 +9,15 @@ tree, the build will tell you its exact name - re-extract the full
 source zip. (Build intermediates - dist/, installer/stage/, caches -
 are excluded: build-all.py regenerates them.)
 
-Files: 348   Total bytes: 52160959
+Files: 352   Total bytes: 52237289
 
        112 .gitignore
-    189367 CHANGELOG.md
+    191642 CHANGELOG.md
       2807 INSTALL-FIX.txt
       1068 LICENSE
       2127 README-BUILDKIT.txt
-     86221 README.md
-     16175 START-HERE.txt
+     87244 README.md
+     16972 START-HERE.txt
        108 VERSION.txt
       1464 build.cmd
      25871 docs/API.md
@@ -113,6 +113,7 @@ Files: 348   Total bytes: 52160959
       4389 docs/RELEASE-NOTES-v3.5.1.md
       5694 docs/RELEASE-NOTES-v3.5.10.md
      10078 docs/RELEASE-NOTES-v3.5.11.md
+      8990 docs/RELEASE-NOTES-v3.5.12.md
       7976 docs/RELEASE-NOTES-v3.5.2.md
       6263 docs/RELEASE-NOTES-v3.5.3.md
       5020 docs/RELEASE-NOTES-v3.5.4.md
@@ -167,10 +168,10 @@ Files: 348   Total bytes: 52160959
       4464 docs/store/PRIVACY-POLICY.md
       7808 docs/store/STORE-LISTING-TEXTS.md
       7202 docs/store/privacy-policy.html
-    114062 extension/background.js
+    121912 extension/background.js
      16183 extension/i18n.js
-      4056 extension/managed.json
-      1681 extension/manifest.json
+      4847 extension/managed.json
+      1744 extension/manifest.json
       3072 extension/options.html
       2092 extension/options.js
      17889 extension/popup.html
@@ -196,10 +197,10 @@ Files: 348   Total bytes: 52160959
      73640 prebuilt/AdvPrint-Pro-Crx-3.5.4.zip
      74453 prebuilt/AdvPrint-Pro-Extension-3.5.4.zip
   10178097 prebuilt/AdvPrint-Pro-Setup-3.5.4.exe
-     77137 prebuilt/AdvPrint-Pro.crx
+     79921 prebuilt/AdvPrint-Pro.crx
     363500 prebuilt/advprint-pro_3.5.4_all.deb
      15513 scripts/_popup_harness.html
-     82476 scripts/build-all.py
+     83262 scripts/build-all.py
       8705 scripts/build-all.sh
      15359 scripts/bump_3510.py
      10097 scripts/bump_356.py
@@ -212,6 +213,7 @@ Files: 348   Total bytes: 52160959
       7000 scripts/live_ipp_smoke_v346.py
       6638 scripts/package_3510.py
       7248 scripts/package_3511.py
+      7801 scripts/package_3512.py
       4406 scripts/package_356.py
       5822 scripts/package_357.py
       5822 scripts/package_358.py
@@ -231,6 +233,7 @@ Files: 348   Total bytes: 52160959
       7421 scripts/smoke_v334.py
       8775 scripts/smoke_v3510.py
       7336 scripts/smoke_v3511.py
+      8566 scripts/smoke_v3512.py
       4697 scripts/smoke_v354.py
       4697 scripts/smoke_v355.py
       4697 scripts/smoke_v356.py
@@ -278,7 +281,8 @@ Files: 348   Total bytes: 52160959
       6913 tests/test_v348.py
       9542 tests/test_v351.py
      16745 tests/test_v3510.py
-     15486 tests/test_v3511.py
+     16075 tests/test_v3511.py
+     11037 tests/test_v3512.py
      14389 tests/test_v352.py
       7382 tests/test_v353.py
       9216 tests/test_v354.py
@@ -293,24 +297,24 @@ Files: 348   Total bytes: 52160959
      10079 tool/unix/install-unix.sh
       2018 tool/unix/uninstall-unix.sh
      34810 tool/unix/hub/advprint.ico
-   1164418 tool/unix/hub/advprint.py
-    397962 tool/unix/hub/console.html
+   1169756 tool/unix/hub/advprint.py
+    401329 tool/unix/hub/console.html
       8367 tool/unix/hub/gui_app.py
      10559 tool/unix/hub/service_main.py
      29141 tool/unix/hub/tool.py
      36990 tool/unix/hub/tray_windows.py
-     77137 tool/unix/hub/extension/AdvPrint-Pro.crx
+     79921 tool/unix/hub/extension/AdvPrint-Pro.crx
       7433 tool/unix/hub/service/AdvPrintProService.cs
        414 tool/windows/portable/AdvPrint-Tool.bat
     411205 tool/windows/portable/unix-hub-sync-target
      34810 tool/windows/portable/hub/advprint.ico
-   1164418 tool/windows/portable/hub/advprint.py
-    397962 tool/windows/portable/hub/console.html
+   1169756 tool/windows/portable/hub/advprint.py
+    401329 tool/windows/portable/hub/console.html
       8367 tool/windows/portable/hub/gui_app.py
      10559 tool/windows/portable/hub/service_main.py
      29141 tool/windows/portable/hub/tool.py
      36990 tool/windows/portable/hub/tray_windows.py
-     77137 tool/windows/portable/hub/extension/AdvPrint-Pro.crx
+     79921 tool/windows/portable/hub/extension/AdvPrint-Pro.crx
       7433 tool/windows/portable/hub/service/AdvPrintProService.cs
       1028 tool/windows/portable/install/ADVPRINT-LIVETEST.bat
        344 tool/windows/portable/install/INSTALL-WINDOWS-SERVICE.bat

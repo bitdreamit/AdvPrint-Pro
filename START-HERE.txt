@@ -1,6 +1,19 @@
-AdvPrint Pro (Advanced Printer) v3.5.11 - START HERE
+AdvPrint Pro (Advanced Printer) v3.5.12 - START HERE
 ====================================================
 by Bit Dream IT - Innovative Healthcare Solutions
+
+QUICK NOTE ON v3.5.12 - RATE-LIMIT CONTROL + AUTO-UPDATE BY DEFAULT
+-------------------------------------------------------------------
+1. Page-triggered silent printing is rate-limited (max 3 jobs / 10 s
+   per tab - the audited default). THE OWNER CONTROLS IT: Console >
+   Power Switches > "Page-triggered silent print rate limit" (max jobs
+   + window seconds). A page at the limit gets a readable "rate
+   limited" error; your own prints are never limited.
+2. The extension now updates ITSELF by default: Chrome checks the hub's
+   updates.xml (manifest update_url) and the extension checks every 6 h,
+   showing a click-to-update notification when a newer CRX is served.
+   Switch: Console > Power Switches > "Automatic extension updates"
+   (ON by default). No chrome://extensions needed.
 
 QUICK NOTE ON v3.5.11 - SECURITY HARDENING (THE v3.5.10 AUDIT FIXES)
 --------------------------------------------------------------------

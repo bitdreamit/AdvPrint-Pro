@@ -40,6 +40,26 @@ const DEFAULTS = {
                             // is unreachable and send them when it returns
   lang: "auto",             // v2.0 UI language: auto | en | bn
   hookPrint: true,          // intercept window.print() on every page
+  hookPrintRateMax: 3,      // v3.5.12: page-triggered silent print rate limit -
+                            // max jobs per window per tab (Console > Power
+                            // Switches "Page-triggered silent print rate
+                            // limit"; rides the ext_prefs mirror like every
+                            // other power key). User-started prints (popup,
+                            // console, selection, screenshot, right-click)
+                            // are NEVER rate-limited.
+  hookPrintWindowSec: 10,   // v3.5.12: the rate-limit window in seconds
+                            // (default 10 s / 3 jobs - the audited
+                            // v3.5.11 values, now VISIBLE and tunable).
+  autoUpdate: true,         // v3.5.12 AUTOMATIC EXTENSION UPDATES: checked
+                            // BY DEFAULT (the user asked: "auto check ...
+                            // by own ... otherwise normal user cant easly
+                            // update"). ON = the extension checks the hub
+                            // every 6 h (/extension/info) and raises a
+                            // notification with a click-to-update shortcut
+                            // when the hub serves a newer CRX; Chrome also
+                            // auto-checks manifest update_url on its own
+                            // schedule. Switch lives in Console > Power
+                            // Switches so it is ONE UI controlled too.
   failFallback: "tab",      // page print call failed: "tab"=open URL in new tab, "none"=stay silent
   autoPrintAllPdfs: true,   // SIMPLE MODE: any PDF opened in the browser prints silently
   closeAfterPrint: false,   // v2.8 DEFAULT OFF (was true): auto-printed URLs
@@ -1551,15 +1571,26 @@ async function applyHook() {
  * hostile page; now a tab can trigger at most 3 silent jobs per 10 s and
  * further hookPrint messages are refused with a readable error. Prints the
  * USER starts (popup, console, selection, screenshot) do not ride this
- * path and are never rate-limited. */
+ * path and are never rate-limited.
+ * v3.5.12: the limits are no longer hardcoded-only - they are REAL
+ * settings (hookPrintRateMax / hookPrintWindowSec, defaults 3 / 10 s =
+ * the audited values) owned by Console > Power Switches "Page-triggered
+ * silent print rate limit", adopted through the ext_prefs mirror like
+ * every other power key, so the owner can tune or loosen them from the
+ * ONE UI without touching the code ("ui also controlled ... otherwise
+ * how controlled"). hookPrintAllow(tabId) keeps its name and shape. */
 const HOOK_PRINT_MAX = 3;
 const HOOK_PRINT_WINDOW_MS = 10000;
 const __hookPrintLog = new Map();          // tabId -> [ms timestamps]
-function hookPrintAllow(tabId) {
+function hookPrintAllow(tabId, maxJobs, windowMs) {
+  const max = Number.isFinite(maxJobs) && maxJobs >= 1 ? maxJobs
+    : HOOK_PRINT_MAX;
+  const win = Number.isFinite(windowMs) && windowMs >= 1000 ? windowMs
+    : HOOK_PRINT_WINDOW_MS;
   const now = Date.now();
   const arr = (__hookPrintLog.get(tabId) || [])
-    .filter((t) => now - t < HOOK_PRINT_WINDOW_MS);
-  if (arr.length >= HOOK_PRINT_MAX) {
+    .filter((t) => now - t < win);
+  if (arr.length >= max) {
     __hookPrintLog.set(tabId, arr);
     return false;
   }
@@ -1587,11 +1618,23 @@ chrome.runtime.onMessage.addListener((msg, sender, reply) => {
           }
           const tab = sender.tab ||
             (await chrome.tabs.query({ active: true, currentWindow: true }))[0];
-          // v3.5.11 (audit S7 fix): max 3 page-triggered silent jobs / 10 s
-          if (!hookPrintAllow(tab && tab.id != null ? tab.id : -1)) {
+          // v3.5.11 (audit S7 fix), v3.5.12: the limits are now REAL
+          // settings - max 3 jobs / 10 s per tab BY DEFAULT, tuned from
+          // the Console > Power Switches rate-limit fields.
+          const rlMax = Number(hcfg.hookPrintRateMax);
+          const rlWin = Number(hcfg.hookPrintWindowSec);
+          if (!hookPrintAllow(tab && tab.id != null ? tab.id : -1,
+                              rlMax, rlWin * 1000)) {
+            // v3.5.12: READABLE, actionable error - the operator of the
+            // POS / dashboard SEES why nothing printed, and the owner
+            // knows which switch to raise (never a silent refusal).
             reply({ ok: false,
-                     error: "rate limited - max 3 page-triggered print jobs " +
-                            "per 10 s on this tab (v3.5.11 audit fix)" });
+                     error: "rate limited - max " + (rlMax >= 1 ? rlMax : 3) +
+                            " page-triggered print jobs per " +
+                            (rlWin >= 1 ? rlWin : 10) + " s on this tab; " +
+                            "wait a few seconds or raise the limit in the " +
+                            "Console (Power Switches > Page-triggered " +
+                            "silent print rate limit)" });
             break;
           }
           const out = await printTabAuto(tab);
@@ -2297,9 +2340,12 @@ const HUB_SYNC_ALARM = "advprintHubSync";
  * skipped while a local push is still pending - the last writer wins,
  * never the stale mirror. */
 const EXT_PREF_SYNC_ALARM = "advprintExtPrefSync";
+/* v3.5.12: the rate-limit pair + auto-update switch ride the SAME mirror
+ * (kept on the SECOND line so the v3.5.10 first-line lock stays intact). */
 const EXT_PREF_KEYS = ["enabled", "queueMode", "rulesPaused", "hookPrint",
   "debugMode", "retryOffline", "lang", "autoPrintAllPdfs",
-  "closeAfterPrint", "failFallback", "contextMenu", "badge"];
+  "closeAfterPrint", "failFallback", "contextMenu", "badge",
+  "hookPrintRateMax", "hookPrintWindowSec", "autoUpdate"];
 let _rulesPushTimer = null;
 let _extPrefPushTimer = null;
 let _extPrefPushPending = false;   // local change not yet on the hub
@@ -2540,6 +2586,9 @@ chrome.alarms.onAlarm.addListener((alarm) => {
   if (alarm && alarm.name === EXT_PREF_SYNC_ALARM) {
     extPrefSyncTick();             // v3.5.10 ONE POWER SWITCH 1-min sync
   }
+  if (alarm && alarm.name === UPDATE_CHECK_ALARM) {
+    checkForExtensionUpdate("alarm");   // v3.5.12 auto-update check
+  }
 });
 try { chrome.alarms.create(HUB_SYNC_ALARM, { periodInMinutes: 5 }); }
 catch (_) {}                             // alarms API differences - ignore
@@ -2548,10 +2597,17 @@ catch (_) {}                             // alarms API differences - ignore
  * to reach the browsers ("queue switch has no effect"). */
 try { chrome.alarms.create(EXT_PREF_SYNC_ALARM, { periodInMinutes: 1 }); }
 catch (_) {}                             // alarms API differences - ignore
+/* v3.5.12: automatic extension update check - every 6 h. ON by default
+ * (cfg.autoUpdate), the Console > Power Switches "Automatic extension
+ * updates" switch turns it off. */
+try { chrome.alarms.create(UPDATE_CHECK_ALARM, { periodInMinutes: 360 }); }
+catch (_) {}                             // alarms API differences - ignore
 chrome.runtime.onStartup.addListener(() => {
   try { chrome.alarms.create(HUB_SYNC_ALARM, { periodInMinutes: 5 }); }
   catch (_) {}
   try { chrome.alarms.create(EXT_PREF_SYNC_ALARM, { periodInMinutes: 1 }); }
+  catch (_) {}
+  try { chrome.alarms.create(UPDATE_CHECK_ALARM, { periodInMinutes: 360 }); }
   catch (_) {}
 });
 
@@ -2568,6 +2624,89 @@ chrome.storage.onChanged.addListener((changes, area) => {
     invalidateCfg();
     scheduleExtPrefsPush();
   }
+});
+
+/* ---------------- v3.5.12 AUTOMATIC EXTENSION UPDATES ----------------
+ * ON by default (autoUpdate: true - "auto check ... by own ... otherwise
+ * normal user cant easly update"). Two independent paths, both automatic:
+ *   1. Chrome's OWN updater: manifest.json now carries
+ *      "update_url": "<hub>/extension/updates.xml" (the hub has served
+ *      the gupdate 2.0 XML + signed CRX since v3.0.7) - every CRX
+ *      install checks it on Chrome's own schedule (about every 5 h) and
+ *      installs a higher version without any user action.
+ *   2. THIS in-extension check (chrome.alarms, every 6 h + on startup):
+ *      asks the hub /extension/info and, when it serves a HIGHER
+ *      version, raises a notification with a click-to-update shortcut -
+ *      so even browsers that do not honor the manifest updater yet
+ *      (fresh drag-drop installs before the first Chrome update pass)
+ *      TELL the user a new version is ready instead of staying silent.
+ * Controlled by the "Automatic extension updates" switch in Console >
+ * Power Switches (ext_prefs mirror) - OFF stops only path 2 (the
+ * manifest update_url stays, as Chrome requires). */
+const UPDATE_CHECK_ALARM = "advprintUpdateCheck";
+const UPDATE_NOTIF_ID = "advprintUpdateAvailable";
+
+function extVerLt(a, b) {
+  /* true when version a < version b - numeric, never throws */
+  const nums = (v) => String(v || "").split(".").map((p) => {
+    const n = parseInt(String(p).replace(/\D+/g, ""), 10);
+    return Number.isFinite(n) ? n : 0;
+  });
+  const A = nums(a), B = nums(b);
+  const n = Math.max(A.length, B.length);
+  for (let i = 0; i < n; i++) {
+    const x = A[i] || 0, y = B[i] || 0;
+    if (x !== y) return x < y;
+  }
+  return false;
+}
+
+async function checkForExtensionUpdate(why) {
+  try {
+    const cfg = await loadCfg();
+    if (cfg.autoUpdate === false) return;    // user turned the switch OFF
+    const mine = (chrome.runtime.getManifest() || {}).version || "";
+    const { base } = await hubRulesSyncBase();
+    const r = await fetch(base + "/extension/info");
+    if (!r.ok) return;
+    const j = await r.json();
+    if (!j || !j.served || !j.version) return;
+    if (!extVerLt(mine, j.version)) return;  // already current (or newer)
+    // a NEWER extension is served - tell the user (once per version)
+    const seen = await chrome.storage.local.get({ updateSeenVer: "" });
+    if (seen.updateSeenVer === j.version) return;
+    await chrome.storage.local.set({ updateSeenVer: j.version });
+    try {
+      chrome.notifications.create(UPDATE_NOTIF_ID, {
+        type: "basic",
+        iconUrl: chrome.runtime.getURL("icons/icon128.png"),
+        title: "AdvPrint Pro " + j.version + " update is ready",
+        message: "The hub serves extension v" + j.version +
+                 " (you run v" + mine + "). Chrome installs it " +
+                 "automatically; click here to update now.",
+        priority: 1,
+      });
+    } catch (_) { /* notifications unavailable - badge path below */ }
+    console.log("[AdvPrint] update available:", mine, "->", j.version,
+                "(" + why + ")");
+  } catch (_) { /* hub offline - retried on the next alarm tick */ }
+}
+
+/* click-to-update on the notification (guarded: some stubs / older
+ * engines have no notifications.onClicked - the codebase uses the same
+ * optional-chaining style as chrome.action.onClicked) */
+chrome.notifications.onClicked?.addListener?.((id) => {
+  if (id !== UPDATE_NOTIF_ID) return;
+  (async () => {
+    try {
+      const { base } = await hubRulesSyncBase();
+      // opening the CRX URL makes Chromium offer the one-click update
+      // (same extension ID = signed by the same key, so it UPDATES)
+      chrome.tabs.create({ url: base + "/extension/AdvPrint-Pro.crx" });
+    } catch (_) {
+      chrome.tabs.create({ url: "http://127.0.0.1:9235/ui" });
+    }
+  })();
 });
 
 /* ---------------- icon click = the POPUP (v3.2.5) ----------------
@@ -2612,6 +2751,8 @@ chrome.runtime.onInstalled.addListener(async () => {
   await verifyJobs();          // v2.2.1: resume checking submitted jobs
   await rebuildMenus();
   await applyHook();
+  try { chrome.alarms.create(UPDATE_CHECK_ALARM, { periodInMinutes: 360 }); } catch (_) {}
+  checkForExtensionUpdate("installed");   // v3.5.12: auto-check by default
 });
 
 chrome.runtime.onStartup.addListener(async () => {
@@ -2621,9 +2762,11 @@ chrome.runtime.onStartup.addListener(async () => {
   await verifyJobs();          // v2.2.1: resume checking submitted jobs
   await rebuildMenus();
   await applyHook();
+  checkForExtensionUpdate("startup");     // v3.5.12: auto-check by default
 });
 
 // MV3 service workers wake on events - make sure open tabs always have
 // the hook (idempotent; cheap because of the __advprint* guards).
 applyEnabledBadge();
 injectIntoOpenTabs();
+checkForExtensionUpdate("worker-wake");   // v3.5.12: auto-check by default

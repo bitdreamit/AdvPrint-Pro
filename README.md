@@ -13,6 +13,25 @@ Web page ──► Chrome extension ──► AdvPrint Pro hub (localhost:9235) 
 
 ---
 
+## What's new in v3.5.12 (rate-limit control + auto-update by default)
+
+1. **Page-triggered silent print rate limit - owner-controlled.** The
+   per-tab guard from the v3.5.11 audit (max **3 jobs / 10 s** per tab)
+   is now two real settings in **Console > Power Switches** ("Page-
+   triggered silent print rate limit"): max jobs + window seconds. They
+   sync to every paired browser through the ext_prefs mirror. A page at
+   the limit gets a **readable "rate limited" error** (no silent
+   refusal); prints *you* start are never rate-limited.
+2. **Automatic extension updates - ON by default.** `manifest.json`
+   now carries `update_url` to the hub's `/extension/updates.xml`, so
+   Chrome checks for a newer CRX by itself and installs it. On top, the
+   extension checks every 6 h and shows a **click-to-update
+   notification** when the hub serves a higher version - switchable in
+   Console > Power Switches ("Automatic extension updates", default ON).
+   A normal user never has to open chrome://extensions.
+
+---
+
 ## What's new in v3.5.11 (SECURITY HARDENING - the v3.5.10 audit fixes)
 
 The external source audit of v3.5.10 (static review + the project's own

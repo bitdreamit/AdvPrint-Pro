@@ -89,6 +89,19 @@
 #      being committed going forward; rotation is an owner
 #      decision, see RELEASE-NOTES-v3.5.11.md). No build-pipeline
 #      change - this note documents the release.
+#
+#  11. v3.5.12 RATE-LIMIT CONTROL + AUTO-UPDATE BY DEFAULT (the
+#      owner's two asks). hookPrintAllow(tabId) limits are now REAL
+#      settings (hookPrintRateMax / hookPrintWindowSec, defaults still
+#      3 jobs / 10 s per tab) tuned from Console > Power Switches and
+#      synced through the ext_prefs mirror; a page at the limit gets a
+#      readable "rate limited" error. Automatic extension updates ON
+#      by default: manifest update_url -> /extension/updates.xml
+#      (Chrome's own updater) + a 6-hourly in-extension check with a
+#      click-to-update notification, controlled by the new
+#      "Automatic extension updates" power switch (autoUpdate, default
+#      true). See RELEASE-NOTES-v3.5.12.md. No gate-chain change -
+#      this note documents the release.
 # ============================================================
 import argparse
 import base64
