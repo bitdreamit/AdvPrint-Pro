@@ -13,6 +13,71 @@ Web page ──► Chrome extension ──► AdvPrint Pro hub (localhost:9235) 
 
 ---
 
+## What's new in v3.5.11 (SECURITY HARDENING - the v3.5.10 audit fixes)
+
+The external source audit of v3.5.10 (static review + the project's own
+test suite) found 8 security issues and 1 API bug. This release applies
+**every fix that cannot break an existing client or workflow** — nothing
+else changed, no feature was touched:
+
+- **Chunked bodies can no longer bypass the 40 MB cap (audit S2).** The
+  chunk-size line is now validated as 1–8 hex digits: the old
+  `int(b"-5", 16)` accepted a NEGATIVE size that lowered the running
+  total and made `rfile.read(-5)` read until EOF. A
+  `Transfer-Encoding: chunked` request is now also treated as a LARGE
+  body by the pre-auth gate, so an unauthenticated caller cannot feed
+  the hub an unbounded stream before the token check (native IPP routes
+  keep their exemption; QR `?token=` links keep working).
+- **`/print` returns `auto_queued` as a real boolean again (audit B1).**
+  The old `a and b` expression returned the hold-reason STRING when a
+  job was held — typed clients (Laravel integration, typed SDKs) got
+  `"auto_queued": "printer 'X' is offline …"`. The text now travels in
+  its own `held_reason` response field.
+- **Token file permissions (audit S4).** `config.json` (which holds the
+  API token) is written `0600` (os.open + fsync + os.replace) and the
+  data folder is created/tightened `0700` — on a multi-user machine
+  other local users can no longer read the token. The Linux user unit
+  gains `NoNewPrivileges=yes` + `PrivateTmp=yes`.
+- **`Referrer-Policy: no-referrer` on every response (audit S5).**
+  Token-bearing pages and PDFs can no longer leak the hub URL (with
+  `?token=`) through the Referer header. `token_header_only` stays
+  opt-in for old installs ON PURPOSE — flipping it would silently break
+  existing QR /send links and LAN API clients (new installs are already
+  strict).
+- **Raw print spool files use `tempfile.mkstemp` (audit S6).** The old
+  predictable `advprint-raw-<pid>.prn` was SHARED by every raw job in
+  the process (two concurrent raw jobs raced on one filename) and could
+  be pre-created as a symlink in a shared /tmp. Deleted in `finally`.
+- **Page-triggered silent printing needs a user gesture (audit S7).**
+  The `window.print` hook now requires `navigator.userActivation` — a
+  script that calls `print()` cold on page load falls back to the
+  NATIVE print dialog instead of feeding paper silently. Ctrl+P still
+  works (it IS a gesture). The service worker adds a per-tab rate
+  limit: max 3 page-triggered jobs / 10 s. Popup / console prints are
+  user-started and never rate-limited.
+- **`db_update()` column allow-list (audit S8).** Values were always
+  parameterised; the UPDATE column names are now validated against
+  `JOB_UPDATE_COLUMNS` so a future caller can never pass
+  user-controlled keys.
+- **Console cleanup (audit B3, partial).** The no-op `esc2()`
+  placeholder (it returned its input unchanged and looked like
+  escaping) is gone; `*.pem` and `extension-signing/` are now
+  git-ignored. The signing key stays on disk (the build requires it) —
+  key rotation + history purge remain an explicit owner decision, with
+  the exact steps in `docs/RELEASE-NOTES-v3.5.11.md`.
+- **Audit items intentionally NOT in 3.5.11** (documented, need owner
+  decisions): S1 key rotation / new extension ID (breaks every existing
+  install + the forcelist policy), S3 `page_url` server-side fetch
+  (changes what page printing can render), B2 full test-suite overhaul,
+  B3 repo de-duplication, Native Messaging / TLS / scoped tokens.
+
+Everything else is untouched: the v3.5.10 ONE POWER SWITCH (popup +
+console + Options = the same switch, LIVE Queue tab card), the v3.5.9
+UNBREAKABLE DEB BUILD, the v3.5.8 real window buttons + brand + tab
+memory, the v3.5.7 SILENT WINDOWS guarantee.
+
+---
+
 ## What's new in v3.5.10 (ONE POWER SWITCH)
 
 Three switch bugs you reported, one model that fixes all of them: the

@@ -539,10 +539,16 @@ def test_v1_database_migration(tmp_path):
 
 
 def test_version_anchors():
-    assert advprint.VERSION == "3.5.10"  # v3.5.5 bump (full source + Windows build kit)
-    # repo/package layout: tool/windows/portable/hub -> root/extension
+    # v3.5.11 (audit B2 fix): the anchor is "every copy agrees with
+    # VERSION.txt", not a pinned release number - a version bump must not
+    # break the CORE suite (stale pins hid the real B1 regression).
     root = os.path.dirname(os.path.dirname(os.path.dirname(
         os.path.dirname(os.path.dirname(advprint.__file__)))))
+    m = re.search(r"\d+\.\d+\.\d+", open(os.path.join(root, "VERSION.txt"),
+                                         encoding="utf-8").read())
+    assert m, "VERSION.txt lost its version string"
+    assert advprint.VERSION == m.group(0)
+    # repo/package layout: tool/windows/portable/hub -> root/extension
     ext = os.path.join(root, "extension", "manifest.json")
     with open(ext) as f:
         assert json.load(f)["version"] == advprint.VERSION

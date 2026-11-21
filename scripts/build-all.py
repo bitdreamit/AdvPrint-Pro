@@ -69,6 +69,26 @@
 #      current within seconds, and the console Queue tab status
 #      card is LIVE (the old card was static demo HTML). No
 #      build-pipeline change - this note documents the release.
+#  10. v3.5.11 SECURITY HARDENING (the external v3.5.10 source
+#      audit, applied without changing any feature or pipeline
+#      step): chunk-size grammar is validated (1-8 hex digits - a
+#      NEGATIVE chunk size used to lower the running total and let
+#      rfile.read(-5) read until EOF, bypassing MAX_BODY) and a
+#      Transfer-Encoding: chunked request is now treated as a
+#      LARGE body by the pre-auth gate; /print returns
+#      auto_queued as a real boolean (held_reason travels
+#      separately); config.json is written 0600 + data folder
+#      0700; every response carries Referrer-Policy: no-referrer;
+#      raw CUPS spool files use tempfile.mkstemp; the extension's
+#      window.print hook requires navigator.userActivation and the
+#      service worker rate-limits page-triggered jobs (3/10 s per
+#      tab); db_update() columns are allow-listed; the no-op
+#      esc2() placeholder is gone from the console; *.pem and
+#      extension-signing/ are now git-ignored (the signing key
+#      stays on disk - the build still requires it - but it stops
+#      being committed going forward; rotation is an owner
+#      decision, see RELEASE-NOTES-v3.5.11.md). No build-pipeline
+#      change - this note documents the release.
 # ============================================================
 import argparse
 import base64

@@ -30,7 +30,20 @@ import subprocess
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-V = "3.5.10"
+def _repo_version():
+    # v3.5.11 (audit B2 fix): this file FOLLOWS THE CURRENT RELEASE - it
+    # reads the version from VERSION.txt instead of pinning a string, so
+    # a version bump cannot break the release lock-ins below. Historical
+    # markers (QUICK NOTE v3.5.10 notes etc.) stay pinned by design.
+    import re as _re
+    m = _re.search(r"\d+\.\d+\.\d+", open(os.path.join(
+        os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+        "VERSION.txt"), encoding="utf-8").read())
+    assert m, "VERSION.txt lost its version string"
+    return m.group(0)
+
+
+V = _repo_version()
 EXT_ID = "likldbkamojokkfdlcjibiljpgbbnohc"
 
 CONSOLE_PATHS = [

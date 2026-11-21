@@ -1,7 +1,7 @@
-AdvPrint Pro (Advanced Printer) v3.5.10 - COMPLETE SOURCE MANIFEST
+AdvPrint Pro (Advanced Printer) v3.5.11 - COMPLETE SOURCE MANIFEST
 by Bit Dream IT - Innovative Healthcare Solutions
 
-This file lists EVERY file in the v3.5.10 source tree (the manifest
+This file lists EVERY file in the v3.5.11 source tree (the manifest
 file itself ships in the zip on top of this count). After extracting
 the source zip you can compare: the number of files and the total
 size must match. If anything on this list is missing from your local
@@ -9,15 +9,15 @@ tree, the build will tell you its exact name - re-extract the full
 source zip. (Build intermediates - dist/, installer/stage/, caches -
 are excluded: build-all.py regenerates them.)
 
-Files: 344   Total bytes: 52084051
+Files: 348   Total bytes: 52160959
 
-        87 .gitignore
-    185052 CHANGELOG.md
+       112 .gitignore
+    189367 CHANGELOG.md
       2807 INSTALL-FIX.txt
       1068 LICENSE
       2127 README-BUILDKIT.txt
-     82402 README.md
-     14587 START-HERE.txt
+     86221 README.md
+     16175 START-HERE.txt
        108 VERSION.txt
       1464 build.cmd
      25871 docs/API.md
@@ -112,6 +112,7 @@ Files: 344   Total bytes: 52084051
       2603 docs/RELEASE-NOTES-v3.4.8.md
       4389 docs/RELEASE-NOTES-v3.5.1.md
       5694 docs/RELEASE-NOTES-v3.5.10.md
+     10078 docs/RELEASE-NOTES-v3.5.11.md
       7976 docs/RELEASE-NOTES-v3.5.2.md
       6263 docs/RELEASE-NOTES-v3.5.3.md
       5020 docs/RELEASE-NOTES-v3.5.4.md
@@ -166,7 +167,7 @@ Files: 344   Total bytes: 52084051
       4464 docs/store/PRIVACY-POLICY.md
       7808 docs/store/STORE-LISTING-TEXTS.md
       7202 docs/store/privacy-policy.html
-    112832 extension/background.js
+    114062 extension/background.js
      16183 extension/i18n.js
       4056 extension/managed.json
       1681 extension/manifest.json
@@ -175,7 +176,7 @@ Files: 344   Total bytes: 52084051
      17889 extension/popup.html
      27665 extension/popup.js
       5151 extension/content/api.js
-      2656 extension/content/hook.js
+      3500 extension/content/hook.js
       3831 extension/content/relay.js
       8089 extension/icons/icon128.png
        783 extension/icons/icon16.png
@@ -191,14 +192,14 @@ Files: 344   Total bytes: 52084051
         82 installer/deb/data/advprint-launcher
        753 installer/deb/data/advprint-start
        127 installer/deb/data/advprint.desktop
-       219 installer/deb/data/advprint.service
+       595 installer/deb/data/advprint.service
      73640 prebuilt/AdvPrint-Pro-Crx-3.5.4.zip
      74453 prebuilt/AdvPrint-Pro-Extension-3.5.4.zip
   10178097 prebuilt/AdvPrint-Pro-Setup-3.5.4.exe
-     76364 prebuilt/AdvPrint-Pro.crx
+     77137 prebuilt/AdvPrint-Pro.crx
     363500 prebuilt/advprint-pro_3.5.4_all.deb
      15513 scripts/_popup_harness.html
-     81225 scripts/build-all.py
+     82476 scripts/build-all.py
       8705 scripts/build-all.sh
      15359 scripts/bump_3510.py
      10097 scripts/bump_356.py
@@ -210,6 +211,7 @@ Files: 344   Total bytes: 52084051
       9093 scripts/live_ipp_smoke.py
       7000 scripts/live_ipp_smoke_v346.py
       6638 scripts/package_3510.py
+      7248 scripts/package_3511.py
       4406 scripts/package_356.py
       5822 scripts/package_357.py
       5822 scripts/package_358.py
@@ -228,6 +230,7 @@ Files: 344   Total bytes: 52084051
       8782 scripts/smoke_v330.py
       7421 scripts/smoke_v334.py
       8775 scripts/smoke_v3510.py
+      7336 scripts/smoke_v3511.py
       4697 scripts/smoke_v354.py
       4697 scripts/smoke_v355.py
       4697 scripts/smoke_v356.py
@@ -249,7 +252,7 @@ Files: 344   Total bytes: 52084051
       9024 tests/ext_sync_sim.js
      14009 tests/test_audit_fixes.py
      16672 tests/test_dest.py
-    122389 tests/test_hub_v2.py
+    122747 tests/test_hub_v2.py
      22239 tests/test_ipp.py
       9418 tests/test_ipp_perprinter.py
       5777 tests/test_one_ui_v320.py
@@ -274,39 +277,40 @@ Files: 344   Total bytes: 52084051
      19723 tests/test_v347.py
       6913 tests/test_v348.py
       9542 tests/test_v351.py
-     15625 tests/test_v3510.py
-     13801 tests/test_v352.py
-      6794 tests/test_v353.py
-      8628 tests/test_v354.py
-     13822 tests/test_v355.py
-     16556 tests/test_v356.py
-     12690 tests/test_v357.py
-     11572 tests/test_v358.py
-     20498 tests/test_v359.py
+     16745 tests/test_v3510.py
+     15486 tests/test_v3511.py
+     14389 tests/test_v352.py
+      7382 tests/test_v353.py
+      9216 tests/test_v354.py
+     14577 tests/test_v355.py
+     17093 tests/test_v356.py
+     13227 tests/test_v357.py
+     12221 tests/test_v358.py
+     21147 tests/test_v359.py
      11590 tool/crx3.py
        287 tool/unix/advprint-livetest.sh
        822 tool/unix/advprint.service.system
      10079 tool/unix/install-unix.sh
       2018 tool/unix/uninstall-unix.sh
      34810 tool/unix/hub/advprint.ico
-   1157262 tool/unix/hub/advprint.py
-    397806 tool/unix/hub/console.html
+   1164418 tool/unix/hub/advprint.py
+    397962 tool/unix/hub/console.html
       8367 tool/unix/hub/gui_app.py
      10559 tool/unix/hub/service_main.py
      29141 tool/unix/hub/tool.py
      36990 tool/unix/hub/tray_windows.py
-     76364 tool/unix/hub/extension/AdvPrint-Pro.crx
+     77137 tool/unix/hub/extension/AdvPrint-Pro.crx
       7433 tool/unix/hub/service/AdvPrintProService.cs
        414 tool/windows/portable/AdvPrint-Tool.bat
     411205 tool/windows/portable/unix-hub-sync-target
      34810 tool/windows/portable/hub/advprint.ico
-   1157262 tool/windows/portable/hub/advprint.py
-    397806 tool/windows/portable/hub/console.html
+   1164418 tool/windows/portable/hub/advprint.py
+    397962 tool/windows/portable/hub/console.html
       8367 tool/windows/portable/hub/gui_app.py
      10559 tool/windows/portable/hub/service_main.py
      29141 tool/windows/portable/hub/tool.py
      36990 tool/windows/portable/hub/tray_windows.py
-     76364 tool/windows/portable/hub/extension/AdvPrint-Pro.crx
+     77137 tool/windows/portable/hub/extension/AdvPrint-Pro.crx
       7433 tool/windows/portable/hub/service/AdvPrintProService.cs
       1028 tool/windows/portable/install/ADVPRINT-LIVETEST.bat
        344 tool/windows/portable/install/INSTALL-WINDOWS-SERVICE.bat

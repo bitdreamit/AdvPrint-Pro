@@ -1546,6 +1546,28 @@ async function applyHook() {
   await injectIntoOpenTabs();
 }
 
+/* v3.5.11 (audit S7 fix): per-tab rate limit for PAGE-TRIGGERED silent
+ * printing. The 1.2 s hook throttle alone still allowed ~0.8 jobs/s from a
+ * hostile page; now a tab can trigger at most 3 silent jobs per 10 s and
+ * further hookPrint messages are refused with a readable error. Prints the
+ * USER starts (popup, console, selection, screenshot) do not ride this
+ * path and are never rate-limited. */
+const HOOK_PRINT_MAX = 3;
+const HOOK_PRINT_WINDOW_MS = 10000;
+const __hookPrintLog = new Map();          // tabId -> [ms timestamps]
+function hookPrintAllow(tabId) {
+  const now = Date.now();
+  const arr = (__hookPrintLog.get(tabId) || [])
+    .filter((t) => now - t < HOOK_PRINT_WINDOW_MS);
+  if (arr.length >= HOOK_PRINT_MAX) {
+    __hookPrintLog.set(tabId, arr);
+    return false;
+  }
+  arr.push(now);
+  __hookPrintLog.set(tabId, arr);
+  return true;
+}
+
 chrome.runtime.onMessage.addListener((msg, sender, reply) => {
   (async () => {
     try {
@@ -1565,6 +1587,13 @@ chrome.runtime.onMessage.addListener((msg, sender, reply) => {
           }
           const tab = sender.tab ||
             (await chrome.tabs.query({ active: true, currentWindow: true }))[0];
+          // v3.5.11 (audit S7 fix): max 3 page-triggered silent jobs / 10 s
+          if (!hookPrintAllow(tab && tab.id != null ? tab.id : -1)) {
+            reply({ ok: false,
+                     error: "rate limited - max 3 page-triggered print jobs " +
+                            "per 10 s on this tab (v3.5.11 audit fix)" });
+            break;
+          }
           const out = await printTabAuto(tab);
           reply({ ok: true, job_id: out.job_id });
           break;

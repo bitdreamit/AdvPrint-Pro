@@ -31,7 +31,20 @@ import subprocess
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-V = "3.5.10"
+def _repo_version():
+    # v3.5.11 (audit B2 fix): this file FOLLOWS THE CURRENT RELEASE - it
+    # reads the version from VERSION.txt instead of pinning a string, so
+    # a version bump cannot break the release lock-ins below. Historical
+    # markers (QUICK NOTE v3.5.10 notes etc.) stay pinned by design.
+    import re as _re
+    m = _re.search(r"\d+\.\d+\.\d+", open(os.path.join(
+        os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+        "VERSION.txt"), encoding="utf-8").read())
+    assert m, "VERSION.txt lost its version string"
+    return m.group(0)
+
+
+V = _repo_version()
 EXT_ID = "likldbkamojokkfdlcjibiljpgbbnohc"
 
 CONSOLE_PATHS = [
@@ -271,8 +284,10 @@ def test_version_everywhere():
     opts = open(os.path.join(ROOT, "extension", "options.html"),
                 encoding="utf-8").read()
     assert "v" + V in opts, "the stale v3.5.1 verchip must be current"
-    assert not re.search(r"v3\.5\.1(?!0)", opts), \
-        "the stale v3.5.1 verchip must be current"
+    # v3.5.11 (audit B2): the old guard hardcoded "(?!0)" for 3.5.10 -
+    # now EVERY full v3.x chip in options.html must be the CURRENT one
+    chips = set(re.findall(r"v\d+\.\d+\.\d+", opts))
+    assert chips <= {"v" + V}, "stale verchip in options.html: %s" % chips
     nsi = open(os.path.join(ROOT, "installer", "setup.nsi"),
                encoding="utf-8").read()
     assert 'OutFile "../dist/AdvPrint-Pro-Setup-' + V + '.exe"' in nsi

@@ -1,6 +1,81 @@
 # Changelog - AdvPrint Pro (Advanced Printer)
 by Bit Dream IT - Innovative Healthcare Solutions
 
+## v3.5.11 - SECURITY HARDENING (the v3.5.10 source audit fixes) (2026-11-21)
+
+The external audit of the v3.5.10 tree (static review + pytest run)
+found S1-S8 security issues and B1-B3 quality issues. This release
+applies every fix that cannot break an existing client or workflow:
+S2, S4 (code part + unit hardening), S5 (header part), S6, S7, S8,
+B1 and the esc2() dead-code cleanup. S1 (signing key rotation), S3
+(page_url server-side fetch), the full B2 test overhaul and the B3
+repo de-duplication are documented but intentionally deferred - they
+change extension IDs, rendering behaviour or repo history and need
+an explicit owner decision (steps in docs/RELEASE-NOTES-v3.5.11.md).
+
+### Fixed / Added
+
+- S2 CHUNKED BODIES: `read_raw_body()` now validates the chunk-size
+  header with `re.fullmatch(rb"[0-9a-fA-F]{1,8}", tok)` - the old
+  `int(b"-5", 16)` accepted a NEGATIVE size that lowered the running
+  total and made `rfile.read(-5)` read until EOF (MAX_BODY bypass).
+  `_preauth_gate()` additionally treats `Transfer-Encoding: chunked`
+  as a LARGE body, so an unauthenticated chunked request is refused
+  (401, body not read) before any byte is swallowed. Native IPP
+  routes keep their pre-gate exemption.
+- B1 auto_queued BOOLEAN: `/print` wrapped the expression in
+  `bool(...)`; a held job answers `"auto_queued": true` plus a new
+  `held_reason` response field with the old text. The audit's failing
+  test (test_v23_instant_auto_queue) passes again.
+- S4 FILE PERMISSIONS: `write_config_file()` writes config.json (it
+  holds the token) 0600 via os.open + fdopen + fsync + os.replace and
+  chmods pre-existing configs tight; `ensure_dirs()` creates/tightens
+  the data folder 0700. installer/deb/data/advprint.service gains
+  NoNewPrivileges=yes + PrivateTmp=yes (safe for the postinst's
+  `systemctl --user` flow; no ProtectHome on purpose - the data folder
+  lives in the user's home).
+- S5 REFERRER-POLICY: every response now sends
+  `Referrer-Policy: no-referrer` (added to CORS_HEADERS, so JSON,
+  HTML, PDF and inline error pages all carry it). token_header_only
+  default intentionally unchanged (would break existing QR /send
+  links + LAN API clients; new installs are already strict).
+- S6 RAW SPOOL FILES: `print_raw()` (CUPS path) now spools through
+  `tempfile.mkstemp(prefix="advprint-raw-", suffix=".prn")` instead of
+  the predictable `advprint-raw-<pid>.prn` shared by every raw job in
+  the process (concurrent-job race + shared-/tmp symlink pre-create);
+  the fd and the file are closed/unlinked in `finally`.
+- S7 PAGE PRINT GESTURE + RATE LIMIT: extension/content/hook.js only
+  forwards window.print() when `navigator.userActivation.isActive`
+  (no gesture -> native print dialog fallback; Ctrl+P unaffected);
+  extension/background.js adds `hookPrintAllow()` - max 3
+  page-triggered silent jobs per tab per 10 s, further ones refused
+  with a readable error. Popup/console/selection/screenshot prints
+  are user-started and never rate-limited.
+- S8 SQL IDENTIFIERS: `JOB_UPDATE_COLUMNS` frozenset + validation in
+  `db_update()` (raises ValueError listing the rejected keys); values
+  were already parameterised - this removes the identifier foot-gun.
+- B3 (partial): the no-op `esc2(s){ return s; }` placeholder is
+  removed from console.html (and the embedded CONSOLE_HTML);
+  `.gitignore` now covers `*.pem` and `extension-signing/` (the key
+  stops being committed going forward; the local file stays - the
+  build requires it).
+- Tests: tests/test_v3510.py reads the version from VERSION.txt
+  instead of pinning "3.5.10" (the audit's B2 recommendation, applied
+  to the newest release test so it survives future bumps); new
+  tests/test_v3511.py locks every fix above (chunk grammar + pre-auth
+  chunked gate, bool auto_queued live-hub test, db_update allow-list,
+  0600 config perms, mkstemp spool name, Referrer-Policy header,
+  userActivation + rate limit markers, twin byte-identity).
+
+### Version bump
+
+  3.5.10 -> 3.5.11 across VERSION.txt, extension/manifest.json,
+  advprint.py VERSION/VERSION_NAME (+ hub console fallbacks + stat
+  card), installer/setup.nsi (OutFile / VIProductVersion / FileVersion
+  / ProductVersion / DisplayVersion / silent-install docs), deb
+  control, README / CHANGELOG / START-HERE / docs/BUILD-WINDOWS.md,
+  MANIFEST-3.5.11.txt.
+
 ## v3.5.10 - ONE POWER SWITCH (popup + console + options = the same switch) (2026-11-21)
 
 The owner reported: the popup power switch turned itself back ON some

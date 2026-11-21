@@ -1,6 +1,35 @@
-AdvPrint Pro (Advanced Printer) v3.5.10 - START HERE
+AdvPrint Pro (Advanced Printer) v3.5.11 - START HERE
 ====================================================
 by Bit Dream IT - Innovative Healthcare Solutions
+
+QUICK NOTE ON v3.5.11 - SECURITY HARDENING (THE v3.5.10 AUDIT FIXES)
+--------------------------------------------------------------------
+An external audit reviewed the v3.5.10 source and its test suite.
+v3.5.11 applies every fix that cannot break an existing client or
+workflow - no feature changed:
+
+  1. Chunked request bodies can no longer bypass the 40 MB cap
+     (strict 1-8 hex-digit chunk sizes + chunked = large pre-auth).
+  2. /print answers auto_queued as a REAL boolean again; the hold
+     reason now travels in its own held_reason field.
+  3. config.json (holds the token) is written 0600 and the data
+     folder 0700; the Linux unit runs with NoNewPrivileges+PrivateTmp.
+  4. Every response carries Referrer-Policy: no-referrer.
+  5. Raw print spool files use unpredictable mkstemp names.
+  6. A web page cannot silently print without a real user gesture
+     (userActivation required) and page-triggered printing is
+     rate-limited to 3 jobs / 10 s per tab. Ctrl+P unaffected.
+  7. db_update() UPDATE columns are allow-listed.
+  8. The no-op esc2() console placeholder is gone; the signing key
+     folder is git-ignored (rotation = your decision, steps in
+     docs/RELEASE-NOTES-v3.5.11.md).
+
+Deferred on purpose (owner decisions, documented in the release
+notes): signing-key rotation / new extension ID (S1), page_url
+server-side fetch (S3), the full stale-test overhaul (B2), repo
+de-duplication (B3), Native Messaging / TLS / scoped tokens.
+Everything else - ONE POWER SWITCH, UNBREAKABLE DEB BUILD, SILENT
+WINDOWS, LAN admin console - is unchanged in v3.5.11.
 
 QUICK NOTE ON v3.5.10 - ONE POWER SWITCH (POPUP + CONSOLE = THE SAME SWITCH)
 --------------------------------------------------------------

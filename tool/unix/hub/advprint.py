@@ -96,8 +96,8 @@ if _HUB_DIR not in sys.path:
     sys.path.insert(0, _HUB_DIR)
 
 
-VERSION = "3.5.10"
-VERSION_NAME = ("v3.5.10 (CRX SIGNATURE VERIFIED + LAN ADMIN CONSOLE + IPP:// PRINTER URLS - THE ONE UI console can now be driven from any PC or phone on the SAME NETWORK as the hub (ui_admin_mode=lan, the factory default), with an extra admin_ips allow-list for trusted admin devices on any other network and a self/any mode switch, while the print surface keeps exactly the v3.2.3 Allowed-IPs rules and every remote console session lands in the audit trail. Every printer URL the hub shows for OS/Android manual add now DISPLAYS the ipp:// scheme (ipp://ip:631/ipp/print) that Android's manual-add screen actually accepts - an http:// URL disables its Save button - the hub still SPEAKS plain HTTP/IPP underneath, only the displayed URI changed. NEW IN v3.5.10 - ONE POWER SWITCH (POPUP + CONSOLE + OPTIONS = THE SAME SWITCH): the popup master switch could turn itself back ON - it wrote only the browser's local storage while the hub sync copied the STALE console value back over it on the 5-minute alarm, and the hub never even learned about popup changes (popup switch and console switch performed DIFFERENT operations). Fixed in depth: every local power-key change is PUSHED into the hub ext_prefs mirror within a second (debounced, full-object POST that preserves print_defaults) and retried every minute / on popup open / on startup while the hub is offline, adoption SKIPS the stale hub copy while a local push is pending (last writer wins - nothing flips itself back any more), a fast 1-minute ext-pref sync alarm plus getCfg-sync and a popup storage listener make every flip visible on every other surface within seconds, and the Queue tab status card is LIVE now (it was static demo HTML - Queue mode ON / hub #2047 hardcoded - so the Queue-mode switch had no visible effect anywhere; it now renders the real queueMode + the real pause state + the real printing count on every poll). Keeps the v3.5.9 UNBREAKABLE DEB BUILD (SCANNER-PROOF STAGING), the v3.5.8 REAL WINDOW BUTTONS + BRAND + TAB MEMORY console and the v3.5.7 SILENT WINDOWS guarantee: CREATE_NO_WINDOW on every helper the hub launches, zero flicker. Keeps the full v3.5.5 build kit: build.cmd / scripts/build-all.py packs the CRX with the stable key, syncs + Chrome-verifies every embedded copy, builds the extension zip, a WSL-free pure-Python DEB and the NSIS Setup EXE, and hard-fails on any missing source file, any drifted unix/windows twin copy or any setup.nsi File reference that does not resolve.")
+VERSION = "3.5.11"
+VERSION_NAME = ("v3.5.11 (CRX SIGNATURE VERIFIED + LAN ADMIN CONSOLE + IPP:// PRINTER URLS - THE ONE UI console can now be driven from any PC or phone on the SAME NETWORK as the hub (ui_admin_mode=lan, the factory default), with an extra admin_ips allow-list for trusted admin devices on any other network and a self/any mode switch, while the print surface keeps exactly the v3.2.3 Allowed-IPs rules and every remote console session lands in the audit trail. Every printer URL the hub shows for OS/Android manual add now DISPLAYS the ipp:// scheme (ipp://ip:631/ipp/print) that Android's manual-add screen actually accepts - an http:// URL disables its Save button - the hub still SPEAKS plain HTTP/IPP underneath, only the displayed URI changed. NEW IN v3.5.11 - SECURITY HARDENING (THE v3.5.10 SOURCE AUDIT FIXES, APPLIED WITHOUT CHANGING ANY FEATURE): the external audit of the v3.5.10 tree found eight security issues and one API bug - this release applies every fix that can land WITHOUT breaking a single existing client or workflow. (1) Chunked request bodies can no longer bypass MAX_BODY - the chunk-size header must now be 1-8 hex digits (the old int(b'-5',16) accepted a NEGATIVE size that lowered the running total and made rfile.read(-5) read until EOF) and a Transfer-Encoding: chunked request is treated as a LARGE body by the pre-auth gate, so an unauthenticated caller can no longer feed the hub an unbounded stream before the token check (native IPP routes keep their exemption). (2) /print answers auto_queued as a REAL BOOLEAN again (the old `a and b` expression returned the hold-reason STRING when a job was held - typed clients like the Laravel integration got \"auto_queued\": \"printer X is offline...\" - the text now travels in its own held_reason response field). (3) config.json (which holds the API token) is written 0600 via os.open+fsync+os.replace and the data folder is created/tightened 0700, so on a multi-user machine other local users can no longer read the token, plus the Linux user-unit gains NoNewPrivileges + PrivateTmp. (4) Every response now carries Referrer-Policy: no-referrer so token-bearing pages and PDFs cannot leak the hub URL through the Referer header (token_header_only stays opt-in for old installs on purpose - flipping it would break existing QR /send links). (5) Raw CUPS printing spools through tempfile.mkstemp instead of the predictable advprint-raw-<pid>.prn that every raw job in the process SHARED (two concurrent raw jobs raced on one filename and a shared /tmp allowed a symlink pre-create), deleted in finally. (6) A web page can no longer feed paper to the printer without a real user gesture - the window.print hook now requires navigator.userActivation.isActive and the service worker adds a per-tab rate limit (max 3 print jobs / 10 s), while Ctrl+P keeps working because it IS a user gesture. (7) db_update() validates UPDATE column names against a JOB_UPDATE_COLUMNS allow-list (values were always parameterised - this removes the identifier foot-gun for future callers). (8) The no-op identity placeholder that only looked like escaping is gone from the console and the signing key folder is now git-ignored (key rotation + history purge remain an explicit owner decision - documented in RELEASE-NOTES-v3.5.11.md). KEEPS the v3.5.10 ONE POWER SWITCH (POPUP + CONSOLE + OPTIONS = THE SAME SWITCH): the popup master switch could turn itself back ON - it wrote only the browser\'s local storage while the hub sync copied the STALE console value back over it on the 5-minute alarm, and the hub never even learned about popup changes (popup switch and console switch performed DIFFERENT operations). Fixed in depth: every local power-key change is PUSHED into the hub ext_prefs mirror within a second (debounced, full-object POST that preserves print_defaults) and retried every minute / on popup open / on startup while the hub is offline, adoption SKIPS the stale hub copy while a local push is pending (last writer wins - nothing flips itself back any more), a fast 1-minute ext-pref sync alarm plus getCfg-sync and a popup storage listener make every flip visible on every other surface within seconds, and the Queue tab status card is LIVE now (it was static demo HTML - Queue mode ON / hub #2047 hardcoded - so the Queue-mode switch had no visible effect anywhere; it now renders the real queueMode + the real pause state + the real printing count on every poll). Keeps the v3.5.9 UNBREAKABLE DEB BUILD (SCANNER-PROOF STAGING), the v3.5.8 REAL WINDOW BUTTONS + BRAND + TAB MEMORY console and the v3.5.7 SILENT WINDOWS guarantee: CREATE_NO_WINDOW on every helper the hub launches, zero flicker. Keeps the full v3.5.5 build kit: build.cmd / scripts/build-all.py packs the CRX with the stable key, syncs + Chrome-verifies every embedded copy, builds the extension zip, a WSL-free pure-Python DEB and the NSIS Setup EXE, and hard-fails on any missing source file, any drifted unix/windows twin copy or any setup.nsi File reference that does not resolve.")
 FULL_BRAND = ("AdvPrint Pro (Advanced Printer) by "
               "Bit Dream IT - Innovative Healthcare Solutions")
 BRANDING = ("AdvPrint Pro (Advanced Printer) - Version %s - by "
@@ -498,12 +498,24 @@ def read_config_file():
 
 
 def write_config_file(data):
-    """Persist settings to config.json (atomic enough for a local hub)."""
+    """Persist settings to config.json (atomic enough for a local hub).
+    v3.5.11 (audit S4 fix): config.json HOLDS THE API TOKEN, so it is now
+    written with mode 0600 (os.open + fdopen + fsync + os.replace) instead
+    of the process umask - on a multi-user machine (or a root-run hub)
+    other local users can no longer read it. The .tmp twin gets the same
+    tight mode from the same os.open call."""
     ensure_dirs()
     tmp = config_path() + ".tmp"
-    with open(tmp, "w", encoding="utf-8") as f:
+    fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+    with os.fdopen(fd, "w", encoding="utf-8") as f:
         json.dump(data, f, indent=2, ensure_ascii=False)
+        f.flush()
+        os.fsync(f.fileno())
     os.replace(tmp, config_path())
+    try:          # tighten PRE-EXISTING configs too (no-op read-only bit on Windows)
+        os.chmod(config_path(), 0o600)
+    except OSError:
+        pass
 
 
 def migrate_legacy_data_dir():
@@ -600,8 +612,18 @@ def default_file_dir():
 SUMATRA_HINT = "winget install SumatraPDF.SumatraPDF   (or download from kjkpub.sf.net/sumatrapdf)"
 
 def ensure_dirs():
-    os.makedirs(CFG["data_dir"], exist_ok=True)
-    os.makedirs(os.path.join(CFG["data_dir"], "jobs"), exist_ok=True)
+    # v3.5.11 (audit S4 fix): the data folder holds config.json (token),
+    # history.db and hub.log - it is created 0700 and EXISTING installs are
+    # tightened too, so other local users can never read the token. On
+    # Windows chmod only touches the read-only bit (harmless there; the
+    # installer profile is per-user already).
+    os.makedirs(CFG["data_dir"], mode=0o700, exist_ok=True)
+    try:
+        os.chmod(CFG["data_dir"], 0o700)
+    except OSError:
+        pass
+    os.makedirs(os.path.join(CFG["data_dir"], "jobs"), mode=0o700,
+                exist_ok=True)
     try:
         os.makedirs(default_file_dir(), exist_ok=True)
     except OSError:
@@ -836,7 +858,22 @@ def db_add(kind, title, printer, copies, file_path, source, origin_ip,
             vals)
         return cur.lastrowid
 
+# v3.5.11 (audit S8 fix): UPDATE column names must come from THIS
+# allow-list, never from caller kwargs directly. Values were already
+# parameterised (safe today because every caller uses internal literals),
+# this closes the identifier-injection foot-gun for any future caller
+# that might pass user-controlled keys. Mirrors the base CREATE TABLE
+# columns + the JOB_COLUMNS migration set.
+JOB_UPDATE_COLUMNS = frozenset(
+    ["created_at", "kind", "title", "printer", "copies", "status",
+     "error", "file_path", "source", "origin_ip", "duration_ms"]
+    + list(JOB_COLUMNS))
+
 def db_update(job_id, **fields):
+    bad = set(fields) - JOB_UPDATE_COLUMNS
+    if bad:
+        raise ValueError("db_update: not allowed job column(s): %s"
+                         % ", ".join(sorted(bad)))
     sets = ", ".join("%s=?" % k for k in fields)
     with _DB_LOCK, db() as conn:
         conn.execute("UPDATE jobs SET %s WHERE id=?" % sets, (*fields.values(), job_id))
@@ -4080,6 +4117,13 @@ CORS_HEADERS = [
     ("Access-Control-Allow-Headers",
      "Content-Type, X-AdvPrint-Token, Access-Control-Request-Private-Network"),
     ("Access-Control-Max-Age", "86400"),
+    # v3.5.11 (audit S5 fix): token-bearing pages/PDFs must never leak the
+    # hub URL (with ?token=) through the Referer header - every response
+    # now carries Referrer-Policy: no-referrer. token_header_only STAYS
+    # opt-in for old installs: flipping the default here would silently
+    # break existing QR /send links and LAN API clients (new installs are
+    # already strict - init_config writes token_header_only=true).
+    ("Referrer-Policy", "no-referrer"),
 ]
 # v2.9.1 (audit H6 fix): "Access-Control-Allow-Private-Network: true" is NO
 # LONGER sent unconditionally (it used to live in the list above). It is
@@ -4147,10 +4191,15 @@ def read_raw_body(handler):
             line = handler.rfile.readline(1024)
             if not line:
                 raise ValueError("truncated chunked body")
-            try:
-                size = int(line.strip().split(b";")[0], 16)
-            except ValueError:
+            # v3.5.11 (audit S2 fix): STRICT chunk-size grammar. The old
+            # int(tok, 16) accepted b"-5" (negative size LOWERED total and
+            # rfile.read(-5) reads until EOF - the MAX_BODY cap could be
+            # bypassed), plus "0x10", "+a" and surrounding whitespace.
+            # Only 1-8 hex digits are a legal chunk size now.
+            tok = line.strip().split(b";")[0]
+            if not re.fullmatch(rb"[0-9a-fA-F]{1,8}", tok):
                 raise ValueError("bad chunk size header")
+            size = int(tok, 16)
             if size == 0:
                 # consume trailers (optionally sent) up to the blank line
                 while True:
@@ -4491,16 +4540,27 @@ def print_raw(data, printer="", job_id=None, title="raw"):
         return raw_print_windows(data, target, job_id=job_id, title=title)
     if shutil.which("lp") is None:
         raise RuntimeError("CUPS 'lp' not found - raw printing needs CUPS")
-    path = os.path.join(tempfile.gettempdir(), "advprint-raw-%s.prn" % os.getpid())
-    with open(path, "wb") as f:
-        f.write(data)
+    # v3.5.11 (audit S6 fix): mkstemp instead of the predictable
+    # advprint-raw-<pid>.prn that every raw job in this process SHARED -
+    # two concurrent raw jobs raced on one filename (one job's bytes
+    # printed twice / overwritten) and in a shared /tmp another local
+    # user could pre-create it as a symlink. Unlinked in finally.
+    fd, path = tempfile.mkstemp(prefix="advprint-raw-", suffix=".prn")
     try:
+        with os.fdopen(fd, "wb") as f:
+            f.write(data)
+        fd = -1                      # os.fdopen owns it now
         cmd = ["lp", "-d", target, "-o", "raw", path]
         proc = subprocess.run(cmd, capture_output=True, text=True, timeout=60)
         if proc.returncode != 0:
             raise RuntimeError("raw print failed: %s"
                                % (proc.stderr or proc.stdout or "")[:200])
     finally:
+        if fd >= 0:
+            try:
+                os.close(fd)
+            except OSError:
+                pass
         try:
             os.unlink(path)
         except OSError:
@@ -5328,7 +5388,14 @@ class Handler(BaseHTTPRequestHandler):
             clen = int(self.headers.get("Content-Length") or 0)
         except ValueError:
             clen = 0
-        if clen <= 1024 * 1024:
+        # v3.5.11 (audit S2 fix): a Transfer-Encoding: chunked request has
+        # NO Content-Length, so the old gate saw it as a 0-byte body and
+        # never refused it before authentication. A chunked body is treated
+        # as LARGE here: the token must ride the header or the query string
+        # (?token= QR links and the extension's X-AdvPrint-Token header keep
+        # working; native IPP routes are exempt BEFORE this gate is called).
+        te_gate = (self.headers.get("Transfer-Encoding") or "").lower()
+        if ("chunked" not in te_gate) and clen <= 1024 * 1024:
             return False
         given = self.headers.get("X-AdvPrint-Token") or \
             (q.get("token") or [""])[0]
@@ -8711,10 +8778,16 @@ class Handler(BaseHTTPRequestHandler):
             # "held with a hold reason" counts as auto-queued too.
             real_row = db_get(job) or {}
             real_status = real_row.get("status")
-            auto_queued = (not queue_mode and not run_at and dup is None and
-                           (real_status == "queued" or
-                            (real_status == "held"
-                             and real_row.get("held_reason"))))
+            # v3.5.11 (audit B1 fix): auto_queued MUST be a boolean. The old
+            # expression returned the held-reason STRING when the job was
+            # held (Python's `a and b` returns b), so typed API clients got
+            # "auto_queued": "printer 'X' is offline - ..." instead of
+            # true/false. The reason text now rides in its own held_reason
+            # response field below.
+            auto_queued = bool(not queue_mode and not run_at and dup is None
+                               and (real_status == "queued"
+                                    or (real_status == "held"
+                                        and real_row.get("held_reason"))))
             resp = {
                 "ok": True, "job_id": job, "kind": kind, "copies": copies,
                 "destination": "printer",
@@ -8739,6 +8812,10 @@ class Handler(BaseHTTPRequestHandler):
                                    " already accepted recently" % dup)
                 resp["status"] = (db_get(job) or {}).get("status") \
                     or "queued"
+            # v3.5.11 (audit B1 fix): the hold-reason TEXT leaves the
+            # boolean field and travels in its own key.
+            if auto_queued and real_status == "held":
+                resp["held_reason"] = str(real_row.get("held_reason") or "")
             if run_at:
                 resp["scheduled_for"] = run_at
                 resp["status"] = "scheduled"
@@ -10547,7 +10624,7 @@ html[data-frame="flush"] .window{max-width:none;border-radius:0;border:none;box-
             <div class="stat g"><div class="d">7d 17 ok / 1 fail</div><div class="v">94.7%</div><div class="l">Success Rate</div></div>
             <div class="stat w"><div class="d">live</div><div class="v">4</div><div class="l">In Queue</div></div>
             <div class="stat r"><div class="d">1 offline</div><div class="v">3/4</div><div class="l">Printers Ready</div></div>
-            <div class="stat"><div class="d">hub</div><div class="v">v3.5.10</div><div class="l">Version</div></div>
+            <div class="stat"><div class="d">hub</div><div class="v">v3.5.11</div><div class="l">Version</div></div>
           </div>
 
           <!-- v3.2.3: the Quick-actions card is GONE - all six of its
@@ -13962,7 +14039,7 @@ function renderExt(audit){
     rows.slice(0, 6).forEach(function(r2){
       var tr = tmpl.cloneNode(true), td = tr.querySelectorAll("td");
       td[0].innerHTML = "<b>" + esc(r2.who) + "</b>";
-      td[1].textContent = "v" + (BOOT.version || "3.5.10");
+      td[1].textContent = "v" + (BOOT.version || "3.5.11");
       td[2].textContent = r2.at ? r2.at.slice(11, 19) : "\u2014";
       td[3].innerHTML = '<span class="chip ok"><span class="d"></span>PAIRED</span>';
       tbl.appendChild(tr);
@@ -13984,7 +14061,7 @@ function renderExt(audit){
       m2.textContent = BASE + "/extension/updates.xml";
   });
   var crxChip = document.querySelector("#p-extension .frow .chip.ok");
-  if (crxChip) crxChip.innerHTML = '<span class="d"></span>CRX v' + (BOOT.version || "3.5.10") + " READY";
+  if (crxChip) crxChip.innerHTML = '<span class="d"></span>CRX v' + (BOOT.version || "3.5.11") + " READY";
   /* v3.2.8 STALE-CRX GUARD: ask the hub which package it really
    * serves (/extension/info is open, no token). Older than the hub
    * itself -> Chrome never updates -> browsers keep the old bugs.
@@ -14087,7 +14164,9 @@ function renderLogs(dbg, jobs, audit){
     return l.indexOf('lv E') >= 0;
   }).join("") || '<div><span class="lv I">INFO </span> no activity yet</div>';
   box.innerHTML = html;
-  function esc2(s){ return s; }
+  /* v3.5.11 audit fix (B3): the old no-op identity placeholder that only
+     LOOKED like escaping is gone - log rows are built from escaped parts
+     only (esc()/escAttr() callers). */
   function logLine(ts, lv, msg){
     return '<div><span class="ts">' + (ts || new Date().toLocaleTimeString()) + '</span> <span class="lv ' +
       lv + '">' + (lv === "E" ? "ERROR" : lv === "W" ? "WARN " : "INFO ") + "</span> " + msg + "</div>";
@@ -14191,7 +14270,7 @@ async function renderUpdate(res){
    full-page /docs stays available via the "Full guide page" button.
    ============================================================ */
 function docsHtml(){
-  var v = esc(BOOT.version || "3.5.10");
+  var v = esc(BOOT.version || "3.5.11");
   var ip = esc(BOOT.lan_ip || location.hostname || "127.0.0.1");
   var port = esc(String(BOOT.port || location.port || "9235"));
   var base = "http://" + ip + ":" + port;

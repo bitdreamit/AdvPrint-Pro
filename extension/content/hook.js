@@ -26,9 +26,26 @@
       window.postMessage({ __advprint: true, kind: "window.print" }, "*");
     }
 
+    function hasGesture() {
+      /* v3.5.11 (audit S7 fix): silent printing needs a REAL user
+       * gesture. navigator.userActivation.isActive is true while a
+       * click / key event is (or very recently was) active - a script
+       * that calls window.print() cold on page load no longer feeds
+       * paper to the printer without any interaction. */
+      try {
+        return !!(navigator.userActivation && navigator.userActivation.isActive);
+      } catch (_) {
+        return true;              // ancient engine: keep the old behaviour
+      }
+    }
+
     var hookedFn = function () {
-      if (on) fire();
-      else return native.apply(window, arguments);   // disabled: native behavior
+      if (!on) return native.apply(window, arguments);   // disabled: native behavior
+      /* v3.5.11 (audit S7): no user gesture -> fall back to the NATIVE
+       * print dialog instead of silent printing. Click-initiated prints
+       * (buttons, menu items) still auto-print, Ctrl+P still works. */
+      if (!hasGesture()) return native.apply(window, arguments);
+      fire();
     };
     window.print = hookedFn;
     window.__advprintNativePrint = native;

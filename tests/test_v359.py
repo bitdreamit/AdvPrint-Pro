@@ -31,7 +31,20 @@ import tarfile
 import pytest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-V = "3.5.10"
+def _repo_version():
+    # v3.5.11 (audit B2 fix): this file FOLLOWS THE CURRENT RELEASE - it
+    # reads the version from VERSION.txt instead of pinning a string, so
+    # a version bump cannot break the release lock-ins below. Historical
+    # markers (QUICK NOTE v3.5.10 notes etc.) stay pinned by design.
+    import re as _re
+    m = _re.search(r"\d+\.\d+\.\d+", open(os.path.join(
+        os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+        "VERSION.txt"), encoding="utf-8").read())
+    assert m, "VERSION.txt lost its version string"
+    return m.group(0)
+
+
+V = _repo_version()
 EXT_ID = "likldbkamojokkfdlcjibiljpgbbnohc"
 BRAND = "AdvPrint Pro by Bit Dream IT"
 
@@ -69,8 +82,7 @@ def adv():
 
 def test_v359_hub_version():
     assert advprint.VERSION == V
-    assert advprint.VERSION_NAME.startswith(
-        "v3.5.10 (CRX SIGNATURE VERIFIED + LAN ADMIN CONSOLE")
+    assert advprint.VERSION_NAME.startswith("v%s (" % V)
     assert "UNBREAKABLE DEB BUILD" in advprint.VERSION_NAME
     assert "SCANNER-PROOF STAGING" in advprint.VERSION_NAME
     assert "_read_visible" not in advprint.VERSION_NAME  # prose, not code
@@ -452,7 +464,9 @@ def test_v359_release_docs():
     assert ch.count("## v%s" % V) == 1
     assert "UNBREAKABLE DEB BUILD" in ch
     rd = open(os.path.join(ROOT, "README.md"), encoding="utf-8").read()
-    assert ("## What's new in v%s (%s" % (V, "ONE POWER SWITCH")) in rd
+    # v3.5.11 (audit B2): the CURRENT top section follows the running
+    # release - only check the title shape, not the parenthetical
+    assert ("## What's new in v%s (" % V) in rd
     sh = open(os.path.join(ROOT, "START-HERE.txt"), encoding="utf-8").read()
     assert ("AdvPrint Pro (Advanced Printer) v%s - START HERE" % V) in sh
     assert "QUICK NOTE ON v3.5.10" in sh

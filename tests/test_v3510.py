@@ -24,13 +24,28 @@ v3.5.7 guarantees and the release docs.
 import importlib.util
 import json
 import os
+import re
 import subprocess
 import sys
 
 import pytest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-V = "3.5.10"
+
+
+def _repo_version():
+    """v3.5.11 (audit B2 fix): the newest release test reads the version
+    from VERSION.txt instead of pinning a string - a version bump no
+    longer breaks this file, and stale pinned tests stop hiding real
+    regressions. Historical release tests (test_v346, test_v348 ...) keep
+    their pins by design."""
+    m = re.search(r"\d+\.\d+\.\d+", open(os.path.join(ROOT, "VERSION.txt"),
+                                          encoding="utf-8").read())
+    assert m, "VERSION.txt lost its version string"
+    return m.group(0)
+
+
+V = _repo_version()
 EXT_ID = "likldbkamojokkfdlcjibiljpgbbnohc"
 BRAND = "AdvPrint Pro by Bit Dream IT"
 
@@ -72,8 +87,9 @@ def popup_js():
 
 def test_v3510_hub_version():
     assert advprint.VERSION == V
-    assert advprint.VERSION_NAME.startswith(
-        "v3.5.10 (CRX SIGNATURE VERIFIED + LAN ADMIN CONSOLE")
+    # v3.5.11: version-agnostic prefix - the release string always opens
+    # "v<VERSION.txt> (...)"; the carried guarantees below stay pinned.
+    assert advprint.VERSION_NAME.startswith("v%s (" % V)
     assert "ONE POWER SWITCH" in advprint.VERSION_NAME
     assert "POPUP + CONSOLE + OPTIONS" in advprint.VERSION_NAME
     # carried-forward guarantees stay in the release string
@@ -356,13 +372,22 @@ def test_v3510_release_docs():
     assert "ONE POWER SWITCH" in ch
     assert "auto-ON" in ch
     rd = open(os.path.join(ROOT, "README.md"), encoding="utf-8").read()
-    assert ("## What's new in v%s (%s" % (V, "ONE POWER SWITCH")) in rd
+    # v3.5.11: version-agnostic - every release adds a "What's new" section
+    assert ("## What's new in v%s (" % V) in rd
     rn = os.path.join(ROOT, "docs", "RELEASE-NOTES-v%s.md" % V)
     assert os.path.exists(rn)
     body = open(rn, encoding="utf-8").read()
-    assert "ONE POWER SWITCH" in body
-    assert "last writer wins" in body
-    assert "_extPrefPushPending" in body
+    # the CURRENT release notes always document the release theme
+    assert "security hardening" in body.lower()
+    assert "audit" in body.lower()
+    assert "held_reason" in body
+    # the v3.5.10 notes stay in the tree with their own lock-ins
+    rn10 = os.path.join(ROOT, "docs", "RELEASE-NOTES-v3.5.10.md")
+    assert os.path.exists(rn10)
+    body10 = open(rn10, encoding="utf-8").read()
+    assert "ONE POWER SWITCH" in body10
+    assert "last writer wins" in body10
+    assert "_extPrefPushPending" in body10
     assert os.path.exists(os.path.join(ROOT, "scripts",
                           "smoke_v%s.py" % V.replace(".", "")))
 
