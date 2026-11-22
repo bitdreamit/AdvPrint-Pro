@@ -112,6 +112,14 @@
 #      default stays a download. The History tab gains a Refresh
 #      button (one-click re-fetch, date-filter aware). No
 #      gate-chain change - this note documents the release.
+#
+#  13. v3.5.14 SHARE IP LOCK + IP-CHANGE RECOVERY (the owner's
+#      ask). New config keys share_ip_lock / share_last_ip /
+#      share_ip_history; the boot "try last IP" diagnosis, the
+#      3-second live share-IP watcher, POST /share/ip/retry and
+#      the /health share_ip object; the LAN tab "Share IP lock"
+#      card; the 421 answer names the mDNS name. No gate-chain
+#      change - this note documents the release.
 # ============================================================
 import argparse
 import base64

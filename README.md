@@ -13,6 +13,32 @@ Web page ──► Chrome extension ──► AdvPrint Pro hub (localhost:9235) 
 
 ---
 
+## What's new in v3.5.14 (share IP lock + IP-change recovery)
+
+1. **The "PC rebooted and the share IP changed" problem is solved in
+   depth.** DHCP can hand this PC a NEW IP at every boot - the Send
+   links, invites and `ipp://IP/ipp/print` printers saved on OTHER
+   PCs still point at the old address and silently stop working.
+   The hub now remembers the LAN IP it served on (`share_last_ip` +
+   a last-8 ring in config.json), compares at every boot and says
+   the readable verdict in the LAN tab + hub.log: **IP unchanged**
+   (saved links keep working), **IP CHANGED old -> new** (with the
+   concrete fix), or **back on a previous address** (old links work
+   again by themselves).
+2. **Share IP lock.** Set a static IP (or a DHCP reservation), then
+   pin it in Console > LAN Sharing > Share IP lock - every share
+   URL advertises exactly that IP. While the locked IP is not on
+   this PC right now, the hub falls back to the auto IP and says so
+   instead of advertising a dead address.
+3. **"Try last IP" button + live watch.** The card re-runs the
+   diagnosis on demand (`POST /share/ip/retry`); the health
+   refresher notices a runtime IP change (DHCP renew, laptop moved
+   networks), logs it and forces the mDNS/AirPrint re-announce so
+   phones discover the hub at the new address without touching
+   anything. The IP-change-proof address is the mDNS name
+   (`<hostname>.local`) - add the printer with it once and it
+   follows IP changes by itself.
+
 ## What's new in v3.5.13 (history view lock + history refresh)
 
 1. **History "View" is now a LOCKED preview - it never prints.** A

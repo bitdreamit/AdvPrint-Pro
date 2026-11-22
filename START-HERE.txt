@@ -1,6 +1,22 @@
-AdvPrint Pro (Advanced Printer) v3.5.13 - START HERE
+AdvPrint Pro (Advanced Printer) v3.5.14 - START HERE
 ====================================================
 by Bit Dream IT - Innovative Healthcare Solutions
+
+QUICK NOTE ON v3.5.14 - SHARE IP LOCK + IP-CHANGE RECOVERY
+----------------------------------------------------------
+1. Shares broke after a reboot? The hub now diagnoses it: it
+   remembers the LAN IP it served on, compares at every boot and
+   says IP UNCHANGED / IP CHANGED old -> new / back on a previous
+   address - in hub.log and in Console > LAN Sharing > Share IP
+   lock (new v3.5.14 card with the served-IP history).
+2. Fix it permanently: set a STATIC IP (Windows: Settings > Network
+   > IP assignment > Manual; or a DHCP reservation in the router),
+   then LOCK it in the new card - every share URL then advertises
+   that IP. Or add the printer once by the mDNS name shown in the
+   card (<hostname>.local): it follows IP changes by itself.
+3. "Try last IP" re-runs the diagnosis now; a live IP change
+   (DHCP renew, laptop moved networks) is logged and re-announced
+   over mDNS automatically.
 
 QUICK NOTE ON v3.5.13 - HISTORY VIEW LOCK + HISTORY REFRESH
 -----------------------------------------------------------

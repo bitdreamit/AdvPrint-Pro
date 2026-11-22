@@ -57,12 +57,14 @@ def console():
 # ---------------- version coherence 3.5.13 ------------------------------
 
 def test_v3513_hub_version():
-    assert V == "3.5.13"
+    # v3.5.14: dynamic version (reads VERSION.txt) - the feature
+    # strings stay asserted, the version number itself must NOT
+    # be pinned or every later bump would break this file (same
+    # pattern as test_v3511 / test_v3512 / test_v353 / test_v359).
     assert advprint.VERSION == V
     # the older release tests (v351-v355) pin the source shape
     # 'VERSION_NAME = ("v<version> (CRX SIGNATURE VERIFIED' - keep it
-    assert advprint.VERSION_NAME.startswith(
-        "v%s (CRX SIGNATURE VERIFIED + HISTORY VIEW LOCK" % V)
+    assert advprint.VERSION_NAME.startswith("v%s (CRX SIGNATURE VERIFIED" % V)
     # the two NEW v3.5.13 features are named in the release string
     assert "HISTORY VIEW LOCK" in advprint.VERSION_NAME
     assert "HISTORY REFRESH" in advprint.VERSION_NAME
@@ -205,8 +207,9 @@ def test_v3513_docs_mention_the_features():
     rd = io.open(os.path.join(ROOT, "README.md"), encoding="utf-8").read()
     assert "What's new in v3.5.13 (history view lock + history refresh)" in rd
     st = io.open(os.path.join(ROOT, "START-HERE.txt"), encoding="utf-8").read()
-    assert "v3.5.13 - START HERE" in st
-    assert "QUICK NOTE ON v3.5.13" in st
+    # v3.5.14: the START-HERE title follows the current release
+    assert ("AdvPrint Pro (Advanced Printer) v%s - START HERE" % V) in st
+    assert "QUICK NOTE ON v3.5.13" in st   # the v3.5.13 note stays
     rn = os.path.join(ROOT, "docs", "RELEASE-NOTES-v3.5.13.md")
     assert os.path.exists(rn), "docs/RELEASE-NOTES-v3.5.13.md missing"
     rn_s = io.open(rn, encoding="utf-8").read()

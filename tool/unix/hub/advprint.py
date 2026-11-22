@@ -96,8 +96,8 @@ if _HUB_DIR not in sys.path:
     sys.path.insert(0, _HUB_DIR)
 
 
-VERSION = "3.5.13"
-VERSION_NAME = ("v3.5.13 (CRX SIGNATURE VERIFIED + HISTORY VIEW LOCK + HISTORY REFRESH - the ONE UI History tab's \"View\" button now opens a LOCKED preview that can never feed paper to the printer by itself, and a Refresh button re-fetches the history on demand. NEW IN v3.5.13 - (1) HISTORY VIEW LOCK: the owner reported \"Fix History view button to view this history it print auto it need lock - this history already has option reprint\". A stored PDF can carry an embedded OpenAction print command that external PDF viewers honour the moment the file opens, so previewing a history row could turn into an automatic print. /jobs/<id>/file?view=1 now serves a LOCKED HTML viewer page (text/html - the browser never hands the file to an external PDF handler, and Chrome's PDF plug-in ignores PDF-embedded JavaScript) that embeds the stored PDF via the new ?raw=1 mode, overrides window.print(), intercepts Ctrl+P / Cmd+P and answers every print attempt with a readable \"view is locked - this preview never prints. Use the Reprint button in the History tab\" message; the banner shows job # / title / printer / status / time and points at the Reprint button that has lived in the History tab since v2.7.0 - viewing is VIEW-ONLY, reprinting stays the one deliberate way to print again. (2) ?raw=1 serves the original PDF inline WITHOUT the lock (used by the viewer's <embed>; a user who deliberately wants the classic browser PDF view can still call it); the default /jobs/<id>/file response stays a download. (3) HISTORY REFRESH BUTTON: Console > History gains a Refresh button next to Clear dates - one click re-fetches the list NOW instead of waiting for the 3 s poll (with a From/To date filter active it re-runs the server-side date query). KEEPS the v3.5.12 PAGE-TRIGGERED SILENT PRINT RATE LIMIT, OWNER-CONTROLLED + AUTOMATIC EXTENSION UPDATES BY DEFAULT: hookPrintAllow(tabId) limits PAGE-triggered silent printing as two REAL SETTINGS (hookPrintRateMax / hookPrintWindowSec, defaults unchanged: max 3 silent jobs / 10 s per tab) tuned in Console > Power Switches, riding the ext_prefs mirror; at the limit the page gets a READABLE \"rate limited ...\" error, never a silent refusal, and prints the USER starts are never rate-limited; manifest.json keeps update_url -> http://127.0.0.1:9235/extension/updates.xml (Chrome's own updater via /extension/updates.xml) and the service worker checks every 6 h with a click-to-update notification, ON by default (the \"Automatic extension updates\" switch, managed.json can pin it) - a normal user never needs chrome://extensions to receive the fixed extension. KEEPS the v3.5.10 ipp:// printer URL display (every printer URL the hub shows for OS/Android manual add still DISPLAYS ipp://ip:631/ipp/print, the scheme Android's manual-add screen actually accepts) - KEEPS the v3.5.6 LAN ADMIN CONSOLE (ui_admin_mode=lan, the factory default, with the extra admin_ips allow-list for trusted admin devices on any other network - every remote console session lands in the audit trail) - KEEPS the v3.5.11 SECURITY HARDENING (THE v3.5.10 SOURCE AUDIT FIXES, APPLIED WITHOUT CHANGING ANY FEATURE): the external audit of the v3.5.10 tree found eight security issues and one API bug - this release applies every fix that can land WITHOUT breaking a single existing client or workflow. (1) Chunked request bodies can no longer bypass MAX_BODY - the chunk-size header must now be 1-8 hex digits (the old int(b'-5',16) accepted a NEGATIVE size that lowered the running total and made rfile.read(-5) read until EOF) and a Transfer-Encoding: chunked request is treated as a LARGE body by the pre-auth gate, so an unauthenticated caller can no longer feed the hub an unbounded stream before the token check (native IPP routes keep their exemption). (2) /print answers auto_queued as a REAL BOOLEAN again (the old `a and b` expression returned the hold-reason STRING when a job was held - typed clients like the Laravel integration got \"auto_queued\": \"printer X is offline...\" - the text now travels in its own held_reason response field). (3) config.json (which holds the API token) is written 0600 via os.open+fsync+os.replace and the data folder is created/tightened 0700, so on a multi-user machine other local users can no longer read the token, plus the Linux user-unit gains NoNewPrivileges + PrivateTmp. (4) Every response now carries Referrer-Policy: no-referrer so token-bearing pages and PDFs cannot leak the hub URL through the Referer header (token_header_only stays opt-in for old installs on purpose - flipping it would break existing QR /send links). (5) Raw CUPS printing spools through tempfile.mkstemp instead of the predictable advprint-raw-<pid>.prn that every raw job in the process SHARED (two concurrent raw jobs raced on one filename and a shared /tmp allowed a symlink pre-create), deleted in finally. (6) A web page can no longer feed paper to the printer without a real user gesture - the window.print hook now requires navigator.userActivation.isActive and the service worker adds a per-tab rate limit (max 3 print jobs / 10 s), while Ctrl+P keeps working because it IS a user gesture. (7) db_update() validates UPDATE column names against a JOB_UPDATE_COLUMNS allow-list (values were always parameterised - this removes the identifier foot-gun for future callers). (8) The no-op identity placeholder that only looked like escaping is gone from the console and the signing key folder is now git-ignored (key rotation + history purge remain an explicit owner decision - documented in RELEASE-NOTES-v3.5.11.md). KEEPS the v3.5.10 ONE POWER SWITCH (POPUP + CONSOLE + OPTIONS = THE SAME SWITCH): the popup master switch could turn itself back ON - it wrote only the browser's local storage while the hub sync copied the STALE console value back over it on the 5-minute alarm, and the hub never even learned about popup changes (popup switch and console switch performed DIFFERENT operations). Fixed in depth: every local power-key change is PUSHED into the hub ext_prefs mirror within a second (debounced, full-object POST that preserves print_defaults) and retried every minute / on popup open / on startup while the hub is offline, adoption SKIPS the stale hub copy while a local push is pending (last writer wins - nothing flips itself back any more), a fast 1-minute ext-pref sync alarm plus getCfg-sync and a popup storage listener make every flip visible on every other surface within seconds, and the Queue tab status card is LIVE now (it was static demo HTML - Queue mode ON / hub #2047 hardcoded - so the Queue-mode switch had no visible effect anywhere; it now renders the real queueMode + the real pause state + the real printing count on every poll). Keeps the v3.5.9 UNBREAKABLE DEB BUILD (SCANNER-PROOF STAGING), the v3.5.8 REAL WINDOW BUTTONS + BRAND + TAB MEMORY console and the v3.5.7 SILENT WINDOWS guarantee: CREATE_NO_WINDOW on every helper the hub launches, zero flicker. Keeps the full v3.5.5 build kit: build.cmd / scripts/build-all.py packs the CRX with the stable key, syncs + Chrome-verifies every embedded copy, builds the extension zip, a WSL-free pure-Python DEB and the NSIS Setup EXE, and hard-fails on any missing source file, any drifted unix/windows twin copy or any setup.nsi File reference that does not resolve.")
+VERSION = "3.5.14"
+VERSION_NAME = ("v3.5.14 (CRX SIGNATURE VERIFIED + SHARE IP LOCK + IP-CHANGE RECOVERY - the owner asked \"share ip lock when comput open some time it ip change how solve this can static ip hub repen try last ip to diagian ip previous ip same if failed it tray own ... when laptop printer connect a network when it goes other network it ip problem and change this time share connect ip ipp or share from other not work how also solve\" - DHCP can hand this PC a NEW IP after every reboot, and then every saved Send link, invite and ipp:// printer URL on the OTHER PCs silently stops working. NEW IN v3.5.14 - (1) SHARE IP LOCK (share_ip_lock): pin this PC's static IP (Console > LAN Sharing > Share IP lock) and every share URL advertises exactly that IP; when the locked IP is not on any adapter right now the hub falls back to the auto IP and SAYS SO in /health + the LAN card instead of advertising a dead address. (2) LAST-IP DIAGNOSIS (\"try last IP\"): the hub remembers the LAN IP it served on (share_last_ip + the last-8 share_ip_history ring in config.json); every boot compares and says the readable verdict - IP UNCHANGED (saved links keep working) or IP CHANGED <old> -> <new> with the concrete fix: re-copy the URLs, re-add the printer, keep it added by the mDNS name <host>.local which follows IP changes by itself, or set a static IP / DHCP reservation and pin it as the lock. The bind never depends on the old IP - the per-interface listeners already serve EVERY current address. (3) LIVE WATCH: the health refresher notices a runtime IP change, logs it, persists it and forces the mDNS/AirPrint re-announce so phones discover the hub at the new address without touching anything. (4) LAN TAB CARD \"Share IP lock\": current + last + history IPs, LOCKED/AUTO/CHANGED chips, lock input with Lock/Clear, the Try-last-IP button (POST /share/ip/retry) and Copy-URLs, plus the static-IP how-to. (5) The 421 foreign-Host answer now names the mDNS name and the re-copy path. KEEPS the v3.5.13 HISTORY VIEW LOCK + HISTORY REFRESH (GET /jobs/<id>/file?view=1 stays a LOCKED HTML viewer that can never feed paper by itself - ?raw=1 serves the original PDF inline without the lock, every print attempt answers \"view is locked - this preview never prints. Use the Reprint button in the History tab.\", and the History tab keeps its Refresh button) - KEEPS the v3.5.12 PAGE-TRIGGERED SILENT PRINT RATE LIMIT, OWNER-CONTROLLED + AUTOMATIC EXTENSION UPDATES BY DEFAULT: hookPrintAllow(tabId) limits PAGE-triggered silent printing as two REAL SETTINGS (hookPrintRateMax / hookPrintWindowSec, defaults unchanged: max 3 silent jobs / 10 s per tab) tuned in Console > Power Switches, riding the ext_prefs mirror; at the limit the page gets a READABLE \"rate limited ...\" error, never a silent refusal, and prints the USER starts are never rate-limited; manifest.json keeps update_url -> http://127.0.0.1:9235/extension/updates.xml (Chrome's own updater via /extension/updates.xml) and the service worker checks every 6 h with a click-to-update notification, ON by default (the \"Automatic extension updates\" switch, managed.json can pin it) - a normal user never needs chrome://extensions to receive the fixed extension. KEEPS the v3.5.10 ipp:// printer URL display (every printer URL the hub shows for OS/Android manual add still DISPLAYS ipp://ip:631/ipp/print, the scheme Android's manual-add screen actually accepts) - KEEPS the v3.5.6 LAN ADMIN CONSOLE (ui_admin_mode=lan, the factory default, with the extra admin_ips allow-list for trusted admin devices on any other network - every remote console session lands in the audit trail) - KEEPS the v3.5.11 SECURITY HARDENING (THE v3.5.10 SOURCE AUDIT FIXES, APPLIED WITHOUT CHANGING ANY FEATURE): the external audit of the v3.5.10 tree found eight security issues and one API bug - this release applies every fix that can land WITHOUT breaking a single existing client or workflow. (1) Chunked request bodies can no longer bypass MAX_BODY - the chunk-size header must now be 1-8 hex digits (the old int(b'-5',16) accepted a NEGATIVE size that lowered the running total and made rfile.read(-5) read until EOF) and a Transfer-Encoding: chunked request is treated as a LARGE body by the pre-auth gate, so an unauthenticated caller can no longer feed the hub an unbounded stream before the token check (native IPP routes keep their exemption). (2) /print answers auto_queued as a REAL BOOLEAN again (the old `a and b` expression returned the hold-reason STRING when a job was held - typed clients like the Laravel integration got \"auto_queued\": \"printer X is offline...\" - the text now travels in its own held_reason response field). (3) config.json (which holds the API token) is written 0600 via os.open+fsync+os.replace and the data folder is created/tightened 0700, so on a multi-user machine other local users can no longer read the token, plus the Linux user-unit gains NoNewPrivileges + PrivateTmp. (4) Every response now carries Referrer-Policy: no-referrer so token-bearing pages and PDFs cannot leak the hub URL through the Referer header (token_header_only stays opt-in for old installs on purpose - flipping it would break existing QR /send links). (5) Raw CUPS printing spools through tempfile.mkstemp instead of the predictable advprint-raw-<pid>.prn that every raw job in the process SHARED (two concurrent raw jobs raced on one filename and a shared /tmp allowed a symlink pre-create), deleted in finally. (6) A web page can no longer feed paper to the printer without a real user gesture - the window.print hook now requires navigator.userActivation.isActive and the service worker adds a per-tab rate limit (max 3 print jobs / 10 s), while Ctrl+P keeps working because it IS a user gesture. (7) db_update() validates UPDATE column names against a JOB_UPDATE_COLUMNS allow-list (values were always parameterised - this removes the identifier foot-gun for future callers). (8) The no-op identity placeholder that only looked like escaping is gone from the console and the signing key folder is now git-ignored (key rotation + history purge remain an explicit owner decision - documented in RELEASE-NOTES-v3.5.11.md). KEEPS the v3.5.10 ONE POWER SWITCH (POPUP + CONSOLE + OPTIONS = THE SAME SWITCH): the popup master switch could turn itself back ON - it wrote only the browser's local storage while the hub sync copied the STALE console value back over it on the 5-minute alarm, and the hub never even learned about popup changes (popup switch and console switch performed DIFFERENT operations). Fixed in depth: every local power-key change is PUSHED into the hub ext_prefs mirror within a second (debounced, full-object POST that preserves print_defaults) and retried every minute / on popup open / on startup while the hub is offline, adoption SKIPS the stale hub copy while a local push is pending (last writer wins - nothing flips itself back any more), a fast 1-minute ext-pref sync alarm plus getCfg-sync and a popup storage listener make every flip visible on every other surface within seconds, and the Queue tab status card is LIVE now (it was static demo HTML - Queue mode ON / hub #2047 hardcoded - so the Queue-mode switch had no visible effect anywhere; it now renders the real queueMode + the real pause state + the real printing count on every poll). Keeps the v3.5.9 UNBREAKABLE DEB BUILD (SCANNER-PROOF STAGING), the v3.5.8 REAL WINDOW BUTTONS + BRAND + TAB MEMORY console and the v3.5.7 SILENT WINDOWS guarantee: CREATE_NO_WINDOW on every helper the hub launches, zero flicker. Keeps the full v3.5.5 build kit: build.cmd / scripts/build-all.py packs the CRX with the stable key, syncs + Chrome-verifies every embedded copy, builds the extension zip, a WSL-free pure-Python DEB and the NSIS Setup EXE, and hard-fails on any missing source file, any drifted unix/windows twin copy or any setup.nsi File reference that does not resolve.")
 FULL_BRAND = ("AdvPrint Pro (Advanced Printer) by "
               "Bit Dream IT - Innovative Healthcare Solutions")
 BRANDING = ("AdvPrint Pro (Advanced Printer) - Version %s - by "
@@ -388,6 +388,34 @@ CFG = {
                                       #  (ui.remote_admin). Edit in THE
                                       #  ONE UI > LAN Sharing > Console
                                       #  admin access.
+    # ---- v3.5.14 SHARE IP LOCK + IP-CHANGE RECOVERY ----
+    "share_ip_lock": "",              # pin the LAN IP every share URL
+                                      #  advertises (the STATIC IP the
+                                      #  owner set on this PC / the
+                                      #  router DHCP reservation).
+                                      #  Empty = auto (follow the
+                                      #  default route). When the
+                                      #  locked IP is missing the hub
+                                      #  falls back to the auto IP and
+                                      #  says so in /health + LAN tab.
+    "share_last_ip": "",              # the LAN IP this hub SERVED on
+                                      #  the last run (persisted). The
+                                      #  boot diagnosis compares it
+                                      #  with the current IP: same =
+                                      #  "IP unchanged - saved links
+                                      #  keep working", different =
+                                      #  "IP CHANGED old -> new" with
+                                      #  the concrete fix. Written
+                                      #  back at boot + on every
+                                      #  live change.
+    "share_ip_history": [],           # the last 8 LAN IPs this hub
+                                      #  served (newest first) - the
+                                      #  LAN tab lists them and the
+                                      #  diagnosis recognises "the IP
+                                      #  is BACK on a previous
+                                      #  address" (old saved links
+                                      #  work again by themselves).
+
     "history_days": 30,               # v3.2.1 Settings tab: keep jobs (days)
     "log_level": "info",              # v3.2.1 Settings tab: info|debug|warn|error
 }
@@ -422,7 +450,10 @@ CONFIG_KEYS = ("port",   # v3.4.7: the hub port is saved in config.json
                "ext_prefs", "history_days", "log_level",
                "allowed_ips", "lan_strict",
                "ui_admin_mode",       # v3.5.6 CONSOLE ADMIN ACCESS
-               "admin_ips")           # v3.5.6 EXTRA CONSOLE ADMINS
+               "admin_ips",           # v3.5.6 EXTRA CONSOLE ADMINS
+               "share_ip_lock",       # v3.5.14 SHARE IP LOCK (static IP)
+               "share_last_ip",       # v3.5.14 last served LAN IP
+               "share_ip_history")    # v3.5.14 last 8 served LAN IPs
 CONFIG_TYPES = {"port": int,   # v3.4.7: validated in POST /config
                                #  (1024-65535, not 631/5353/9100)
                 "token_header_only": bool, "allowed_origins": list,
@@ -462,7 +493,10 @@ CONFIG_TYPES = {"port": int,   # v3.4.7: validated in POST /config
                 "allowed_ips": list,   # v3.2.3 ALLOWED IPS (LAN Sharing tab)
                 "lan_strict": bool,    # v3.4.7 STRICT LAN SHARE
                 "ui_admin_mode": str,  # v3.5.6 self|lan|any (LAN tab)
-                "admin_ips": list}     # v3.5.6 extra console admins
+                "admin_ips": list,     # v3.5.6 extra console admins
+                "share_ip_lock": str,  # v3.5.14 SHARE IP LOCK (static IP)
+                "share_last_ip": str,  # v3.5.14 last served LAN IP
+                "share_ip_history": list}  # v3.5.14 served-IP ring
 
 DEFAULT_TOKEN_WARNING = False   # True while the legacy default token is active
 BOUND_LAN = False               # True once the listener actually bound 0.0.0.0
@@ -2141,6 +2175,9 @@ def build_health_snapshot():
         "lan_ips6": list_lan_ips6()[:6],
         "lan_bind_addrs": list(_LAN_BINDS),
         "lan_bind_ip": (_LAN_BINDS[0] if _LAN_BINDS else None),
+        # v3.5.14 SHARE IP LOCK + IP-CHANGE RECOVERY - the LAN
+        # tab card + the boot diagnosis render from this object
+        "share_ip": share_ip_state(),
         "firewall_ok": firewall_rule_ok(),
         "hostname": socket.gethostname(),
         "success_rate": st.get("success_rate") if st else None,
@@ -2186,6 +2223,12 @@ def start_health_refresher():
             # with DHCP IP changes - no user action, no restart ever.
             try:
                 lan_listen_ensure()
+            except Exception:
+                pass
+            # v3.5.14: follow the ADVERTISED share IP at runtime (DHCP
+            # renew / network move) - log + persist + mDNS re-announce.
+            try:
+                share_ip_watch()
             except Exception:
                 pass
             # v2.9.0: same for the RAW JetDirect printer port (9100).
@@ -5371,7 +5414,16 @@ class Handler(BaseHTTPRequestHandler):
             "ok": False,
             "error": "this is the AdvPrint Pro hub - reach it on"
                      " 127.0.0.1, the PC's hostname or its LAN IP"
-                     " (Host header '%s' is not allowed)" % host})
+                     " (Host header '%s' is not allowed)" % host,
+            # v3.5.14: a saved link with a STALE IP (the PC
+            # rebooted on a new DHCP lease) is the most common
+            # way a share client ends up misdirected - name the
+            # address class that never breaks + the re-copy path.
+            "hint": "if the hub IP changed after a reboot, re-copy"
+                    " the share URLs from the hub PC (Console > LAN"
+                    " Sharing > Share IP lock) or use the mDNS name"
+                    " '%s' which follows IP changes by itself"
+                    % _mdns_host_target()})
 
     # ---- v2.9.1 (audit M1 fix): pre-auth body gate ----
     def _preauth_gate(self, q):
@@ -8206,6 +8258,42 @@ embed,object,iframe{width:100%;height:100%;border:0}
                             "error": "escpos_codepage looks wrong"
                                      " (examples: cp437, cp850, cp866)"})
                     val = str(val).lower()
+                if key == "share_ip_lock":
+                    # v3.5.14 SHARE IP LOCK - only a valid IPv4 literal
+                    # (or empty = auto) may pin the share IP. A hostname
+                    # or garbage would advertise a dead share URL.
+                    _s = str(val or "").strip()
+                    if _s:
+                        try:
+                            _a = ipaddress.ip_address(_s)
+                            if _a.version != 4:
+                                raise ValueError("not IPv4")
+                        except ValueError:
+                            return self._send(400, {
+                                "ok": False,
+                                "error": "share_ip_lock must be an IPv4"
+                                         " address like 192.168.1.200"
+                                         " (this PC's static IP) - empty"
+                                         " clears the lock"})
+                        val = _s
+                    else:
+                        val = ""
+                if key == "share_last_ip":
+                    # v3.5.14 - the hub owns this key (the boot
+                    # diagnosis persists it); a stale/foreign value
+                    # must not corrupt the diagnosis.
+                    _s = str(val or "").strip()
+                    val = _s if re.fullmatch(
+                        r"\d{1,3}(\.\d{1,3}){3}", _s) else ""
+                if key == "share_ip_history":
+                    # v3.5.14 - keep the ring small and IPv4-only.
+                    _hist = []
+                    for _x in (val if isinstance(val, list) else []):
+                        _s = str(_x).strip()
+                        if re.fullmatch(r"\d{1,3}(\.\d{1,3}){3}", _s) \
+                                and _s not in _hist:
+                            _hist.append(_s)
+                    val = _hist[:8]
                 if key == "port":
                     # v3.4.7 CONFIGURABLE HUB PORT - validate BEFORE it
                     # reaches config.json. A PC may already run other
@@ -8410,6 +8498,20 @@ embed,object,iframe{width:100%;height:100%;border:0}
                     " printer URL. The ONE UI Settings > HUB PORT shows"
                     " the port the hub is live on." % CFG["port"])
             return self._send(200, resp)
+
+        # POST /share/ip/retry - v3.5.14 SHARE IP LOCK: re-run the
+        # last-IP diagnosis NOW (the LAN tab's "Try last IP" button):
+        # compares the remembered last-run IP with the current one,
+        # refreshes the persisted memory and forces the mDNS
+        # re-announce. Token-gated + audited like every config action.
+        if route == "/share/ip/retry":
+            _sip = share_ip_retry()
+            db_audit("share.ip_retry", ip=ip, site=site,
+                     details="current=%s last=%s lock=%s"
+                             % (_sip.get("current"),
+                                _sip.get("last_ip") or "-",
+                                _sip.get("lock") or "-"))
+            return self._send(200, {"ok": True, "share_ip": _sip})
 
         # POST /ip-printer/test - v2.9: check the upstream IP printer
         # (the dest_mode "ip" destination). Uses the form values when
@@ -10754,7 +10856,7 @@ html[data-frame="flush"] .window{max-width:none;border-radius:0;border:none;box-
             <div class="stat g"><div class="d">7d 17 ok / 1 fail</div><div class="v">94.7%</div><div class="l">Success Rate</div></div>
             <div class="stat w"><div class="d">live</div><div class="v">4</div><div class="l">In Queue</div></div>
             <div class="stat r"><div class="d">1 offline</div><div class="v">3/4</div><div class="l">Printers Ready</div></div>
-            <div class="stat"><div class="d">hub</div><div class="v">v3.5.13</div><div class="l">Version</div></div>
+            <div class="stat"><div class="d">hub</div><div class="v">v3.5.14</div><div class="l">Version</div></div>
           </div>
 
           <!-- v3.2.3: the Quick-actions card is GONE - all six of its
@@ -11026,6 +11128,28 @@ html[data-frame="flush"] .window{max-width:none;border-radius:0;border:none;box-
             <div class="lrow"><span class="lk">Windows firewall <small>inbound rule for LAN PCs</small></span><span class="chip ok">ALLOWED</span><span class="lv plain">inbound TCP 9235 allowed for LAN PCs</span><span class="sp"></span><span class="ops"><button class="btn small">Test LAN</button></span></div>
             <div class="lrow"><span class="lk">Printer status hold <small>pause jobs while a printer is offline</small></span><span class="chip ok">ON</span><span class="lv plain">jobs wait while the printer reports offline</span><span class="sp"></span><span class="ops"><button class="btn small">Disable</button></span></div>
             <div class="note" id="lanSecurityNote" style="margin-top:10px"><b>&#128274; Security model (v3.5.6):</b> the console UI answers on this PC (loopback + this machine's own IPs) <b>and, by default (<code>ui_admin_mode: lan</code>), on every device of this PC's own network</b> — the card below controls it. Print access is unchanged: other PCs and phones keep the Send portal, the IPP printer URL (<span class="mono">ipp://IP:631/ipp/print</span>), the print API and ports 9235/631/9100 exactly per the Allowed-IPs list below; devices outside the admin set simply cannot open the UI or change anything, and every remote console session lands in the Audit trail (<span class="mono">ui.remote_admin</span>). The hub PC itself can never be locked out.</div>
+          </div>
+
+          <div class="card" id="shareIpCard">
+            <div class="card-h">&#128271; Share IP lock &#8212; survive IP changes <span class="r">v3.5.14 &#183; DHCP can hand this PC a new IP after every reboot &#8212; this card diagnoses it, remembers the last IP and locks a static one</span></div>
+            <div class="card-b">
+              <div class="lrow"><span class="lk">Share IP now <small>every share URL (LAN, Send, invite, IPP, QRs) advertises this IP</small></span><span class="chip info" id="sipMode">AUTO</span><span class="lv plain" id="sipCurrent"></span><span class="sp"></span><span class="ops"><button class="btn small blue" id="sipCopy">Copy current URLs</button></span></div>
+              <div class="lrow"><span class="lk">Last run served <small>persisted in config.json &#8212; compared at every boot ("try last IP")</small></span><span class="chip gray" id="sipLastChip">FIRST RUN</span><span class="lv plain" id="sipLast"></span><span class="sp"></span><span class="ops"></span></div>
+              <div class="lrow"><span class="lk">IP-change-proof address <small>add the printer with THIS name once &#8212; it follows IP changes by itself</small></span><span class="chip ok">mDNS</span><span class="lv plain mono" id="sipMdns"></span><span class="sp"></span><span class="ops"><button class="btn small" id="sipMdnsCopy">Copy</button></span></div>
+              <div class="lrow"><span class="lk">Served-IP history <small>last 8 &#8212; "back on a previous address" is recognised and old links work again</small></span><span class="chip info">HISTORY</span><span class="lv plain" id="sipHist"></span><span class="sp"></span><span class="ops"></span></div>
+              <div class="frow" style="margin-top:8px;margin-bottom:6px;align-items:center;gap:10px;flex-wrap:wrap">
+                <span class="chip" id="sipDiagChip">DIAGNOSIS</span>
+                <span style="font-size:11.5px;color:var(--ink-2);flex:1;min-width:240px" id="sipVerdict">loading&#8230;</span>
+              </div>
+              <div class="frow" style="margin-bottom:6px;align-items:center;gap:10px;flex-wrap:wrap">
+                <label style="font-size:12px"><b>Lock IP</b> (the static IP of this PC):</label>
+                <input class="inp mono" id="sipLockInput" placeholder="e.g. 192.168.1.200 &#8212; empty = auto" style="width:220px">
+                <button class="btn small blue" id="sipLockSave">Lock this IP</button>
+                <button class="btn small" id="sipLockClear">Clear lock</button>
+                <button class="btn small" id="sipRetry">Try last IP</button>
+              </div>
+              <div class="note"><b>Why shares break after a reboot (v3.5.14):</b> DHCP can give this PC a <b>new IP at every boot</b> &#8212; the Send links, invites and <span class="mono">ipp://IP/ipp/print</span> printers saved on other PCs still point at the OLD address and stop working. Three fixes, best first: (1) <b>static IP / DHCP reservation</b> &#8212; set it once, then lock it here (Windows: Settings &#8594; Network &#8594; Ethernet/Wi-Fi &#8594; IP assignment &#8594; Manual; or reserve the IP in the router). While the locked IP is not on this PC right now, the hub says so and keeps serving on the auto IP instead of advertising a dead address; (2) add the printer by the <b>mDNS name</b> above &#8212; it follows IP changes by itself (phones discover the hub via AirPrint/Mopria anyway); (3) a <b>laptop that moved to another network</b> can never reach a LAN IP from there &#8212; reconnect on the hub's network, or open the console through an extra admin IP (the Console admin access card below). <b>Try last IP</b> re-runs the boot diagnosis NOW and re-announces discovery.</div>
+            </div>
           </div>
 
           <div class="card">
@@ -12756,6 +12880,7 @@ function renderLanRows(){
         .catch(function(e){ toast(e.message, "err"); });
     };
   }
+  renderShareIp();   /* v3.5.14: the Share IP lock card */
   renderAcl();
   renderUiAdmin();   /* v3.5.6: the Console admin access card */
 }
@@ -12780,6 +12905,115 @@ function saveAcl(list){
       poll(); })
     .catch(function(e){ toast(e.message, "err"); });
 }
+
+/* ---- v3.5.14 SHARE IP LOCK - live render of the share-IP card ----
+   Fed from /health share_ip (hub v3.5.14): the current advertised IP,
+   the persisted last-run IP + verdict (first run / unchanged /
+   changed / back on a previous address), the served-IP ring, the
+   mDNS name, and the lock state. The "Try last IP" button posts
+   /share/ip/retry; the lock input POSTs config share_ip_lock. */
+function renderShareIp(){
+  var h = (window._lastHealth && window._lastHealth.share_ip) || null;
+  var cur = h ? h.current : (BOOT.lan_ip || "127.0.0.1");
+  var port = hubPort() || 9235;
+  var chip = function(id, txt, cls){
+    var e = $(id); if (e){ e.textContent = txt; e.className = "chip " + cls; } };
+  var setText = function(id, t){
+    var e = $(id); if (e) e.textContent = t; };
+  setText("sipCurrent", "http://" + cur + ":" + port +
+    "   \u00b7   ipp://" + cur + ":" + port + "/ipp/print");
+  if (h && h.lock) {
+    chip("sipMode", h.lock_active ? "LOCKED" : "LOCK FALLBACK",
+         h.lock_active ? "ok" : "warn");
+  } else chip("sipMode", "AUTO", "info");
+  var lockInp = $("sipLockInput");
+  if (lockInp && document.activeElement !== lockInp && lockInp.dataset.touched !== "1")
+    lockInp.value = (h && h.lock) || "";
+  /* last-run row: FIRST RUN / SAME / CHANGED */
+  var lastIp = h ? (h.last_ip || "") : "";
+  if (!lastIp) chip("sipLastChip", "FIRST RUN", "gray");
+  else chip("sipLastChip", h.last_run_same ? "SAME" : "CHANGED",
+            h.last_run_same ? "ok" : "warn");
+  setText("sipLast", lastIp || "no previous run remembered yet");
+  setText("sipMdns", (h && h.mdns_name) || "");
+  setText("sipHist", (h && h.history && h.history.length)
+    ? h.history.join("   \u00b7   ") : "no history yet");
+  /* diagnosis row: the readable verdict from the hub */
+  if (h && h.changed) chip("sipDiagChip", "IP CHANGED", "warn");
+  else chip("sipDiagChip", "OK", "ok");
+  setText("sipVerdict", (h && h.verdict) || "loading\u2026");
+  /* the four controls - bound once (idempotent onclick assignment) */
+  var copyBtn = $("sipCopy");
+  if (copyBtn && !copyBtn.dataset.bound) {
+    copyBtn.dataset.bound = "1";
+    copyBtn.onclick = function(){
+      copyText("http://" + cur + ":" + port, copyBtn);
+      toast("Copied the CURRENT share URLs - paste them on the other PC"
+        + (h && h.changed ? " (their old link pointed at " + h.changed_from
+        + ")" : ""), "ok");
+    };
+  }
+  var mdnsBtn = $("sipMdnsCopy");
+  if (mdnsBtn && !mdnsBtn.dataset.bound) {
+    mdnsBtn.dataset.bound = "1";
+    mdnsBtn.onclick = function(){
+      copyText(h ? h.mdns_name : "", mdnsBtn);
+      toast("mDNS name copied - add the printer with it and it follows"
+            + " IP changes by itself", "ok");
+    };
+  }
+  var saveBtn = $("sipLockSave");
+  if (saveBtn && !saveBtn.dataset.bound) {
+    saveBtn.dataset.bound = "1";
+    saveBtn.onclick = function(){
+      var inp = $("sipLockInput");
+      var v = (inp ? inp.value : "").trim();
+      api("/config", { method: "POST", body: { share_ip_lock: v } })
+        .then(function(){
+          if (inp) inp.dataset.touched = "";
+          toast(v ? ("Share IP LOCKED to " + v + " - every share URL now"
+                     + " advertises it (keep the static IP set on this"
+                     + " PC or a DHCP reservation in the router)")
+                  : "Lock cleared - the hub advertises the auto IP again",
+                "ok");
+          poll(); })
+        .catch(function(e){ toast(e.message, "err"); });
+    };
+  }
+  var clearBtn = $("sipLockClear");
+  if (clearBtn && !clearBtn.dataset.bound) {
+    clearBtn.dataset.bound = "1";
+    clearBtn.onclick = function(){
+      var inp = $("sipLockInput");
+      api("/config", { method: "POST", body: { share_ip_lock: "" } })
+        .then(function(){
+          if (inp){ inp.value = ""; inp.dataset.touched = ""; }
+          toast("Lock cleared - the hub follows the network IP again",
+                "warn");
+          poll(); })
+        .catch(function(e){ toast(e.message, "err"); });
+    };
+  }
+  var retryBtn = $("sipRetry");
+  if (retryBtn && !retryBtn.dataset.bound) {
+    retryBtn.dataset.bound = "1";
+    retryBtn.onclick = function(){
+      api("/share/ip/retry", { method: "POST", body: {} })
+        .then(function(r){
+          var s = (r && r.share_ip) || {};
+          toast("Try last IP done - " + (s.verdict || "diagnosis refreshed"),
+                s.changed ? "warn" : "ok");
+          poll(); })
+        .catch(function(e){ toast(e.message, "err"); });
+    };
+  }
+  var inp2 = $("sipLockInput");
+  if (inp2 && !inp2.dataset.bound) {
+    inp2.dataset.bound = "1";
+    inp2.addEventListener("input", function(){ inp2.dataset.touched = "1"; });
+  }
+}
+
 function renderAcl(){
   var mode = $("aclMode");
   var list = aclListNow();
@@ -14193,7 +14427,7 @@ function renderExt(audit){
     rows.slice(0, 6).forEach(function(r2){
       var tr = tmpl.cloneNode(true), td = tr.querySelectorAll("td");
       td[0].innerHTML = "<b>" + esc(r2.who) + "</b>";
-      td[1].textContent = "v" + (BOOT.version || "3.5.13");
+      td[1].textContent = "v" + (BOOT.version || "3.5.14");
       td[2].textContent = r2.at ? r2.at.slice(11, 19) : "\u2014";
       td[3].innerHTML = '<span class="chip ok"><span class="d"></span>PAIRED</span>';
       tbl.appendChild(tr);
@@ -14215,7 +14449,7 @@ function renderExt(audit){
       m2.textContent = BASE + "/extension/updates.xml";
   });
   var crxChip = document.querySelector("#p-extension .frow .chip.ok");
-  if (crxChip) crxChip.innerHTML = '<span class="d"></span>CRX v' + (BOOT.version || "3.5.13") + " READY";
+  if (crxChip) crxChip.innerHTML = '<span class="d"></span>CRX v' + (BOOT.version || "3.5.14") + " READY";
   /* v3.2.8 STALE-CRX GUARD: ask the hub which package it really
    * serves (/extension/info is open, no token). Older than the hub
    * itself -> Chrome never updates -> browsers keep the old bugs.
@@ -14424,7 +14658,7 @@ async function renderUpdate(res){
    full-page /docs stays available via the "Full guide page" button.
    ============================================================ */
 function docsHtml(){
-  var v = esc(BOOT.version || "3.5.13");
+  var v = esc(BOOT.version || "3.5.14");
   var ip = esc(BOOT.lan_ip || location.hostname || "127.0.0.1");
   var port = esc(String(BOOT.port || location.port || "9235"));
   var base = "http://" + ip + ":" + port;
@@ -18149,6 +18383,244 @@ def ipp_scheme_bare(url):
     return _ipp_scheme_url(url)[len("ipp://"):]
 
 # ------------------------------------------------------------
+# v3.5.14 SHARE IP LOCK + IP-CHANGE RECOVERY.
+# The owner's report: "share ip lock when comput open some time it
+# ip change how solve this can static ip hub repen try last ip to
+# diagian ip previous ip same if failed it tray own ... when laptop
+# printer connect a network when it goes other network it ip
+# problem and change this time share connect ip ipp or share from
+# other not work how also solve". Four answers, automatic wherever
+# possible:
+#
+#   1. SHARE IP LOCK (share_ip_lock): the owner sets a STATIC IP on
+#      this PC (or a DHCP reservation in the router) and pins it -
+#      every share URL then advertises THAT IP. If the locked IP is
+#      not on any adapter right now (cable out, PC moved), the hub
+#      falls back to the auto-detected LAN IP and SAYS SO (/health
+#      share_ip + the LAN tab card) instead of advertising a dead
+#      address.
+#
+#   2. LAST-IP DIAGNOSIS ("try last IP"): the hub persists the LAN
+#      IP it served on (share_last_ip + the last-8 ring
+#      share_ip_history). Every boot compares: SAME -> "IP unchanged
+#      since the last run - saved links keep working"; CHANGED ->
+#      "IP CHANGED <old> -> <new>" with the concrete fix (re-copy
+#      URLs, re-add the printer, static IP / DHCP reservation, or
+#      keep the printer added by the mDNS name, which follows IP
+#      changes by itself); "back on a previous address" is
+#      recognised too (old saved links work again). The bind itself
+#      never depends on the old IP - bind_listener_sockets already
+#      serves EVERY current address (v3.3.0); the diagnosis is the
+#      explanation + memory half of the IP-change problem.
+#
+#   3. LIVE WATCH: the health refresher (every 3 s) notices when the
+#      advertised IP changes at runtime (DHCP renew, laptop moved
+#      networks) - logs it, updates the ring, persists, and forces
+#      the mDNS/AirPrint re-announce so phones discover the hub at
+#      the NEW address without touching anything.
+#
+#   4. POST /share/ip/retry: the LAN tab "Try last IP" button -
+#      re-runs the diagnosis NOW + re-announces discovery.
+# ------------------------------------------------------------
+_SHARE_IP_WATCH = {"ip": None, "boot_changed_from": ""}
+
+
+def share_ip():
+    """The LAN IP every share URL should advertise right now.
+    The locked IP wins WHEN it is really on this PC; everything
+    else falls back to the auto-detected LAN address."""
+    lock = str(CFG.get("share_ip_lock") or "").strip()
+    if lock:
+        try:
+            if lock in list_lan_ips():
+                return lock
+        except Exception:
+            pass
+        # locked IP absent -> fall back; /health + the LAN tab card
+        # explain it (lock_active False)
+    return lan_ip()
+
+
+def _share_ip_persist():
+    """Persist share_last_ip + share_ip_history - only when something
+    actually changed (config writes are 0600 + atomic already)."""
+    try:
+        cur = share_ip()
+        if not cur or cur.startswith("127."):
+            return
+        changed = False
+        if CFG.get("share_last_ip") != cur:
+            CFG["share_last_ip"] = cur
+            changed = True
+        hist = [str(x) for x in (CFG.get("share_ip_history") or [])]
+        if cur not in hist:
+            hist.insert(0, cur)
+            CFG["share_ip_history"] = hist[:8]
+            changed = True
+        if changed:
+            write_config_file({k: CFG[k] for k in CONFIG_KEYS})
+    except Exception:
+        pass
+
+
+def share_ip_state():
+    """Everything the LAN tab card + /health need about the share IP
+    (tokenless URLs only - the console builds the tokened ones)."""
+    lock = str(CFG.get("share_ip_lock") or "").strip()
+    cur = share_ip()
+    ips = list_lan_ips()
+    last = str(CFG.get("share_last_ip") or "")
+    hist = [str(x) for x in (CFG.get("share_ip_history") or [])][:8]
+    lock_active = bool(lock) and lock in ips
+    port = int(CFG.get("port", 9235))
+    base = "http://%s:%d" % (cur, port)
+    std = int(CFG.get("ipp_standard_port") or 0)
+    # v3.5.14: the human verdict for the LAN card - which of the four
+    # diagnosis branches applies RIGHT NOW (first run / unchanged /
+    # changed / back on a previous address).
+    boot_from = str(_SHARE_IP_WATCH.get("boot_changed_from") or "")
+    if boot_from:
+        verdict = ("IP CHANGED since the last run: %s -> %s - saved links"
+                   " pointing at %s stopped working. Fix: re-copy the URLs"
+                   " here, re-add the printer, keep it added by the mDNS"
+                   " name (follows IP changes by itself), or set a static"
+                   " IP / DHCP reservation and pin it as the lock"
+                   % (boot_from, cur, boot_from))
+    elif not last:
+        verdict = ("first run on this network - the hub now remembers %s"
+                   " and every next boot compares against it" % cur)
+    elif last == cur:
+        verdict = ("IP unchanged since the last run (%s) - saved links on"
+                   " other PCs still work" % cur)
+    else:
+        verdict = ("last run served %s - the hub serves on %s now"
+                   % (last, cur))
+    return {
+        "lock": lock,
+        "lock_active": lock_active,
+        "lock_note": ("" if not lock else
+                      ("locked IP is on this PC - every share URL uses it"
+                       if lock_active else
+                       "locked IP %s is NOT on any adapter right now - the"
+                       " hub advertises the auto IP until it is back" % lock)),
+        "current": cur,
+        "ips": ips[:8],
+        "last_ip": last,
+        "last_run_same": (None if not last else last == cur),
+        # the verdict survives THIS run even though the persisted
+        # memory (share_last_ip) was already updated for the NEXT boot
+        "changed": bool(_SHARE_IP_WATCH.get("boot_changed_from")),
+        "changed_from": str(_SHARE_IP_WATCH.get("boot_changed_from") or ""),
+        "verdict": verdict,
+        "history": hist,
+        "mdns_name": _mdns_host_target(),
+        "port": port,
+        "urls": {
+            "lan": base,
+            "ipp_http": "%s/ipp/print" % base,
+            "ipp": _ipp_scheme_url("%s/ipp/print" % base),
+            "ipp631": ("ipp://%s:631/ipp/print" % cur if std > 0 else ""),
+        },
+    }
+
+
+def share_ip_boot_check():
+    """BOOT DIAGNOSIS ("try last IP"). Runs once at startup after the
+    listeners are up: compares the IP served LAST RUN with the one on
+    the wire now, logs the readable verdict and persists the new one.
+    If the LAST IP failed (not on any adapter any more) the hub does
+    not die on it - the per-interface binds already serve every
+    CURRENT address; this explains what happened instead."""
+    lock = str(CFG.get("share_ip_lock") or "").strip()
+    cur = share_ip()
+    last = str(CFG.get("share_last_ip") or "")
+    if lock and lock not in list_lan_ips():
+        log("[SHARE-IP] locked IP %s is not on any adapter this boot -"
+            " serving on the auto IP %s instead (re-set the static IP /"
+            " plug the cable and the lock re-activates by itself)"
+            % (lock, cur))
+    if not last:
+        log("[SHARE-IP] first diagnosis: this hub serves shares on %s -"
+            " remembering it (the next boot compares against it)" % cur)
+    elif last == cur:
+        log("[SHARE-IP] last run served %s - IP UNCHANGED since the last"
+            " run: every saved Send/IPP link on other PCs still works"
+            % cur)
+    else:
+        log("[SHARE-IP] IP CHANGED since the last run: %s -> %s - saved"
+            " links pointing at %s stopped working. Fix it: re-copy the"
+            " share URLs (Console > LAN Sharing > Share IP lock),"
+            " re-add the printer at the new URL, keep it added by the"
+            " mDNS name %s (follows IP changes by itself), or set a"
+            " static IP / DHCP reservation and pin it as the Share IP"
+            " lock" % (last, cur, last, _mdns_host_target()))
+        if cur in [str(x) for x in (CFG.get("share_ip_history") or [])]:
+            log("[SHARE-IP] %s is a PREVIOUS address of this hub - saved"
+                " links pointing at it work again without any change"
+                % cur)
+        _SHARE_IP_WATCH["boot_changed_from"] = last   # survives the run
+    _share_ip_persist()
+    _SHARE_IP_WATCH["ip"] = cur
+    try:
+        build_health_snapshot()
+    except Exception:
+        pass
+
+
+def share_ip_watch():
+    """Health-refresher hook (every 3 s): follow the ADVERTISED share
+    IP at runtime. A DHCP renew / network move mid-run is logged,
+    persisted and re-announced over mDNS so discovery follows."""
+    cur = share_ip()
+    if not cur or cur.startswith("127."):
+        return
+    prev = _SHARE_IP_WATCH["ip"]
+    if prev is None:
+        _SHARE_IP_WATCH["ip"] = cur
+        return
+    if cur == prev:
+        return
+    log("[SHARE-IP] share IP changed live: %s -> %s - mDNS re-announces"
+        " at the new address; saved IP links need the new URL (Console"
+        " > LAN Sharing shows every current address)" % (prev, cur))
+    _SHARE_IP_WATCH["boot_changed_from"] = prev    # the card shows it
+    _share_ip_persist()
+    _SHARE_IP_WATCH["ip"] = cur
+    try:
+        _mdns_state["ip"] = None
+        _mdns_state["announced"] = False
+        _mdns_state["last_announce"] = 0.0
+    except Exception:
+        pass
+    try:
+        build_health_snapshot()
+    except Exception:
+        pass
+
+
+def share_ip_retry():
+    """The LAN tab's "Try last IP" button: re-run the boot diagnosis
+    NOW, refresh the persisted memory and re-announce discovery.
+    Returns the fresh state for the UI toast."""
+    share_ip_boot_check()
+    try:
+        _mdns_state["ip"] = None
+        _mdns_state["announced"] = False
+        _mdns_state["last_announce"] = 0.0
+    except Exception:
+        pass
+    try:
+        lan_listen_ensure()
+    except Exception:
+        pass
+    try:
+        build_health_snapshot()
+    except Exception:
+        pass
+    return share_ip_state()
+
+
+# ------------------------------------------------------------
 # v2.8.2 LIVE LAN REBIND - fixes "toggled LAN sharing ON but
 # http://<lan-ip>:9235 does not answer". In 2.8.1 the flag was only
 # SAVED and the hub had to be RESTARTED to rebind its single listener
@@ -21523,6 +21995,13 @@ def cmd_serve():
             " Change it with:  %s" % cli_cmd("token-rotate"))
     log("Open THE ONE UI console:  http://127.0.0.1:%d/ui  (the toolbar "
         "icon opens it too). Press Ctrl+C to stop." % CFG["port"])
+    # v3.5.14 SHARE IP BOOT DIAGNOSIS ("try last IP"): compare the IP
+    # served last run with the current one and say which one changed -
+    # the readable answer to "the PC rebooted and the share IP changed".
+    try:
+        share_ip_boot_check()
+    except Exception:
+        pass
     _start_tray(httpd)
     # v3.3.5 AUTO CRX ON INSTALL: shortly after boot the hub silently
     # writes THIS USER's browser force-install policy (HKCU - no UAC,
