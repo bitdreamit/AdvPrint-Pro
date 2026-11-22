@@ -1,6 +1,44 @@
 # Changelog - AdvPrint Pro (Advanced Printer)
 by Bit Dream IT - Innovative Healthcare Solutions
 
+## v3.5.13 - HISTORY VIEW LOCK + HISTORY REFRESH (2026-11-22)
+
+The two v3.5.13 changes the owner asked for ("Fix History view button
+to view this history it print auto it need lock - this history
+already has option reprint" / "history refresh button also add"):
+
+### Added
+
+- **HISTORY VIEW LOCK**: `GET /jobs/<id>/file?view=1` (the History tab
+  "View" button) no longer serves the raw PDF inline. It now serves a
+  locked HTML viewer page that embeds the stored PDF and can never
+  print by itself: `window.print()` is overridden, Ctrl+P / Cmd+P is
+  intercepted, `beforeprint` is flagged, and every print attempt
+  answers with the readable message "view is locked - this preview
+  never prints. Use the Reprint button in the History tab". The page
+  is `text/html`, so the browser never hands the file to an external
+  PDF viewer - the reported failure mode (a PDF's embedded OpenAction
+  print command firing the moment the file opens) is structurally
+  gone. The banner shows job #, title, printer, status and time.
+  Reprint (in the History tab since v2.7.0) stays the one deliberate
+  way to print again.
+- **`?raw=1`**: serves the original PDF inline WITHOUT the lock - the
+  locked viewer's `<embed>` uses it, and a user who deliberately
+  wants the classic browser PDF view can call it. The default
+  (no parameter) response stays an attachment download.
+- **HISTORY REFRESH BUTTON**: the History tab gains a Refresh button
+  next to "Clear dates" - one click re-fetches the list now instead
+  of waiting for the 3 s poll; with a From/To date filter active it
+  re-runs the server-side date query.
+
+### Version data in ALL files
+
+VERSION.txt, manifest.json (+ update_url), popup.html, api.js
+_apVerFallback, i18n.js en+bn brandLine, options.html, setup.nsi
+(7 spots), hub VERSION + VERSION_NAME ("v3.5.13 (HISTORY VIEW LOCK +
+HISTORY REFRESH ...)"), console boot fallbacks x3 + hub stat card,
+CHANGELOG/README/START-HERE sections, docs/API.md - all carry 3.5.13.
+
 ## v3.5.12 - SILENT-PRINT RATE LIMIT CONTROL + AUTO-UPDATE BY DEFAULT (2026-11-22)
 
 The two v3.5.12 features the owner asked for ("ui also controlled ...

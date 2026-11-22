@@ -96,8 +96,8 @@ if _HUB_DIR not in sys.path:
     sys.path.insert(0, _HUB_DIR)
 
 
-VERSION = "3.5.12"
-VERSION_NAME = ("v3.5.12 (CRX SIGNATURE VERIFIED + LAN ADMIN CONSOLE + IPP:// PRINTER URLS - THE ONE UI console can now be driven from any PC or phone on the SAME NETWORK as the hub (ui_admin_mode=lan, the factory default), with an extra admin_ips allow-list for trusted admin devices on any other network and a self/any mode switch, while the print surface keeps exactly the v3.2.3 Allowed-IPs rules and every remote console session lands in the audit trail. Every printer URL the hub shows for OS/Android manual add now DISPLAYS the ipp:// scheme (ipp://ip:631/ipp/print) that Android's manual-add screen actually accepts - an http:// URL disables its Save button - the hub still SPEAKS plain HTTP/IPP underneath, only the displayed URI changed. NEW IN v3.5.12 - PAGE-TRIGGERED SILENT PRINT RATE LIMIT, OWNER-CONTROLLED + AUTOMATIC EXTENSION UPDATES BY DEFAULT: (1) hookPrintAllow(tabId) is no longer a hardcoded-only guard - the per-tab rate limit for PAGE-triggered silent printing (the v3.5.11 audit S7 protection, defaults unchanged: a web page may start at most 3 silent jobs per 10 seconds per tab) is now TWO REAL SETTINGS (hookPrintRateMax / hookPrintWindowSec) that the owner tunes in Console > Power Switches (\"Page-triggered silent print rate limit\", two number fields: max jobs + window seconds); they ride the ext_prefs mirror like every other power key, so every paired browser adopts them within seconds, and a page that hits the limit now gets a READABLE \"rate limited - max 3 page-triggered print jobs per 10 s on this tab; wait a few seconds or raise the limit in the Console\" error instead of a silent refusal - the POS / dashboard operator SEES why nothing printed and the owner knows exactly which field to raise. Prints the USER starts (popup, console, selection, screenshot, right-click) never ride this path and are never rate-limited. (2) AUTOMATIC EXTENSION UPDATES - ON BY DEFAULT: manifest.json now carries update_url -> http://127.0.0.1:9235/extension/updates.xml (the hub has served the gupdate 2.0 XML + the signed CRX since v3.0.7), so every CRX-installed Chrome/Edge/Brave checks for a newer AdvPrint extension BY ITSELF on Chrome's own schedule and installs it without any user action; on top of that the service worker gains a 6-hourly update check (chrome.alarms + on startup + on install, ON by default, the new \"Automatic extension updates\" switch in Console > Power Switches, managed deployments can pin it via managed.json) that raises a notification with a click-to-update shortcut the moment the hub serves a higher version - a normal user no longer has to know what chrome://extensions is to receive the fixed extension (\"otherwise normal user cant easly update\"). KEEPS the v3.5.11 SECURITY HARDENING (THE v3.5.10 SOURCE AUDIT FIXES, APPLIED WITHOUT CHANGING ANY FEATURE): the external audit of the v3.5.10 tree found eight security issues and one API bug - this release applies every fix that can land WITHOUT breaking a single existing client or workflow. (1) Chunked request bodies can no longer bypass MAX_BODY - the chunk-size header must now be 1-8 hex digits (the old int(b'-5',16) accepted a NEGATIVE size that lowered the running total and made rfile.read(-5) read until EOF) and a Transfer-Encoding: chunked request is treated as a LARGE body by the pre-auth gate, so an unauthenticated caller can no longer feed the hub an unbounded stream before the token check (native IPP routes keep their exemption). (2) /print answers auto_queued as a REAL BOOLEAN again (the old `a and b` expression returned the hold-reason STRING when a job was held - typed clients like the Laravel integration got \"auto_queued\": \"printer X is offline...\" - the text now travels in its own held_reason response field). (3) config.json (which holds the API token) is written 0600 via os.open+fsync+os.replace and the data folder is created/tightened 0700, so on a multi-user machine other local users can no longer read the token, plus the Linux user-unit gains NoNewPrivileges + PrivateTmp. (4) Every response now carries Referrer-Policy: no-referrer so token-bearing pages and PDFs cannot leak the hub URL through the Referer header (token_header_only stays opt-in for old installs on purpose - flipping it would break existing QR /send links). (5) Raw CUPS printing spools through tempfile.mkstemp instead of the predictable advprint-raw-<pid>.prn that every raw job in the process SHARED (two concurrent raw jobs raced on one filename and a shared /tmp allowed a symlink pre-create), deleted in finally. (6) A web page can no longer feed paper to the printer without a real user gesture - the window.print hook now requires navigator.userActivation.isActive and the service worker adds a per-tab rate limit (max 3 print jobs / 10 s), while Ctrl+P keeps working because it IS a user gesture. (7) db_update() validates UPDATE column names against a JOB_UPDATE_COLUMNS allow-list (values were always parameterised - this removes the identifier foot-gun for future callers). (8) The no-op identity placeholder that only looked like escaping is gone from the console and the signing key folder is now git-ignored (key rotation + history purge remain an explicit owner decision - documented in RELEASE-NOTES-v3.5.11.md). KEEPS the v3.5.10 ONE POWER SWITCH (POPUP + CONSOLE + OPTIONS = THE SAME SWITCH): the popup master switch could turn itself back ON - it wrote only the browser\'s local storage while the hub sync copied the STALE console value back over it on the 5-minute alarm, and the hub never even learned about popup changes (popup switch and console switch performed DIFFERENT operations). Fixed in depth: every local power-key change is PUSHED into the hub ext_prefs mirror within a second (debounced, full-object POST that preserves print_defaults) and retried every minute / on popup open / on startup while the hub is offline, adoption SKIPS the stale hub copy while a local push is pending (last writer wins - nothing flips itself back any more), a fast 1-minute ext-pref sync alarm plus getCfg-sync and a popup storage listener make every flip visible on every other surface within seconds, and the Queue tab status card is LIVE now (it was static demo HTML - Queue mode ON / hub #2047 hardcoded - so the Queue-mode switch had no visible effect anywhere; it now renders the real queueMode + the real pause state + the real printing count on every poll). Keeps the v3.5.9 UNBREAKABLE DEB BUILD (SCANNER-PROOF STAGING), the v3.5.8 REAL WINDOW BUTTONS + BRAND + TAB MEMORY console and the v3.5.7 SILENT WINDOWS guarantee: CREATE_NO_WINDOW on every helper the hub launches, zero flicker. Keeps the full v3.5.5 build kit: build.cmd / scripts/build-all.py packs the CRX with the stable key, syncs + Chrome-verifies every embedded copy, builds the extension zip, a WSL-free pure-Python DEB and the NSIS Setup EXE, and hard-fails on any missing source file, any drifted unix/windows twin copy or any setup.nsi File reference that does not resolve.")
+VERSION = "3.5.13"
+VERSION_NAME = ("v3.5.13 (CRX SIGNATURE VERIFIED + HISTORY VIEW LOCK + HISTORY REFRESH - the ONE UI History tab's \"View\" button now opens a LOCKED preview that can never feed paper to the printer by itself, and a Refresh button re-fetches the history on demand. NEW IN v3.5.13 - (1) HISTORY VIEW LOCK: the owner reported \"Fix History view button to view this history it print auto it need lock - this history already has option reprint\". A stored PDF can carry an embedded OpenAction print command that external PDF viewers honour the moment the file opens, so previewing a history row could turn into an automatic print. /jobs/<id>/file?view=1 now serves a LOCKED HTML viewer page (text/html - the browser never hands the file to an external PDF handler, and Chrome's PDF plug-in ignores PDF-embedded JavaScript) that embeds the stored PDF via the new ?raw=1 mode, overrides window.print(), intercepts Ctrl+P / Cmd+P and answers every print attempt with a readable \"view is locked - this preview never prints. Use the Reprint button in the History tab\" message; the banner shows job # / title / printer / status / time and points at the Reprint button that has lived in the History tab since v2.7.0 - viewing is VIEW-ONLY, reprinting stays the one deliberate way to print again. (2) ?raw=1 serves the original PDF inline WITHOUT the lock (used by the viewer's <embed>; a user who deliberately wants the classic browser PDF view can still call it); the default /jobs/<id>/file response stays a download. (3) HISTORY REFRESH BUTTON: Console > History gains a Refresh button next to Clear dates - one click re-fetches the list NOW instead of waiting for the 3 s poll (with a From/To date filter active it re-runs the server-side date query). KEEPS the v3.5.12 PAGE-TRIGGERED SILENT PRINT RATE LIMIT, OWNER-CONTROLLED + AUTOMATIC EXTENSION UPDATES BY DEFAULT: hookPrintAllow(tabId) limits PAGE-triggered silent printing as two REAL SETTINGS (hookPrintRateMax / hookPrintWindowSec, defaults unchanged: max 3 silent jobs / 10 s per tab) tuned in Console > Power Switches, riding the ext_prefs mirror; at the limit the page gets a READABLE \"rate limited ...\" error, never a silent refusal, and prints the USER starts are never rate-limited; manifest.json keeps update_url -> http://127.0.0.1:9235/extension/updates.xml (Chrome's own updater via /extension/updates.xml) and the service worker checks every 6 h with a click-to-update notification, ON by default (the \"Automatic extension updates\" switch, managed.json can pin it) - a normal user never needs chrome://extensions to receive the fixed extension. KEEPS the v3.5.10 ipp:// printer URL display (every printer URL the hub shows for OS/Android manual add still DISPLAYS ipp://ip:631/ipp/print, the scheme Android's manual-add screen actually accepts) - KEEPS the v3.5.6 LAN ADMIN CONSOLE (ui_admin_mode=lan, the factory default, with the extra admin_ips allow-list for trusted admin devices on any other network - every remote console session lands in the audit trail) - KEEPS the v3.5.11 SECURITY HARDENING (THE v3.5.10 SOURCE AUDIT FIXES, APPLIED WITHOUT CHANGING ANY FEATURE): the external audit of the v3.5.10 tree found eight security issues and one API bug - this release applies every fix that can land WITHOUT breaking a single existing client or workflow. (1) Chunked request bodies can no longer bypass MAX_BODY - the chunk-size header must now be 1-8 hex digits (the old int(b'-5',16) accepted a NEGATIVE size that lowered the running total and made rfile.read(-5) read until EOF) and a Transfer-Encoding: chunked request is treated as a LARGE body by the pre-auth gate, so an unauthenticated caller can no longer feed the hub an unbounded stream before the token check (native IPP routes keep their exemption). (2) /print answers auto_queued as a REAL BOOLEAN again (the old `a and b` expression returned the hold-reason STRING when a job was held - typed clients like the Laravel integration got \"auto_queued\": \"printer X is offline...\" - the text now travels in its own held_reason response field). (3) config.json (which holds the API token) is written 0600 via os.open+fsync+os.replace and the data folder is created/tightened 0700, so on a multi-user machine other local users can no longer read the token, plus the Linux user-unit gains NoNewPrivileges + PrivateTmp. (4) Every response now carries Referrer-Policy: no-referrer so token-bearing pages and PDFs cannot leak the hub URL through the Referer header (token_header_only stays opt-in for old installs on purpose - flipping it would break existing QR /send links). (5) Raw CUPS printing spools through tempfile.mkstemp instead of the predictable advprint-raw-<pid>.prn that every raw job in the process SHARED (two concurrent raw jobs raced on one filename and a shared /tmp allowed a symlink pre-create), deleted in finally. (6) A web page can no longer feed paper to the printer without a real user gesture - the window.print hook now requires navigator.userActivation.isActive and the service worker adds a per-tab rate limit (max 3 print jobs / 10 s), while Ctrl+P keeps working because it IS a user gesture. (7) db_update() validates UPDATE column names against a JOB_UPDATE_COLUMNS allow-list (values were always parameterised - this removes the identifier foot-gun for future callers). (8) The no-op identity placeholder that only looked like escaping is gone from the console and the signing key folder is now git-ignored (key rotation + history purge remain an explicit owner decision - documented in RELEASE-NOTES-v3.5.11.md). KEEPS the v3.5.10 ONE POWER SWITCH (POPUP + CONSOLE + OPTIONS = THE SAME SWITCH): the popup master switch could turn itself back ON - it wrote only the browser's local storage while the hub sync copied the STALE console value back over it on the 5-minute alarm, and the hub never even learned about popup changes (popup switch and console switch performed DIFFERENT operations). Fixed in depth: every local power-key change is PUSHED into the hub ext_prefs mirror within a second (debounced, full-object POST that preserves print_defaults) and retried every minute / on popup open / on startup while the hub is offline, adoption SKIPS the stale hub copy while a local push is pending (last writer wins - nothing flips itself back any more), a fast 1-minute ext-pref sync alarm plus getCfg-sync and a popup storage listener make every flip visible on every other surface within seconds, and the Queue tab status card is LIVE now (it was static demo HTML - Queue mode ON / hub #2047 hardcoded - so the Queue-mode switch had no visible effect anywhere; it now renders the real queueMode + the real pause state + the real printing count on every poll). Keeps the v3.5.9 UNBREAKABLE DEB BUILD (SCANNER-PROOF STAGING), the v3.5.8 REAL WINDOW BUTTONS + BRAND + TAB MEMORY console and the v3.5.7 SILENT WINDOWS guarantee: CREATE_NO_WINDOW on every helper the hub launches, zero flicker. Keeps the full v3.5.5 build kit: build.cmd / scripts/build-all.py packs the CRX with the stable key, syncs + Chrome-verifies every embedded copy, builds the extension zip, a WSL-free pure-Python DEB and the NSIS Setup EXE, and hard-fails on any missing source file, any drifted unix/windows twin copy or any setup.nsi File reference that does not resolve.")
 FULL_BRAND = ("AdvPrint Pro (Advanced Printer) by "
               "Bit Dream IT - Innovative Healthcare Solutions")
 BRANDING = ("AdvPrint Pro (Advanced Printer) - Version %s - by "
@@ -5475,6 +5475,112 @@ class Handler(BaseHTTPRequestHandler):
         except (BrokenPipeError, ConnectionResetError):
             pass
 
+    # ---- v3.5.13: LOCKED HISTORY VIEWER --------------------------------
+    # The History tab "View" button lands here (?view=1). The page
+    # EMBEDS the stored PDF (?raw=1) and LOCKS printing: window.print()
+    # is overridden, Ctrl+P / Cmd+P is intercepted, beforeprint is
+    # flagged, and the banner says in plain words that this page never
+    # prints - the REPRINT button in the History tab is the one
+    # deliberate way to feed paper (reprint exists since v2.7.0).
+    # Serving text/html (instead of the raw PDF inline) also keeps the
+    # file away from external PDF viewers, which honour an embedded
+    # PDF OpenAction print command - the reported "view prints
+    # automatically" failure mode. The embed reuses the SAME query
+    # string with view=1 swapped to raw=1, so the token travels the
+    # documented /jobs/{id}/file query-token navigation exception.
+    _LOCK_MSG = ("view is locked - this preview never prints. "
+                 "Use the Reprint button in the History tab.")
+
+    _VIEW_LOCK_HTML = r"""<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AdvPrint Pro - history view (LOCKED) - job @@ID@@</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font:14px/1.5 system-ui,'Segoe UI',sans-serif;background:#f1f5f9;color:#0f172a}
+.lockbar{background:#0f172a;color:#f8fafc;padding:10px 16px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;position:fixed;top:0;left:0;right:0;z-index:9}
+.lockbar .badge{background:#b45309;color:#fff;border-radius:999px;padding:2px 10px;font-weight:700;font-size:12px;letter-spacing:.4px;white-space:nowrap}
+.lockbar b{color:#fbbf24}
+.meta{background:#fff;border-bottom:1px solid #e2e8f0;padding:8px 16px;color:#475569;font-size:13px;display:flex;gap:14px;flex-wrap:wrap;position:fixed;top:44px;left:0;right:0;z-index:9}
+.meta b{color:#0f172a}
+.embed-wrap{position:fixed;top:82px;bottom:0;left:0;right:0}
+embed,object,iframe{width:100%;height:100%;border:0}
+.msg{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#7f1d1d;color:#fff;padding:10px 18px;border-radius:10px;font-weight:600;display:none;box-shadow:0 8px 24px rgba(0,0,0,.35);max-width:90vw;z-index:99}
+@media(max-width:640px){.meta{top:76px}.embed-wrap{top:114px}}
+</style>
+</head>
+<body>
+<div class="lockbar"><span class="badge">VIEW LOCKED</span>
+<span>&#128065; <b>History preview</b> - this page NEVER prints</span>
+<span>To print again: History tab <b>&#8635; Reprint</b></span></div>
+<div class="meta"><span>Job <b>#@@ID@@</b></span><span>Title <b>@@TITLE@@</b></span>
+<span>Printer <b>@@PRINTER@@</b></span><span>Status <b>@@STATUS@@</b></span>
+<span>Time <b>@@WHEN@@</b></span><span><a href="@@EMBED@@" style="color:#2563eb">open the raw PDF in the browser viewer</a></span></div>
+<div class="embed-wrap"><object data="@@EMBED@@" type="application/pdf" aria-label="the stored PDF"><iframe src="@@EMBED@@" title="PDF preview"></iframe></object></div>
+<div class="msg" id="lockmsg"></div>
+<script>
+(function(){
+  var MSG='@@LOCKMSG@@';
+  var m=document.getElementById('lockmsg'),t=null;
+  function say(){m.textContent=MSG;m.style.display='block';
+    if(t)clearTimeout(t);t=setTimeout(function(){m.style.display='none';},4200);}
+  window.print=function(){say();};
+  window.addEventListener('beforeprint',say);
+  document.addEventListener('keydown',function(e){
+    if((e.ctrlKey||e.metaKey)&&(e.key||'').toLowerCase()==='p'){
+      e.preventDefault();e.stopPropagation();say();}},true);
+})();
+</script>
+</body>
+</html>
+"""
+
+    def _send_view_lock_html(self, j, u):
+        """v3.5.13: the LOCKED History "View" page (see _VIEW_LOCK_HTML).
+        Replaces the old inline-PDF ?view=1 answer: a preview must never
+        print by itself - the history has a REPRINT button for that."""
+        embed_q = re.sub(r"(^|&)view=1", lambda m: m.group(1) + "raw=1",
+                         u.query)
+        embed_url = "/jobs/%d/file?%s" % (j["id"], embed_q or "raw=1")
+        repl = {
+            "@@ID@@": str(j.get("id")),
+            "@@TITLE@@": _html_escape(str(j.get("title") or "job"),
+                                      quote=True),
+            "@@PRINTER@@": _html_escape(str(j.get("printer") or "-"),
+                                        quote=True),
+            "@@STATUS@@": _html_escape(str(j.get("status") or "?"),
+                                       quote=True),
+            "@@WHEN@@": _html_escape(
+                str(j.get("created_at") or "").replace("T", " ")[:19],
+                quote=True),
+            "@@EMBED@@": _html_escape(embed_url, quote=True),
+            "@@LOCKMSG@@": self._LOCK_MSG,
+        }
+        page = re.sub("|".join(re.escape(k) for k in repl),
+                      lambda m: repl[m.group(0)], self._VIEW_LOCK_HTML)
+        body = page.encode("utf-8")
+        self.send_response(200)
+        self._cors()
+        self.send_header("Content-Type", "text/html; charset=utf-8")
+        self.send_header("Content-Disposition",
+                         'inline; filename="advprint-view-%d.html"'
+                         % j["id"])
+        self.send_header("Content-Security-Policy",
+                         "default-src 'self'; img-src 'self' data:; "
+                         "style-src 'unsafe-inline'; "
+                         "script-src 'unsafe-inline'; object-src 'self'; "
+                         "frame-ancestors 'self'")
+        self.send_header("Cache-Control", "no-store")
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        try:
+            self.wfile.write(body)
+        except (BrokenPipeError, ConnectionResetError):
+            pass
+
     def _send_file(self, path, download_name, ctype="application/pdf",
                    inline=False):
         """v3.5.2: inline=True serves the file Content-Disposition:inline
@@ -7064,12 +7170,34 @@ class Handler(BaseHTTPRequestHandler):
                                             "error": "job not found"})
                 return self._send(200, {"ok": True, "job": j})
             if len(parts) == 3 and parts[2] == "file":
-                # v3.5.2: ?view=1 opens the stored file INLINE in the
-                # browser (history tab "View" button); the default keeps
+                # v3.5.2: ?view=1 opened the stored file INLINE in the
+                # browser (history tab "View" button); the default kept
                 # downloading. Token auth is unchanged either way.
+                # v3.5.13 HISTORY VIEW LOCK: the owner reported that the
+                # History "View" button printed BY ITSELF ("it print
+                # auto it need lock - this history already has option
+                # reprint"). A PDF may carry an embedded OpenAction
+                # print command that external PDF viewers honour on
+                # open, and a preview must never become an automatic
+                # print. ?view=1 now serves a LOCKED HTML viewer page
+                # (text/html - the browser never hands the file to an
+                # external PDF handler, and Chrome's PDF plug-in ignores
+                # PDF-embedded JavaScript) that embeds the stored PDF
+                # via ?raw=1, overrides window.print(), intercepts
+                # Ctrl+P / Cmd+P and answers every print attempt with a
+                # readable "view is locked - this preview never prints.
+                # Use the Reprint button in the History tab" message.
+                # ?raw=1 (new) serves the original PDF inline WITHOUT
+                # the lock (the viewer's <embed>, or a user who
+                # deliberately wants the browser PDF view); the default
+                # stays a download.
                 _view = ((q.get("view") or [""])[0] == "1")
+                _raw = ((q.get("raw") or [""])[0] == "1")
                 j = db_get(int(parts[1]) if parts[1].isdigit() else 0)
                 if j and j.get("file_path") and os.path.exists(j["file_path"]):
+                    if _view and j.get("kind") != "raw":
+                        # v3.5.13: the LOCKED view - never prints.
+                        return self._send_view_lock_html(j, u)
                     ctype = ("application/octet-stream"
                              if j.get("kind") == "raw" else "application/pdf")
                     return self._send_file(j["file_path"],
@@ -7077,7 +7205,9 @@ class Handler(BaseHTTPRequestHandler):
                                            % (j["id"], "prn"
                                               if j.get("kind") == "raw"
                                               else "pdf"), ctype,
-                                           inline=_view)
+                                           inline=(_view
+                                                   if j.get("kind") == "raw"
+                                                   else _raw))
                 return self._send(404, {"ok": False,
                                         "error": "job or file not found"})
         if route == "/extension/policy/status":
@@ -10624,7 +10754,7 @@ html[data-frame="flush"] .window{max-width:none;border-radius:0;border:none;box-
             <div class="stat g"><div class="d">7d 17 ok / 1 fail</div><div class="v">94.7%</div><div class="l">Success Rate</div></div>
             <div class="stat w"><div class="d">live</div><div class="v">4</div><div class="l">In Queue</div></div>
             <div class="stat r"><div class="d">1 offline</div><div class="v">3/4</div><div class="l">Printers Ready</div></div>
-            <div class="stat"><div class="d">hub</div><div class="v">v3.5.12</div><div class="l">Version</div></div>
+            <div class="stat"><div class="d">hub</div><div class="v">v3.5.13</div><div class="l">Version</div></div>
           </div>
 
           <!-- v3.2.3: the Quick-actions card is GONE - all six of its
@@ -10738,6 +10868,9 @@ html[data-frame="flush"] .window{max-width:none;border-radius:0;border:none;box-
                 <span class="id" style="color:var(--muted)">&#8594;</span>
                 <input class="inp" type="date" id="histTo" autocomplete="off" title="Filter to date (inclusive)" style="min-width:130px">
                 <button class="btn small" id="histDateClear" title="Clear the date filter">&#10006; Clear dates</button>
+                <!-- v3.5.13: HISTORY REFRESH - one click re-fetches the
+                     history NOW (no waiting for the 3 s poll) -->
+                <button class="btn small" id="histRefresh" title="Re-fetch the history list now">&#10227; Refresh</button>
                 <span style="flex:1"></span>
                 <span class="id" id="histSelInfo" style="color:#64748b">nothing ticked</span>
                 <button class="btn small danger" id="histCancelSel" disabled>&#10006; Cancel selected</button>
@@ -13240,8 +13373,13 @@ var lastJobs = [];
       dates and it falls back to the live poll list.
    2. VIEW FILE: every history row that still has its stored file gets
       a "View" button next to Reprint - it opens
-      /jobs/<id>/file?view=1 (inline, browser PDF viewer) in a new
-      tab, token in the query string like every GET link. */
+      /jobs/<id>/file?view=1 in a new tab, token in the query string
+      like every GET link. v3.5.13 VIEW LOCK: the hub serves that URL
+      as a LOCKED preview page that can never print by itself
+      (window.print overridden, Ctrl+P / Cmd+P intercepted, the PDF
+      kept away from external viewers that honour an embedded
+      OpenAction print command) - REPRINT stays the one way to print
+      again. */
 var histDateFrom = "", histDateTo = "", histDateJobs = null, histDateBusy = false;
 function viewFileUrl(j){
   return BASE + "/jobs/" + j.id + "/file?view=1&token=" + encodeURIComponent(TOKEN);
@@ -13273,6 +13411,18 @@ function histDateClear(){
   if (f) f.value = ""; if (t) t.value = "";
   histDateJobs = null; histDateFrom = ""; histDateTo = "";
   renderJobs(lastJobs);
+}
+
+/* v3.5.13: HISTORY REFRESH BUTTON - one click re-fetches the history
+   NOW. With a From/To date filter active it re-runs the server-side
+   date query (/jobs?date_from=&date_to=); otherwise it rides the
+   normal poll, which re-reads /jobs and re-renders the table. The
+   old flow made a user wait for the 3 s auto-refresh or reload the
+   whole page to see a job that another device just printed. */
+function histRefreshNow(){
+  var f = $("histFrom"), t = $("histTo");
+  if ((f && f.value) || (t && t.value)) histDateFetch();
+  else { poll(); toast("History refreshed", "ok"); }
 }
 
 function renderJobs(jobs){
@@ -13394,7 +13544,7 @@ function renderJobs(jobs){
          download-only (no browser viewer for them) so they get no
          View button. */
       var vw = (j.file_path && j.kind !== "raw")
-        ? '<a class="btn small" target="_blank" rel="noopener" title="open the stored file (inline)" href="' +
+        ? '<a class="btn small" target="_blank" rel="noopener" title="LOCKED preview - view only, never prints (v3.5.13)" href="' +
           esc(viewFileUrl(j)) + '">&#128065; View</a> '
         : "";
       td[7].innerHTML = vw +
@@ -14043,7 +14193,7 @@ function renderExt(audit){
     rows.slice(0, 6).forEach(function(r2){
       var tr = tmpl.cloneNode(true), td = tr.querySelectorAll("td");
       td[0].innerHTML = "<b>" + esc(r2.who) + "</b>";
-      td[1].textContent = "v" + (BOOT.version || "3.5.12");
+      td[1].textContent = "v" + (BOOT.version || "3.5.13");
       td[2].textContent = r2.at ? r2.at.slice(11, 19) : "\u2014";
       td[3].innerHTML = '<span class="chip ok"><span class="d"></span>PAIRED</span>';
       tbl.appendChild(tr);
@@ -14065,7 +14215,7 @@ function renderExt(audit){
       m2.textContent = BASE + "/extension/updates.xml";
   });
   var crxChip = document.querySelector("#p-extension .frow .chip.ok");
-  if (crxChip) crxChip.innerHTML = '<span class="d"></span>CRX v' + (BOOT.version || "3.5.12") + " READY";
+  if (crxChip) crxChip.innerHTML = '<span class="d"></span>CRX v' + (BOOT.version || "3.5.13") + " READY";
   /* v3.2.8 STALE-CRX GUARD: ask the hub which package it really
    * serves (/extension/info is open, no token). Older than the hub
    * itself -> Chrome never updates -> browsers keep the old bugs.
@@ -14274,7 +14424,7 @@ async function renderUpdate(res){
    full-page /docs stays available via the "Full guide page" button.
    ============================================================ */
 function docsHtml(){
-  var v = esc(BOOT.version || "3.5.12");
+  var v = esc(BOOT.version || "3.5.13");
   var ip = esc(BOOT.lan_ip || location.hostname || "127.0.0.1");
   var port = esc(String(BOOT.port || location.port || "9235"));
   var base = "http://" + ip + ":" + port;
@@ -15773,6 +15923,9 @@ async function boot(){
   if (hf) hf.addEventListener("change", histDateFetch);
   if (ht2) ht2.addEventListener("change", histDateFetch);
   if (hc) hc.addEventListener("click", histDateClear);
+  /* v3.5.13: the History Refresh button (one-click re-fetch) */
+  var hrb = $("histRefresh");
+  if (hrb) hrb.addEventListener("click", histRefreshNow);
   applyCenterView();
   try {
     await api("/health");

@@ -282,7 +282,7 @@ The queue is **DB-driven** (SQLite): pending jobs survive hub restarts, and jobs
 | Endpoint | Meaning |
 |---|---|
 | `GET /jobs?limit=100` | Last N jobs (newest first). Statuses: `queued printing printed saved failed canceled` |
-| `GET /jobs/{id}/file` | Download the original PDF of a job |
+| `GET /jobs/{id}/file` | Download the original PDF of a job. **v3.5.13:** `?view=1` opens a LOCKED HTML preview that never prints (window.print overridden, Ctrl+P / Cmd+P intercepted, PDF embedded - external PDF handlers are never invoked); `?raw=1` serves the original PDF inline without the lock; no parameter = attachment download |
 | `POST /jobs/{id}/reprint` | Queue an exact copy of the job |
 | `POST /jobs/{id}/cancel` | Cancel a queued job; if it is printing, the print process is killed |
 | `GET /dropzone` | **v2.8.0** DropZone status (enabled, folder, waiting/done counts) |

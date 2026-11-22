@@ -59,9 +59,12 @@ def bg():
 # ---------------- version coherence 3.5.12 ------------------------------
 
 def test_v3512_hub_version():
-    assert V == "3.5.12"
+    # v3.5.13: dynamic version (reads VERSION.txt) - the release
+    # notes strings stay asserted, the version number itself must NOT
+    # be pinned or every later bump would break this file (same
+    # pattern as test_v3511 / test_v353 / test_v359).
     assert advprint.VERSION == V
-    assert advprint.VERSION_NAME.startswith("v%s (CRX SIGNATURE VERIFIED" % V)
+    assert advprint.VERSION_NAME.startswith("v%s (" % V)
     # the two NEW v3.5.12 features are named in the release string
     assert "RATE LIMIT" in advprint.VERSION_NAME.upper()
     assert "AUTOMATIC EXTENSION UPDATES" in advprint.VERSION_NAME.upper()

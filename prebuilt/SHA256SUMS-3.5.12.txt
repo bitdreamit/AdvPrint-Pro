@@ -1,4 +1,0 @@
-44c747526f0a8b547b05fac3a5cbc7c5c715bda5d8d13296d7d882d1fecd7956  AdvPrint-Pro.crx
-f63f4f17f6314899ad976d6bc8de3879a8f74ac8e3d8e032f843689aa5c23eec  AdvPrint-Pro-Extension-3.5.12.zip
-f756ade8b2df5a0b2ee56b8a039f0c6d054e50f0e6ea9f363c30571109647472  advprint-pro_3.5.12_all.deb
-3336f96104a9a4bc4ccdc1aa0ad246f2387331127740139b3bbe13c6dd20379a  AdvPrint-Pro-Setup-3.5.12.exe

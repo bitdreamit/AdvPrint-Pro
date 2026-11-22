@@ -950,7 +950,7 @@ html[data-frame="flush"] .window{max-width:none;border-radius:0;border:none;box-
             <div class="stat g"><div class="d">7d 17 ok / 1 fail</div><div class="v">94.7%</div><div class="l">Success Rate</div></div>
             <div class="stat w"><div class="d">live</div><div class="v">4</div><div class="l">In Queue</div></div>
             <div class="stat r"><div class="d">1 offline</div><div class="v">3/4</div><div class="l">Printers Ready</div></div>
-            <div class="stat"><div class="d">hub</div><div class="v">v3.5.12</div><div class="l">Version</div></div>
+            <div class="stat"><div class="d">hub</div><div class="v">v3.5.13</div><div class="l">Version</div></div>
           </div>
 
           <!-- v3.2.3: the Quick-actions card is GONE - all six of its
@@ -1064,6 +1064,9 @@ html[data-frame="flush"] .window{max-width:none;border-radius:0;border:none;box-
                 <span class="id" style="color:var(--muted)">&#8594;</span>
                 <input class="inp" type="date" id="histTo" autocomplete="off" title="Filter to date (inclusive)" style="min-width:130px">
                 <button class="btn small" id="histDateClear" title="Clear the date filter">&#10006; Clear dates</button>
+                <!-- v3.5.13: HISTORY REFRESH - one click re-fetches the
+                     history NOW (no waiting for the 3 s poll) -->
+                <button class="btn small" id="histRefresh" title="Re-fetch the history list now">&#10227; Refresh</button>
                 <span style="flex:1"></span>
                 <span class="id" id="histSelInfo" style="color:#64748b">nothing ticked</span>
                 <button class="btn small danger" id="histCancelSel" disabled>&#10006; Cancel selected</button>
@@ -3566,8 +3569,13 @@ var lastJobs = [];
       dates and it falls back to the live poll list.
    2. VIEW FILE: every history row that still has its stored file gets
       a "View" button next to Reprint - it opens
-      /jobs/<id>/file?view=1 (inline, browser PDF viewer) in a new
-      tab, token in the query string like every GET link. */
+      /jobs/<id>/file?view=1 in a new tab, token in the query string
+      like every GET link. v3.5.13 VIEW LOCK: the hub serves that URL
+      as a LOCKED preview page that can never print by itself
+      (window.print overridden, Ctrl+P / Cmd+P intercepted, the PDF
+      kept away from external viewers that honour an embedded
+      OpenAction print command) - REPRINT stays the one way to print
+      again. */
 var histDateFrom = "", histDateTo = "", histDateJobs = null, histDateBusy = false;
 function viewFileUrl(j){
   return BASE + "/jobs/" + j.id + "/file?view=1&token=" + encodeURIComponent(TOKEN);
@@ -3599,6 +3607,18 @@ function histDateClear(){
   if (f) f.value = ""; if (t) t.value = "";
   histDateJobs = null; histDateFrom = ""; histDateTo = "";
   renderJobs(lastJobs);
+}
+
+/* v3.5.13: HISTORY REFRESH BUTTON - one click re-fetches the history
+   NOW. With a From/To date filter active it re-runs the server-side
+   date query (/jobs?date_from=&date_to=); otherwise it rides the
+   normal poll, which re-reads /jobs and re-renders the table. The
+   old flow made a user wait for the 3 s auto-refresh or reload the
+   whole page to see a job that another device just printed. */
+function histRefreshNow(){
+  var f = $("histFrom"), t = $("histTo");
+  if ((f && f.value) || (t && t.value)) histDateFetch();
+  else { poll(); toast("History refreshed", "ok"); }
 }
 
 function renderJobs(jobs){
@@ -3720,7 +3740,7 @@ function renderJobs(jobs){
          download-only (no browser viewer for them) so they get no
          View button. */
       var vw = (j.file_path && j.kind !== "raw")
-        ? '<a class="btn small" target="_blank" rel="noopener" title="open the stored file (inline)" href="' +
+        ? '<a class="btn small" target="_blank" rel="noopener" title="LOCKED preview - view only, never prints (v3.5.13)" href="' +
           esc(viewFileUrl(j)) + '">&#128065; View</a> '
         : "";
       td[7].innerHTML = vw +
@@ -4369,7 +4389,7 @@ function renderExt(audit){
     rows.slice(0, 6).forEach(function(r2){
       var tr = tmpl.cloneNode(true), td = tr.querySelectorAll("td");
       td[0].innerHTML = "<b>" + esc(r2.who) + "</b>";
-      td[1].textContent = "v" + (BOOT.version || "3.5.12");
+      td[1].textContent = "v" + (BOOT.version || "3.5.13");
       td[2].textContent = r2.at ? r2.at.slice(11, 19) : "\u2014";
       td[3].innerHTML = '<span class="chip ok"><span class="d"></span>PAIRED</span>';
       tbl.appendChild(tr);
@@ -4391,7 +4411,7 @@ function renderExt(audit){
       m2.textContent = BASE + "/extension/updates.xml";
   });
   var crxChip = document.querySelector("#p-extension .frow .chip.ok");
-  if (crxChip) crxChip.innerHTML = '<span class="d"></span>CRX v' + (BOOT.version || "3.5.12") + " READY";
+  if (crxChip) crxChip.innerHTML = '<span class="d"></span>CRX v' + (BOOT.version || "3.5.13") + " READY";
   /* v3.2.8 STALE-CRX GUARD: ask the hub which package it really
    * serves (/extension/info is open, no token). Older than the hub
    * itself -> Chrome never updates -> browsers keep the old bugs.
@@ -4600,7 +4620,7 @@ async function renderUpdate(res){
    full-page /docs stays available via the "Full guide page" button.
    ============================================================ */
 function docsHtml(){
-  var v = esc(BOOT.version || "3.5.12");
+  var v = esc(BOOT.version || "3.5.13");
   var ip = esc(BOOT.lan_ip || location.hostname || "127.0.0.1");
   var port = esc(String(BOOT.port || location.port || "9235"));
   var base = "http://" + ip + ":" + port;
@@ -6099,6 +6119,9 @@ async function boot(){
   if (hf) hf.addEventListener("change", histDateFetch);
   if (ht2) ht2.addEventListener("change", histDateFetch);
   if (hc) hc.addEventListener("click", histDateClear);
+  /* v3.5.13: the History Refresh button (one-click re-fetch) */
+  var hrb = $("histRefresh");
+  if (hrb) hrb.addEventListener("click", histRefreshNow);
   applyCenterView();
   try {
     await api("/health");

@@ -102,6 +102,16 @@
 #      "Automatic extension updates" power switch (autoUpdate, default
 #      true). See RELEASE-NOTES-v3.5.12.md. No gate-chain change -
 #      this note documents the release.
+#
+#  12. v3.5.13 HISTORY VIEW LOCK + HISTORY REFRESH (the owner's
+#      asks). GET /jobs/<id>/file?view=1 serves a LOCKED HTML viewer
+#      page that can never print by itself (window.print overridden,
+#      Ctrl+P / Cmd+P intercepted, PDF kept away from external
+#      viewers that honour an embedded OpenAction print command);
+#      ?raw=1 serves the original PDF inline without the lock; the
+#      default stays a download. The History tab gains a Refresh
+#      button (one-click re-fetch, date-filter aware). No
+#      gate-chain change - this note documents the release.
 # ============================================================
 import argparse
 import base64

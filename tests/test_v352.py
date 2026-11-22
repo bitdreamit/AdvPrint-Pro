@@ -197,9 +197,16 @@ def test_send_file_inline_disposition():
     assert "def _send_file(self, path, download_name, ctype=\"application/pdf\",\n                   inline=False):" in a
     assert '_disp = "inline" if inline else "attachment"' in a
     assert "'%s; filename=\"%s\"' % (_disp, safe)" in a
-    # the /jobs/<id>/file route parses ?view=1 and passes it through
+    # the /jobs/<id>/file route parses ?view=1 and passes it through.
+    # v3.5.13 HISTORY VIEW LOCK: ?view=1 now answers the LOCKED HTML
+    # viewer page (_send_view_lock_html) instead of the raw inline PDF
+    # (a PDF's embedded OpenAction print command could auto-print from
+    # an external viewer); the inline flag rides the new ?raw=1 for
+    # the PDF and stays view-driven for raw spool files - the same
+    # de-pin pattern as test_v3511 (B2 class, stale shape pins).
     assert '_view = ((q.get("view") or [""])[0] == "1")' in a
-    assert 'inline=_view)' in a
+    assert '_send_view_lock_html' in a
+    assert ('inline=(_view' in a and 'else _raw))' in a)
 
 
 # ---------------- E. date-wise filter ----------------

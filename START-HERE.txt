@@ -1,6 +1,17 @@
-AdvPrint Pro (Advanced Printer) v3.5.12 - START HERE
+AdvPrint Pro (Advanced Printer) v3.5.13 - START HERE
 ====================================================
 by Bit Dream IT - Innovative Healthcare Solutions
+
+QUICK NOTE ON v3.5.13 - HISTORY VIEW LOCK + HISTORY REFRESH
+-----------------------------------------------------------
+1. The History tab "View" button is a LOCKED preview now: the page
+   embeds the PDF but can never print by itself (window.print is
+   overridden and Ctrl+P / Cmd+P are intercepted). To print again,
+   use the Reprint button in the History tab - viewing never feeds
+   paper. Need the raw browser PDF view? /jobs/<id>/file?raw=1.
+2. New Refresh button in the History tab (next to Clear dates):
+   one click re-fetches the history instead of waiting for the 3 s
+   poll.
 
 QUICK NOTE ON v3.5.12 - RATE-LIMIT CONTROL + AUTO-UPDATE BY DEFAULT
 -------------------------------------------------------------------

@@ -13,6 +13,24 @@ Web page ──► Chrome extension ──► AdvPrint Pro hub (localhost:9235) 
 
 ---
 
+## What's new in v3.5.13 (history view lock + history refresh)
+
+1. **History "View" is now a LOCKED preview - it never prints.** A
+   stored PDF can carry an embedded print command that external PDF
+   viewers fire the moment the file opens, so previewing a history
+   row could feed paper to the printer by itself. `/jobs/<id>/file?view=1`
+   now serves a locked HTML viewer page: the PDF is embedded, the
+   page overrides `window.print()`, intercepts **Ctrl+P / Cmd+P**, and
+   the banner shows the job details plus the message that this page
+   never prints. The **Reprint** button in the History tab stays the
+   one deliberate way to print again.
+2. **`?raw=1`** serves the original PDF inline without the lock (the
+   viewer's `<embed>` uses it; call it yourself when you really want
+   the classic browser PDF view). The default stays a download.
+3. **History Refresh button.** Console > History gains a Refresh
+   button next to *Clear dates* - one click re-fetches the list now
+   instead of waiting for the 3 s poll (date-filter aware).
+
 ## What's new in v3.5.12 (rate-limit control + auto-update by default)
 
 1. **Page-triggered silent print rate limit - owner-controlled.** The
