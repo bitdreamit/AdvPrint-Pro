@@ -32,6 +32,7 @@ import http.client
 import io
 import json
 import os
+import re
 import socket
 import stat
 import sys
@@ -46,7 +47,7 @@ sys.path.insert(0, os.path.join(ROOT, "tool", "windows", "portable", "hub"))
 
 import advprint  # noqa: E402
 
-V = "3.5.13"
+V = re.search(r"\d+\.\d+\.\d+", open(os.path.join(ROOT, "VERSION.txt"), encoding="utf-8").read()).group(0)
 OK, FAIL = [], []
 
 MIN_PDF = (b"%PDF-1.4\n1 0 obj<</Type/Catalog/Pages 2 0 R>>endobj\n"
@@ -102,13 +103,13 @@ def main():
     check("Referrer-Policy on /health (v3.5.11 S5 kept)",
           hdr.get("Referrer-Policy") == "no-referrer")
     h = json.loads(body.decode())
-    check("health version 3.5.13",
+    check("health version " + V,
           str(h.get("version", "")) == V, repr(h.get("version")))
 
     # ---- carried v3.5.12: the updater endpoints ----
     code, hdr, body = get(base, "/extension/info")
     info = json.loads(body.decode())
-    check("/extension/info hub_version 3.5.13",
+    check("/extension/info hub_version " + V,
           info.get("hub_version") == V, repr(info.get("hub_version")))
 
     # ---- a REAL queued job with a stored file ----

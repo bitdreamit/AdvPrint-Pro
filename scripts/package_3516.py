@@ -1,26 +1,26 @@
 #!/usr/bin/env python3
 # ============================================================
-# AdvPrint Pro v3.5.14 - package the release:
-#   0. MANIFEST-3.5.14.txt  generated from the actual tree
-#   1. download/AdvPrint-Pro-3.5.14-src.zip   complete A-Z source
-#      (MANIFEST-3.5.14-locked, signing key + runtime included,
+# AdvPrint Pro v3.5.16 - package the release:
+#   0. MANIFEST-3.5.16.txt  generated from the actual tree
+#   1. download/AdvPrint-Pro-3.5.16-src.zip   complete A-Z source
+#      (MANIFEST-3.5.16-locked, signing key + runtime included,
 #      build intermediates excluded - build-all.py regenerates them)
-#   2. download/AdvPrint-Pro-BuildKit-Windows-v3.5.14.zip
-#      the 6-file Windows build kit (with the v3.5.14 build-all.py -
-#      share IP lock + IP-change recovery release)
-#   3. the 5 prebuilt artifacts from dist/
-#   4. loose release notes + Windows build guide copies
+#   2. download/AdvPrint-Pro-BuildKit-Windows-v3.5.16.zip
+#      the 6-file Windows build kit (with the v3.5.16 build-all.py -
+#      fresh clean 3.5.13 base + FIX-MY-NETWORK-DHCP.bat release)
+#   3. download/AdvPrint-Pro-BUILD-WINDOWS-v3.5.16.md
+#      the step-by-step Windows build guide for this release
+#   4. the 5 prebuilt artifacts from dist/
 # Every zip is testzip()-verified and the manifest is re-checked
 # against the zip contents after packing.
 # ============================================================
 import fnmatch
 import os
-import shutil
 import zipfile
 
-ROOT = "/home/z/my-project/work/ap3514/AdvPrint-Pro-3.5.13"
+ROOT = "/home/z/my-project/work/ap3516/AdvPrint-Pro-3.5.16"
 OUT = "/home/z/my-project/download"
-V = "3.5.14"
+V = "3.5.16"
 
 EXCLUDE_DIRS = {"dist", ".build-bin", "__pycache__", ".pytest_cache"}
 # any stale manifest / checksum files from older releases are
@@ -80,6 +80,11 @@ def write_manifest(files):
         "source zip. (Build intermediates - dist/, installer/stage/, caches -",
         "are excluded: build-all.py regenerates them.)",
         "",
+        "v3.5.16 - FRESH CLEAN 3.5.13 BASE: every v3.5.14/v3.5.15 IP-lock",
+        "feature is absent from this tree (share_ip_lock, /share/ip/retry,",
+        "share_use_mdns, the LAN auto-heal) and install/ ships the",
+        "user-initiated FIX-MY-NETWORK-DHCP.bat repair tool.",
+        "",
         "Files: %d   Total bytes: %d" % (len(files), total),
         "",
     ]
@@ -88,6 +93,31 @@ def write_manifest(files):
     open(os.path.join(ROOT, "MANIFEST-%s.txt" % V), "w",
          encoding="utf-8", newline="\n").write("\n".join(lines) + "\n")
     return len(files), total
+
+
+def build_windows_doc():
+    """download/AdvPrint-Pro-BUILD-WINDOWS-v3.5.16.md - the tree guide
+    with the version header bumped + a v3.5.16 note on top."""
+    src = os.path.join(ROOT, "docs", "BUILD-WINDOWS.md")
+    text = open(src, encoding="utf-8").read()
+    text = text.replace("3.5.13", V)
+    header = (
+        "\n---\n\n"
+        "## v3.5.16 build note\n\n"
+        "This release is the FRESH CLEAN 3.5.13 source re-numbered: every\n"
+        "v3.5.14/v3.5.15 IP-lock feature is absent, and\n"
+        "`tool/windows/portable/install/FIX-MY-NETWORK-DHCP.bat` (the\n"
+        "user-initiated network repair tool) rides the build like the\n"
+        "other 9 install tools - it is staged by build-all.py and packed\n"
+        "by setup.nsi (`stage/install/FIX-MY-NETWORK-DHCP.bat`). The hub\n"
+        "still NEVER touches Windows IP/DNS settings - the only netsh\n"
+        "calls are the advfirewall inbound-allow rules.\n")
+    if "## v3.5.16 build note" not in text:
+        text = text.rstrip("\n") + "\n" + header
+    dst = os.path.join(OUT, "AdvPrint-Pro-BUILD-WINDOWS-v%s.md" % V)
+    open(dst, "w", encoding="utf-8", newline="\n").write(text)
+    print("build doc     : %s (%d bytes)"
+          % (os.path.basename(dst), os.path.getsize(dst)))
 
 
 def main():
@@ -114,66 +144,72 @@ def main():
         assert len(names) == len(files) + 1
         for must in ("AdvPrint-Pro-%s/tool/windows/portable/install/"
                      "hub-stop.ps1" % V,
+                     "AdvPrint-Pro-%s/tool/windows/portable/install/"
+                     "FIX-MY-NETWORK-DHCP.bat" % V,
                      "AdvPrint-Pro-%s/extension-signing/"
                      "advprint-printer.pem" % V,
                      "AdvPrint-Pro-%s/tool/windows/portable/installer/"
                      "runtime/python311.dll" % V,
+                     "AdvPrint-Pro-%s/tests/test_v3512.py" % V,
                      "AdvPrint-Pro-%s/tests/test_v3513.py" % V,
-                     "AdvPrint-Pro-%s/tests/test_v3514.py" % V,
+                     "AdvPrint-Pro-%s/tests/test_v3516.py" % V,
+                     "AdvPrint-Pro-%s/scripts/smoke_v3512.py" % V,
                      "AdvPrint-Pro-%s/scripts/smoke_v3513.py" % V,
-                     "AdvPrint-Pro-%s/scripts/smoke_v3514.py" % V,
+                     "AdvPrint-Pro-%s/scripts/smoke_v3516.py" % V,
                      "AdvPrint-Pro-%s/scripts/package_3513.py" % V,
-                     "AdvPrint-Pro-%s/scripts/package_3514.py" % V,
-                     "AdvPrint-Pro-%s/scripts/patch_3514_hub.py" % V,
-                     "AdvPrint-Pro-%s/scripts/patch_3514_console.py" % V,
-                     "AdvPrint-Pro-%s/scripts/bump_3514.py" % V,
+                     "AdvPrint-Pro-%s/scripts/package_3516.py" % V,
+                     "AdvPrint-Pro-%s/scripts/bump_3516.py" % V,
                      "AdvPrint-Pro-%s/docs/RELEASE-NOTES-v3.5.13.md" % V,
-                     "AdvPrint-Pro-%s/docs/RELEASE-NOTES-v3.5.14.md" % V,
+                     "AdvPrint-Pro-%s/docs/RELEASE-NOTES-v3.5.16.md" % V,
                      "AdvPrint-Pro-%s/MANIFEST-%s.txt" % (V, V)):
             assert must in names, must
-        # the build-all must be the v3.5.14 one (keeps every older gate)
+        # the build-all must be the v3.5.16 one (keeps every older gate)
         ba = z.read("AdvPrint-Pro-%s/scripts/build-all.py" % V).decode()
         assert "build_deb_scannerproof" in ba
         assert "_read_visible" in ba
         assert "10. v3.5.11 SECURITY HARDENING" in ba
         assert "11. v3.5.12 RATE-LIMIT CONTROL" in ba
         assert "12. v3.5.13 HISTORY VIEW LOCK" in ba
-        assert "13. v3.5.14 SHARE IP LOCK" in ba
-        # the hub must be the 3.5.14 one with the share-IP engine
+        assert "13. v3.5.16 FRESH CLEAN 3.5.13 BASE" in ba
+        assert '"FIX-MY-NETWORK-DHCP.bat"' in ba
+        # the hub must be the 3.5.16 clean-base one
         hub = z.read(
             "AdvPrint-Pro-%s/tool/unix/hub/advprint.py" % V).decode()
-        assert 'VERSION = "3.5.14"' in hub
-        assert "_send_view_lock_html" in hub          # v3.5.13 stays
+        assert 'VERSION = "3.5.16"' in hub
+        assert 'VERSION_NAME = ("v3.5.16 (CRX SIGNATURE VERIFIED' in hub
+        assert "_send_view_lock_html" in hub
+        assert "_VIEW_LOCK_HTML" in hub
         assert "VIEW LOCKED" in hub
         assert "Use the Reprint button in the History tab." in hub
-        assert 'VERSION_NAME = ("v3.5.14 (CRX SIGNATURE VERIFIED ' \
-               '+ SHARE IP LOCK' in hub
-        assert "def share_ip(" in hub
-        assert "def share_ip_state(" in hub
-        assert "def share_ip_boot_check(" in hub
-        assert "def share_ip_watch(" in hub
-        assert "def share_ip_retry(" in hub
-        assert '"share_ip_lock"' in hub or "share_ip_lock" in hub
-        assert 'if route == "/share/ip/retry":' in hub
-        assert '"share_ip": share_ip_state()' in hub
-        assert '"hint": "if the hub IP changed after a reboot, re-copy"' in hub
-        assert 'tempfile.mkstemp(prefix="advprint-raw-"' in hub
-        assert "JOB_UPDATE_COLUMNS" in hub
-        assert '("Referrer-Policy", "no-referrer")' in hub
+        # the REMOVED v3.5.14/v3.5.15 IP features are ABSENT from the code
+        # (the VERSION_NAME line DOCUMENTS the removal - strip it first)
+        hub_code = "\n".join(l for l in hub.splitlines()
+                             if not l.startswith("VERSION_NAME = ("))
+        for marker in ("share_ip_lock", "share_use_mdns",
+                       "share/ip/retry", "hubUrlLanAlts"):
+            assert marker not in hub_code, marker
         con = z.read(
             "AdvPrint-Pro-%s/tool/unix/hub/console.html" % V).decode()
-        assert 'id="shareIpCard"' in con
-        assert "function renderShareIp(){" in con
-        assert 'id="histRefresh"' in con              # v3.5.13 stays
+        assert 'id="histRefresh"' in con
         assert "function histRefreshNow(){" in con
+        assert "Share IP lock" not in con
         assert '"update_url": "http://127.0.0.1:9235/extension/updates.xml"' \
             in z.read("AdvPrint-Pro-%s/extension/manifest.json" % V).decode()
         assert "hookPrintRateMax" in z.read(
             "AdvPrint-Pro-%s/extension/background.js" % V).decode()
+        assert "hubUrlLanAlts" not in z.read(
+            "AdvPrint-Pro-%s/extension/background.js" % V).decode()
         assert 'tempfile.mkstemp(prefix="advprint-raw-"' in hub
+        assert "JOB_UPDATE_COLUMNS" in hub
+        assert '("Referrer-Policy", "no-referrer")' in hub
         ext = z.read(
             "AdvPrint-Pro-%s/extension/content/hook.js" % V).decode()
         assert "navigator.userActivation" in ext
+        # the repair bat ships intact (CRLF, DHCP-only)
+        bat = z.read("AdvPrint-Pro-%s/tool/windows/portable/install/"
+                     "FIX-MY-NETWORK-DHCP.bat" % V)
+        assert b"\r\n" in bat and b"source=dhcp" in bat
+        assert b"source=static" not in bat
         # version data in ALL files - no 3.5.13 leftovers in bump surfaces
         for rel, forbidden in (
                 ("AdvPrint-Pro-%s/extension/manifest.json" % V,
@@ -187,8 +223,8 @@ def main():
                 ("AdvPrint-Pro-%s/extension/content/api.js" % V,
                  '_apVerFallback = "3.5.13"'),
                 ("AdvPrint-Pro-%s/extension/options.html" % V,
-                 "· v3.5.13")):
-            assert forbidden not in z.read(rel).decode(), \
+                 "\u00b7 v3.5.13")):
+            assert forbidden not in z.read(rel).decode(errors="replace"), \
                 "%s still carries %r" % (rel, forbidden)
     print("src zip      : %s (%d entries, %d bytes)"
           % (os.path.basename(src_zip), len(files) + 1,
@@ -207,12 +243,16 @@ def main():
         ba = z.read("AdvPrint-Pro-BuildKit-v%s/scripts/build-all.py"
                     % V).decode()
         assert "build_deb_scannerproof" in ba
-        assert "13. v3.5.14 SHARE IP LOCK" in ba
+        assert "12. v3.5.13 HISTORY VIEW LOCK" in ba
+        assert "13. v3.5.16 FRESH CLEAN 3.5.13 BASE" in ba
     print("build kit zip: %s (%d files, %d bytes)"
           % (os.path.basename(kit_zip), len(KIT_FILES),
              os.path.getsize(kit_zip)))
 
-    # ---- 3. prebuilt artifacts ----
+    # ---- 3. the Windows build guide for this release ----
+    build_windows_doc()
+
+    # ---- 4. prebuilt artifacts ----
     for rel in PREBUILT:
         p = os.path.join(ROOT, rel)
         assert os.path.exists(p), rel
@@ -221,16 +261,6 @@ def main():
         open(dst, "wb").write(data)
         print("prebuilt     : %s (%d bytes)"
               % (os.path.basename(dst), len(data)))
-
-    # ---- 4. loose docs copies ----
-    for src_rel, dst_name in (("docs/RELEASE-NOTES-v3.5.14.md",
-                               "RELEASE-NOTES-v3.5.14.md"),
-                              ("docs/BUILD-WINDOWS.md",
-                               "BUILD-WINDOWS-v3.5.14.md")):
-        p = os.path.join(ROOT, src_rel)
-        assert os.path.exists(p), src_rel
-        shutil.copyfile(p, os.path.join(OUT, dst_name))
-        print("loose doc    : %s" % dst_name)
 
     print("PACKAGE OK")
 

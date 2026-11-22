@@ -950,7 +950,7 @@ html[data-frame="flush"] .window{max-width:none;border-radius:0;border:none;box-
             <div class="stat g"><div class="d">7d 17 ok / 1 fail</div><div class="v">94.7%</div><div class="l">Success Rate</div></div>
             <div class="stat w"><div class="d">live</div><div class="v">4</div><div class="l">In Queue</div></div>
             <div class="stat r"><div class="d">1 offline</div><div class="v">3/4</div><div class="l">Printers Ready</div></div>
-            <div class="stat"><div class="d">hub</div><div class="v">v3.5.14</div><div class="l">Version</div></div>
+            <div class="stat"><div class="d">hub</div><div class="v">v3.5.16</div><div class="l">Version</div></div>
           </div>
 
           <!-- v3.2.3: the Quick-actions card is GONE - all six of its
@@ -1222,28 +1222,6 @@ html[data-frame="flush"] .window{max-width:none;border-radius:0;border:none;box-
             <div class="lrow"><span class="lk">Windows firewall <small>inbound rule for LAN PCs</small></span><span class="chip ok">ALLOWED</span><span class="lv plain">inbound TCP 9235 allowed for LAN PCs</span><span class="sp"></span><span class="ops"><button class="btn small">Test LAN</button></span></div>
             <div class="lrow"><span class="lk">Printer status hold <small>pause jobs while a printer is offline</small></span><span class="chip ok">ON</span><span class="lv plain">jobs wait while the printer reports offline</span><span class="sp"></span><span class="ops"><button class="btn small">Disable</button></span></div>
             <div class="note" id="lanSecurityNote" style="margin-top:10px"><b>&#128274; Security model (v3.5.6):</b> the console UI answers on this PC (loopback + this machine's own IPs) <b>and, by default (<code>ui_admin_mode: lan</code>), on every device of this PC's own network</b> — the card below controls it. Print access is unchanged: other PCs and phones keep the Send portal, the IPP printer URL (<span class="mono">ipp://IP:631/ipp/print</span>), the print API and ports 9235/631/9100 exactly per the Allowed-IPs list below; devices outside the admin set simply cannot open the UI or change anything, and every remote console session lands in the Audit trail (<span class="mono">ui.remote_admin</span>). The hub PC itself can never be locked out.</div>
-          </div>
-
-          <div class="card" id="shareIpCard">
-            <div class="card-h">&#128271; Share IP lock &#8212; survive IP changes <span class="r">v3.5.14 &#183; DHCP can hand this PC a new IP after every reboot &#8212; this card diagnoses it, remembers the last IP and locks a static one</span></div>
-            <div class="card-b">
-              <div class="lrow"><span class="lk">Share IP now <small>every share URL (LAN, Send, invite, IPP, QRs) advertises this IP</small></span><span class="chip info" id="sipMode">AUTO</span><span class="lv plain" id="sipCurrent"></span><span class="sp"></span><span class="ops"><button class="btn small blue" id="sipCopy">Copy current URLs</button></span></div>
-              <div class="lrow"><span class="lk">Last run served <small>persisted in config.json &#8212; compared at every boot ("try last IP")</small></span><span class="chip gray" id="sipLastChip">FIRST RUN</span><span class="lv plain" id="sipLast"></span><span class="sp"></span><span class="ops"></span></div>
-              <div class="lrow"><span class="lk">IP-change-proof address <small>add the printer with THIS name once &#8212; it follows IP changes by itself</small></span><span class="chip ok">mDNS</span><span class="lv plain mono" id="sipMdns"></span><span class="sp"></span><span class="ops"><button class="btn small" id="sipMdnsCopy">Copy</button></span></div>
-              <div class="lrow"><span class="lk">Served-IP history <small>last 8 &#8212; "back on a previous address" is recognised and old links work again</small></span><span class="chip info">HISTORY</span><span class="lv plain" id="sipHist"></span><span class="sp"></span><span class="ops"></span></div>
-              <div class="frow" style="margin-top:8px;margin-bottom:6px;align-items:center;gap:10px;flex-wrap:wrap">
-                <span class="chip" id="sipDiagChip">DIAGNOSIS</span>
-                <span style="font-size:11.5px;color:var(--ink-2);flex:1;min-width:240px" id="sipVerdict">loading&#8230;</span>
-              </div>
-              <div class="frow" style="margin-bottom:6px;align-items:center;gap:10px;flex-wrap:wrap">
-                <label style="font-size:12px"><b>Lock IP</b> (the static IP of this PC):</label>
-                <input class="inp mono" id="sipLockInput" placeholder="e.g. 192.168.1.200 &#8212; empty = auto" style="width:220px">
-                <button class="btn small blue" id="sipLockSave">Lock this IP</button>
-                <button class="btn small" id="sipLockClear">Clear lock</button>
-                <button class="btn small" id="sipRetry">Try last IP</button>
-              </div>
-              <div class="note"><b>Why shares break after a reboot (v3.5.14):</b> DHCP can give this PC a <b>new IP at every boot</b> &#8212; the Send links, invites and <span class="mono">ipp://IP/ipp/print</span> printers saved on other PCs still point at the OLD address and stop working. Three fixes, best first: (1) <b>static IP / DHCP reservation</b> &#8212; set it once, then lock it here (Windows: Settings &#8594; Network &#8594; Ethernet/Wi-Fi &#8594; IP assignment &#8594; Manual; or reserve the IP in the router). While the locked IP is not on this PC right now, the hub says so and keeps serving on the auto IP instead of advertising a dead address; (2) add the printer by the <b>mDNS name</b> above &#8212; it follows IP changes by itself (phones discover the hub via AirPrint/Mopria anyway); (3) a <b>laptop that moved to another network</b> can never reach a LAN IP from there &#8212; reconnect on the hub's network, or open the console through an extra admin IP (the Console admin access card below). <b>Try last IP</b> re-runs the boot diagnosis NOW and re-announces discovery.</div>
-            </div>
           </div>
 
           <div class="card">
@@ -2974,7 +2952,6 @@ function renderLanRows(){
         .catch(function(e){ toast(e.message, "err"); });
     };
   }
-  renderShareIp();   /* v3.5.14: the Share IP lock card */
   renderAcl();
   renderUiAdmin();   /* v3.5.6: the Console admin access card */
 }
@@ -2999,115 +2976,6 @@ function saveAcl(list){
       poll(); })
     .catch(function(e){ toast(e.message, "err"); });
 }
-
-/* ---- v3.5.14 SHARE IP LOCK - live render of the share-IP card ----
-   Fed from /health share_ip (hub v3.5.14): the current advertised IP,
-   the persisted last-run IP + verdict (first run / unchanged /
-   changed / back on a previous address), the served-IP ring, the
-   mDNS name, and the lock state. The "Try last IP" button posts
-   /share/ip/retry; the lock input POSTs config share_ip_lock. */
-function renderShareIp(){
-  var h = (window._lastHealth && window._lastHealth.share_ip) || null;
-  var cur = h ? h.current : (BOOT.lan_ip || "127.0.0.1");
-  var port = hubPort() || 9235;
-  var chip = function(id, txt, cls){
-    var e = $(id); if (e){ e.textContent = txt; e.className = "chip " + cls; } };
-  var setText = function(id, t){
-    var e = $(id); if (e) e.textContent = t; };
-  setText("sipCurrent", "http://" + cur + ":" + port +
-    "   \u00b7   ipp://" + cur + ":" + port + "/ipp/print");
-  if (h && h.lock) {
-    chip("sipMode", h.lock_active ? "LOCKED" : "LOCK FALLBACK",
-         h.lock_active ? "ok" : "warn");
-  } else chip("sipMode", "AUTO", "info");
-  var lockInp = $("sipLockInput");
-  if (lockInp && document.activeElement !== lockInp && lockInp.dataset.touched !== "1")
-    lockInp.value = (h && h.lock) || "";
-  /* last-run row: FIRST RUN / SAME / CHANGED */
-  var lastIp = h ? (h.last_ip || "") : "";
-  if (!lastIp) chip("sipLastChip", "FIRST RUN", "gray");
-  else chip("sipLastChip", h.last_run_same ? "SAME" : "CHANGED",
-            h.last_run_same ? "ok" : "warn");
-  setText("sipLast", lastIp || "no previous run remembered yet");
-  setText("sipMdns", (h && h.mdns_name) || "");
-  setText("sipHist", (h && h.history && h.history.length)
-    ? h.history.join("   \u00b7   ") : "no history yet");
-  /* diagnosis row: the readable verdict from the hub */
-  if (h && h.changed) chip("sipDiagChip", "IP CHANGED", "warn");
-  else chip("sipDiagChip", "OK", "ok");
-  setText("sipVerdict", (h && h.verdict) || "loading\u2026");
-  /* the four controls - bound once (idempotent onclick assignment) */
-  var copyBtn = $("sipCopy");
-  if (copyBtn && !copyBtn.dataset.bound) {
-    copyBtn.dataset.bound = "1";
-    copyBtn.onclick = function(){
-      copyText("http://" + cur + ":" + port, copyBtn);
-      toast("Copied the CURRENT share URLs - paste them on the other PC"
-        + (h && h.changed ? " (their old link pointed at " + h.changed_from
-        + ")" : ""), "ok");
-    };
-  }
-  var mdnsBtn = $("sipMdnsCopy");
-  if (mdnsBtn && !mdnsBtn.dataset.bound) {
-    mdnsBtn.dataset.bound = "1";
-    mdnsBtn.onclick = function(){
-      copyText(h ? h.mdns_name : "", mdnsBtn);
-      toast("mDNS name copied - add the printer with it and it follows"
-            + " IP changes by itself", "ok");
-    };
-  }
-  var saveBtn = $("sipLockSave");
-  if (saveBtn && !saveBtn.dataset.bound) {
-    saveBtn.dataset.bound = "1";
-    saveBtn.onclick = function(){
-      var inp = $("sipLockInput");
-      var v = (inp ? inp.value : "").trim();
-      api("/config", { method: "POST", body: { share_ip_lock: v } })
-        .then(function(){
-          if (inp) inp.dataset.touched = "";
-          toast(v ? ("Share IP LOCKED to " + v + " - every share URL now"
-                     + " advertises it (keep the static IP set on this"
-                     + " PC or a DHCP reservation in the router)")
-                  : "Lock cleared - the hub advertises the auto IP again",
-                "ok");
-          poll(); })
-        .catch(function(e){ toast(e.message, "err"); });
-    };
-  }
-  var clearBtn = $("sipLockClear");
-  if (clearBtn && !clearBtn.dataset.bound) {
-    clearBtn.dataset.bound = "1";
-    clearBtn.onclick = function(){
-      var inp = $("sipLockInput");
-      api("/config", { method: "POST", body: { share_ip_lock: "" } })
-        .then(function(){
-          if (inp){ inp.value = ""; inp.dataset.touched = ""; }
-          toast("Lock cleared - the hub follows the network IP again",
-                "warn");
-          poll(); })
-        .catch(function(e){ toast(e.message, "err"); });
-    };
-  }
-  var retryBtn = $("sipRetry");
-  if (retryBtn && !retryBtn.dataset.bound) {
-    retryBtn.dataset.bound = "1";
-    retryBtn.onclick = function(){
-      api("/share/ip/retry", { method: "POST", body: {} })
-        .then(function(r){
-          var s = (r && r.share_ip) || {};
-          toast("Try last IP done - " + (s.verdict || "diagnosis refreshed"),
-                s.changed ? "warn" : "ok");
-          poll(); })
-        .catch(function(e){ toast(e.message, "err"); });
-    };
-  }
-  var inp2 = $("sipLockInput");
-  if (inp2 && !inp2.dataset.bound) {
-    inp2.dataset.bound = "1";
-    inp2.addEventListener("input", function(){ inp2.dataset.touched = "1"; });
-  }
-}
-
 function renderAcl(){
   var mode = $("aclMode");
   var list = aclListNow();
@@ -4521,7 +4389,7 @@ function renderExt(audit){
     rows.slice(0, 6).forEach(function(r2){
       var tr = tmpl.cloneNode(true), td = tr.querySelectorAll("td");
       td[0].innerHTML = "<b>" + esc(r2.who) + "</b>";
-      td[1].textContent = "v" + (BOOT.version || "3.5.14");
+      td[1].textContent = "v" + (BOOT.version || "3.5.16");
       td[2].textContent = r2.at ? r2.at.slice(11, 19) : "\u2014";
       td[3].innerHTML = '<span class="chip ok"><span class="d"></span>PAIRED</span>';
       tbl.appendChild(tr);
@@ -4543,7 +4411,7 @@ function renderExt(audit){
       m2.textContent = BASE + "/extension/updates.xml";
   });
   var crxChip = document.querySelector("#p-extension .frow .chip.ok");
-  if (crxChip) crxChip.innerHTML = '<span class="d"></span>CRX v' + (BOOT.version || "3.5.14") + " READY";
+  if (crxChip) crxChip.innerHTML = '<span class="d"></span>CRX v' + (BOOT.version || "3.5.16") + " READY";
   /* v3.2.8 STALE-CRX GUARD: ask the hub which package it really
    * serves (/extension/info is open, no token). Older than the hub
    * itself -> Chrome never updates -> browsers keep the old bugs.
@@ -4752,7 +4620,7 @@ async function renderUpdate(res){
    full-page /docs stays available via the "Full guide page" button.
    ============================================================ */
 function docsHtml(){
-  var v = esc(BOOT.version || "3.5.14");
+  var v = esc(BOOT.version || "3.5.16");
   var ip = esc(BOOT.lan_ip || location.hostname || "127.0.0.1");
   var port = esc(String(BOOT.port || location.port || "9235"));
   var base = "http://" + ip + ":" + port;

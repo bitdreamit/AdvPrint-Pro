@@ -26,6 +26,7 @@ import http.client
 import io
 import json
 import os
+import re
 import socket
 import stat
 import sys
@@ -40,7 +41,7 @@ sys.path.insert(0, os.path.join(ROOT, "tool", "windows", "portable", "hub"))
 
 import advprint  # noqa: E402
 
-V = "3.5.12"
+V = re.search(r"\d+\.\d+\.\d+", open(os.path.join(ROOT, "VERSION.txt"), encoding="utf-8").read()).group(0)
 OK, FAIL = [], []
 
 
@@ -82,14 +83,14 @@ def main():
         check("Referrer-Policy on /health (v3.5.11 S5 kept)",
               r.headers.get("Referrer-Policy") == "no-referrer")
         body = json.loads(r.read().decode())
-        check("health version 3.5.12",
+        check("health version " + V,
               str(body.get("version", "")) == V, repr(body.get("version")))
 
     # ---- v3.5.12 Path B: /extension/info consumed by the updater ----
     with urllib.request.urlopen(base + "/extension/info", timeout=10) as r:
         info = json.loads(r.read().decode())
     check("/extension/info answers ok", info.get("ok") is True)
-    check("/extension/info hub_version 3.5.12",
+    check("/extension/info hub_version " + V,
           info.get("hub_version") == V, repr(info.get("hub_version")))
     check("/extension/info carries updates_url",
           "/extension/updates.xml" in str(info.get("updates_url", "")),

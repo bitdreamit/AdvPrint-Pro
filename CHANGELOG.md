@@ -1,57 +1,63 @@
 # Changelog - AdvPrint Pro (Advanced Printer)
 by Bit Dream IT - Innovative Healthcare Solutions
 
-## v3.5.14 - SHARE IP LOCK + IP-CHANGE RECOVERY (2026-11-22)
+## v3.5.16 - FRESH 3.5.13 BASE - IP-LOCK FEATURES REMOVED + FIX-MY-NETWORK DHCP REPAIR (2026-11-22)
 
-The extra feature + UI the owner asked for ("share ip lock when
-comput open some time it ip change how solve this can static ip hub
-repen try last ip to diagian ip previous ip same if failed it tray
-own ... when laptop printer connect a network when it goes other
-network it ip problem and change this time share connect ip ipp or
-share from other not work how also solve"):
+The owner rolled back to the 3.5.13 working version and reported:
+"3.5.13 is back need your later all version has problem it ipv4 and
+dns set blank when pc start every time go to blank ipv4 and dns for
+this resion no internet connect every time goes to reset this then
+work so later 3.5.13 feturee remove and freash 3.5.13 to 3.5.16".
+
+### Removed (the owner's decision - ALL post-3.5.13 IP features)
+
+- The LAN tab "Share IP lock" card and every config key it added
+  (share_ip_lock, share_last_ip, share_ip_history) - v3.5.14.
+- POST /share/ip/retry and the /health share_ip object -
+  v3.5.14/v3.5.15.
+- The advertise-by-NAME switch share_use_mdns + the urls_name row -
+  v3.5.15.
+- The extension LAN-PC auto-heal ladder (hubUrlLanAlts + lanHeal) -
+  v3.5.15; the extension is the clean 3.5.13 one again.
+- Every static-IP how-to text from the console - that guidance could
+  end with the adapter left on "Use the following IP address" with
+  blank IP + blank DNS (exactly the owner's screenshot), which kills
+  the internet at every boot until the adapter is reset by hand.
 
 ### Added
 
-- **SHARE IP LOCK** (`share_ip_lock` config key): pin this PC's
-  static IP and every share URL (LAN, Send portal, invite, IPP,
-  QRs) advertises exactly that IP. While the locked IP is not on
-  any adapter right now, the hub falls back to the auto-detected
-  IP and SAYS SO (`/health share_ip.lock_active` + the LAN card)
-  instead of advertising a dead address.
-- **LAST-IP DIAGNOSIS ("try last IP")**: the hub persists the LAN
-  IP it served on (`share_last_ip` + the last-8 `share_ip_history`
-  ring, written 0600/atomic like every config write). Every boot
-  compares and logs the readable verdict: IP UNCHANGED (saved
-  links keep working) / IP CHANGED `<old> -> <new>` (with the
-  concrete fix: re-copy URLs, re-add the printer, keep it added by
-  the mDNS name, or set a static IP / DHCP reservation and pin it
-  as the lock) / back on a PREVIOUS address (old links work
-  again). The bind never depends on the old IP - the per-interface
-  listeners already serve every current address (v3.3.0).
-- **LIVE WATCH**: the health refresher (every 3 s) notices a
-  runtime IP change (DHCP renew, laptop moved networks), logs it,
-  persists it and forces the mDNS/AirPrint re-announce so phones
-  discover the hub at the NEW address without touching anything.
-- **POST /share/ip/retry**: the LAN tab "Try last IP" button -
-  re-runs the boot diagnosis now + re-announces discovery
-  (token-gated + audited `share.ip_retry`).
-- **LAN TAB CARD "Share IP lock"**: current + last + history IPs,
-  LOCKED / AUTO / CHANGED chips, the mDNS name
-  (`<hostname>.local` - the IP-change-proof address), lock input
-  with Lock/Clear, Try-last-IP, Copy-URLs, and the static-IP /
-  moved-laptop how-to.
-- **421 hint**: the foreign-Host answer now names the mDNS name
-  and the re-copy path (the stale-bookmark case).
+- **FIX-MY-NETWORK-DHCP.bat** (install/ folder, USER-INITIATED ONLY -
+  never automatic, never called by the hub, the extension or the
+  installer): one double-click (Administrator) resets EVERY network
+  adapter to "Obtain an IP address automatically" + "Obtain DNS
+  server address automatically" - the same manual reset the owner
+  had to repeat, now one click. Safe to run any time; it changes
+  nothing else.
+- docs/RELEASE-NOTES-v3.5.16.md carries the manual Control Panel
+  repair steps (Control Panel > Network and Internet > Network
+  Connections > Wi-Fi > Properties > Internet Protocol Version 4 >
+  Obtain an IP address automatically + Obtain DNS server address
+  automatically > OK) for PCs where the double-click is not wanted.
+
+### Fixed
+
+- The root cause of the owner's "no internet after PC start": the
+  blank IPv4/DNS state can no longer be reached through AdvPrint -
+  the console carries no static-IP guidance any more, and this
+  release is built from the CLEAN 3.5.13 source (verified: the only
+  netsh calls in the whole product are the advfirewall
+  inbound-allow rules; the hub binds to EVERY address the network
+  currently offers and follows DHCP changes by itself - the v3.3.0
+  per-interface listeners).
 
 ### Version data in ALL files
 
 VERSION.txt, manifest.json (+ update_url), popup.html, api.js
 _apVerFallback, i18n.js en+bn brandLine, options.html, setup.nsi
-(7 spots), deb control, hub VERSION + VERSION_NAME ("v3.5.14 (CRX
-SIGNATURE VERIFIED + SHARE IP LOCK + IP-CHANGE RECOVERY ...)"),
-console boot fallbacks x3 + hub stat card (both twins + embedded),
-CHANGELOG/README/START-HERE sections, docs/API.md - all carry
-3.5.14.
+(7 spots), deb control, hub VERSION + VERSION_NAME, console stat
+card + BOOT fallbacks x3 (both twins + embedded), CHANGELOG /
+README / START-HERE sections, docs/API.md note, build-all.py
+header note, MANIFEST-3.5.16.txt - all carry 3.5.16.
 
 ## v3.5.13 - HISTORY VIEW LOCK + HISTORY REFRESH (2026-11-22)
 

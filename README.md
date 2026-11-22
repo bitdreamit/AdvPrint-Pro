@@ -13,31 +13,27 @@ Web page ──► Chrome extension ──► AdvPrint Pro hub (localhost:9235) 
 
 ---
 
-## What's new in v3.5.14 (share IP lock + IP-change recovery)
+## What's new in v3.5.16 (fresh 3.5.13 base + one-click network repair)
 
-1. **The "PC rebooted and the share IP changed" problem is solved in
-   depth.** DHCP can hand this PC a NEW IP at every boot - the Send
-   links, invites and `ipp://IP/ipp/print` printers saved on OTHER
-   PCs still point at the old address and silently stop working.
-   The hub now remembers the LAN IP it served on (`share_last_ip` +
-   a last-8 ring in config.json), compares at every boot and says
-   the readable verdict in the LAN tab + hub.log: **IP unchanged**
-   (saved links keep working), **IP CHANGED old -> new** (with the
-   concrete fix), or **back on a previous address** (old links work
-   again by themselves).
-2. **Share IP lock.** Set a static IP (or a DHCP reservation), then
-   pin it in Console > LAN Sharing > Share IP lock - every share
-   URL advertises exactly that IP. While the locked IP is not on
-   this PC right now, the hub falls back to the auto IP and says so
-   instead of advertising a dead address.
-3. **"Try last IP" button + live watch.** The card re-runs the
-   diagnosis on demand (`POST /share/ip/retry`); the health
-   refresher notices a runtime IP change (DHCP renew, laptop moved
-   networks), logs it and forces the mDNS/AirPrint re-announce so
-   phones discover the hub at the new address without touching
-   anything. The IP-change-proof address is the mDNS name
-   (`<hostname>.local`) - add the printer with it once and it
-   follows IP changes by itself.
+The owner rolled back to 3.5.13 after the PC's IPv4/DNS settings
+ended up blank at every start (no internet until the adapter was
+reset by hand) and asked to remove ALL post-3.5.13 features:
+
+1. **Clean rebuild.** v3.5.16 is built from the clean v3.5.13
+   source - every v3.5.14/v3.5.15 IP feature is REMOVED (Share IP
+   lock card, last-IP diagnosis, advertise-by-name, extension
+   auto-heal). Nothing in AdvPrint touches - or suggests touching -
+   the Windows IP/DNS settings any more.
+2. **FIX-MY-NETWORK-DHCP.bat.** A NEW one-click repair tool in the
+   install/ folder: double-click it (as Administrator) and every
+   adapter goes back to "Obtain an IP + DNS automatically" - the
+   same reset you did by hand, in one click. It never runs by
+   itself; only when you start it.
+3. **Nothing else changed.** History view lock + refresh, the
+   rate limit, automatic extension updates, all security
+   hardening, and the per-interface listeners that follow IP
+   changes by themselves - all exactly 3.5.13 behavior,
+   re-numbered 3.5.16.
 
 ## What's new in v3.5.13 (history view lock + history refresh)
 

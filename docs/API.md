@@ -4,6 +4,17 @@ Base URL: `http://127.0.0.1:9235` (default)
 Auth: header `X-AdvPrint-Token: <token>` (fresh installs: a private random token - read it with `python advprint.py token`; legacy `X-PrintHub-Token` header accepted), or `?token=` query on GET navigation, or `"token"` JSON field.
 All responses are JSON with an `"ok"` field. The API is CORS-open; `Access-Control-Allow-Private-Network` is answered only to origins on the `allowed_origins` list (v2.9.1).
 
+**v3.5.16 - CLEAN REBUILD (IP-lock features removed):** built from
+the clean v3.5.13 source. The v3.5.14/v3.5.15 IP endpoints and keys
+do NOT exist here - `POST /share/ip/retry`, the `/health share_ip`
+object, `share_ip_lock` / `share_last_ip` / `share_ip_history` /
+`share_use_mdns` config keys and the extension LAN auto-heal are all
+absent (POST /config answers `400` for them like any unknown key).
+The hub never touches the Windows IP/DNS settings; the new
+user-initiated `install/FIX-MY-NETWORK-DHCP.bat` (run by the owner,
+never by the hub) resets adapters to DHCP after a bad static-IP
+setting. See docs/RELEASE-NOTES-v3.5.16.md.
+
 **v3.0.0 security rules** (independent-audit hardening, introduced in v2.9.1):
 - Requests whose `Host` header is not this hub's own name/loopback/LAN IP get `421`.
 - `POST /ipp/print` refuses browser `Origin` requests (`403`) - native IPP clients only.
@@ -283,7 +294,7 @@ The queue is **DB-driven** (SQLite): pending jobs survive hub restarts, and jobs
 |---|---|
 | `GET /jobs?limit=100` | Last N jobs (newest first). Statuses: `queued printing printed saved failed canceled` |
 | `GET /jobs/{id}/file` | Download the original PDF of a job. **v3.5.13:** `?view=1` opens a LOCKED HTML preview that never prints (window.print overridden, Ctrl+P / Cmd+P intercepted, PDF embedded - external PDF handlers are never invoked); `?raw=1` serves the original PDF inline without the lock; no parameter = attachment download |
-| `POST /share/ip/retry` | **v3.5.14** Re-run the SHARE IP boot diagnosis NOW ("Try last IP" button, Console > LAN Sharing > Share IP lock): compares the remembered last-run IP with the current one, refreshes the persisted memory (config.json share_last_ip + share_ip_history) and forces the mDNS/AirPrint re-announce. Token-gated + audited. Response: `{ok, share_ip:{lock, lock_active, current, ips, last_ip, last_run_same, changed, changed_from, verdict, history, mdns_name, urls}}`. `GET /health` carries the same `share_ip` object live. Set/clear the lock with `POST /config {"share_ip_lock": "192.168.1.200"}` (IPv4 or empty = auto) |
+| `POST /jobs/{id}/reprint` | Queue an exact copy of the job |
 | `POST /jobs/{id}/cancel` | Cancel a queued job; if it is printing, the print process is killed |
 | `GET /dropzone` | **v2.8.0** DropZone status (enabled, folder, waiting/done counts) |
 | `POST /dropzone/open` | **v2.8.0** Open the DropZone folder on the hub PC (loopback only) |

@@ -113,13 +113,22 @@
 #      button (one-click re-fetch, date-filter aware). No
 #      gate-chain change - this note documents the release.
 #
-#  13. v3.5.14 SHARE IP LOCK + IP-CHANGE RECOVERY (the owner's
-#      ask). New config keys share_ip_lock / share_last_ip /
-#      share_ip_history; the boot "try last IP" diagnosis, the
-#      3-second live share-IP watcher, POST /share/ip/retry and
-#      the /health share_ip object; the LAN tab "Share IP lock"
-#      card; the 421 answer names the mDNS name. No gate-chain
-#      change - this note documents the release.
+#  13. v3.5.16 FRESH CLEAN 3.5.13 BASE + FIX-MY-NETWORK DHCP
+#      REPAIR TOOL (the owner's decision after rolling back to
+#      3.5.13: "later 3.5.13 feature remove and fresh 3.5.13 to
+#      3.5.16"). The tree is the CLEAN 3.5.13 source - every
+#      v3.5.14/v3.5.15 IP-lock feature is absent (no share_ip_lock
+#      keys, no /share/ip/retry, no advertise-by-NAME, no LAN
+#      auto-heal) and the console carries no static-IP how-to.
+#      tool/windows/portable/install/ gains the USER-INITIATED
+#      FIX-MY-NETWORK-DHCP.bat (restore "Obtain an IP + DNS
+#      automatically" on every adapter - the one-click form of
+#      the manual reset the owner had to repeat); it rides the
+#      REQUIRED_TREE_FILES + STAGE_INSTALL_FILES + setup.nsi
+#      File list like the other install tools. The hub still
+#      NEVER touches Windows IP/DNS settings (only the advfirewall
+#      inbound-allow rules). No gate-chain change - this note
+#      documents the release.
 # ============================================================
 import argparse
 import base64
@@ -163,6 +172,7 @@ REQUIRED_TREE_FILES = [
     "tool/windows/portable/install/service-install.ps1",
     "tool/windows/portable/install/service-remove.ps1",
     "tool/windows/portable/install/hub-stop.ps1",
+    "tool/windows/portable/install/FIX-MY-NETWORK-DHCP.bat",
     "tool/windows/portable/installer/runtime/python311.dll",
     "tool/windows/portable/installer/runtime/AdvPrintPro.exe",
     "docs/AdvPrint-Pro-Full-Guide.html",
@@ -193,11 +203,14 @@ STAGE_INSTALL_FILES = (
     "START-CONSOLE.vbs", "INSTALL-WINDOWS-SERVICE.bat",
     "REMOVE-WINDOWS-SERVICE.bat", "service-install.ps1",
     "service-remove.ps1", "hub-stop.ps1",
+    "FIX-MY-NETWORK-DHCP.bat",
 )
 
 # base64 of the 9 install scripts, captured from this repo -
 # the build restores any of them that an antivirus removes
 EMBEDDED_INSTALL_FILES = {
+    "FIX-MY-NETWORK-DHCP.bat":
+        "QGVjaG8gb2ZmDQpzZXRsb2NhbA0KdGl0bGUgQWR2UHJpbnQgUHJvIC0gRml4IE15IE5ldHdvcmsgKHJlc3RvcmUgREhDUCkNCg0KZWNobyA9PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PQ0KZWNobyAgIEFkdlByaW50IFBybyAtIEZJWCBNWSBORVRXT1JLIChyZXN0b3JlIERIQ1ApDQplY2hvICAgYnkgQml0IERyZWFtIElUIC0gSW5ub3ZhdGl2ZSBIZWFsdGhjYXJlIFNvbHV0aW9ucw0KZWNobyA9PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PQ0KZWNoby4NCmVjaG8gVGhpcyBPTkUtY2xpY2sgdG9vbCBwdXRzIGV2ZXJ5IG5ldHdvcmsgYWRhcHRlciBiYWNrIHRvOg0KZWNobyAgIC0gIk9idGFpbiBhbiBJUCBhZGRyZXNzIGF1dG9tYXRpY2FsbHkiIChESENQKQ0KZWNobyAgIC0gIk9idGFpbiBETlMgc2VydmVyIGFkZHJlc3MgYXV0b21hdGljYWxseSINCmVjaG8uDQplY2hvIEl0IGRvZXMgZXhhY3RseSB0aGUgbWFudWFsIHJlc2V0IGZyb20gQ29udHJvbCBQYW5lbA0KZWNobyAoTmV0d29yayBDb25uZWN0aW9ucyAtIFdpLUZpIC0gUHJvcGVydGllcyAtIElQdjQpLCBpbiBvbmUNCmVjaG8gZG91YmxlLWNsaWNrLiBJdCBjaGFuZ2VzIE5PVEhJTkcgZWxzZSwgYW5kIGl0IE5FVkVSIHJ1bnMgYnkNCmVjaG8gaXRzZWxmIC0gaXQgd29ya3Mgb25seSB3aGVuIFlPVSBzdGFydCBpdC4gQWR2UHJpbnQgUHJvIGRvZXMNCmVjaG8gbm90IGFuZCBuZXZlciBkaWQgY2hhbmdlIHlvdXIgV2luZG93cyBJUCBzZXR0aW5nczsgdGhpcyB0b29sDQplY2hvIG9ubHkgcmVwYWlycyB0aGUgYWRhcHRlciBzZXR0aW5nIGJ5IGhhbmQsIG9uY2UsIGF0IHlvdXIgYXNrLg0KZWNoby4NCg0KbmV0IHNlc3Npb24gPm51bCAyPiYxDQppZiAlZXJyb3JsZXZlbCUgbmVxIDAgKA0KICAgIGVjaG8gUmVxdWVzdGluZyBBZG1pbmlzdHJhdG9yIHJpZ2h0cyAtIHBsZWFzZSBhY2NlcHQgdGhlDQogICAgZWNobyBXaW5kb3dzIHByb21wdCB0aGF0IGFwcGVhcnMuLi4NCiAgICBwb3dlcnNoZWxsIC1Ob1Byb2ZpbGUgLUNvbW1hbmQgIlN0YXJ0LVByb2Nlc3MgLUZpbGVQYXRoICclfmYwJyAtVmVyYiBSdW5BcyINCiAgICBleGl0IC9iDQopDQoNCmVjaG8gV29ya2luZyAtIHJlc3RvcmluZyBESENQIG9uIGV2ZXJ5IGFkYXB0ZXIuLi4NCmVjaG8uDQpwb3dlcnNoZWxsIC1Ob1Byb2ZpbGUgLUV4ZWN1dGlvblBvbGljeSBCeXBhc3MgLUNvbW1hbmQgIiRFcnJvckFjdGlvblByZWZlcmVuY2U9J0NvbnRpbnVlJzsgR2V0LU5ldEFkYXB0ZXIgfCBTb3J0LU9iamVjdCBTdGF0dXMgLURlc2NlbmRpbmcgfCBGb3JFYWNoLU9iamVjdCB7ICRuID0gJF8uTmFtZTsgV3JpdGUtSG9zdCAoJyAgLSAnICsgJG4gKyAnIDogJykgLU5vTmV3bGluZTsgJGEgPSBuZXRzaCBpbnRlcmZhY2UgaXAgc2V0IGFkZHJlc3MgbmFtZT1cIiRuXCIgc291cmNlPWRoY3AgMj4mMTsgJGQgPSBuZXRzaCBpbnRlcmZhY2UgaXAgc2V0IGRuc3NlcnZlcnMgbmFtZT1cIiRuXCIgc291cmNlPWRoY3AgMj4mMTsgV3JpdGUtSG9zdCAnREhDUCByZXN0b3JlZCcgfSINCmVjaG8uDQplY2hvIERvbmUuIFdpbmRvd3Mgbm93IGFza3MgdGhlIHJvdXRlciBmb3IgYSBmcmVzaCBJUCArIEROUy4NCmVjaG8gVGhhdCB0YWtlcyBhIGZldyBzZWNvbmRzLiBJZiBXaS1GaSBkaWQgbm90IHJlY29ubmVjdCBieQ0KZWNobyBpdHNlbGYsIGNsaWNrIHRoZSBXaS1GaSBpY29uIGFuZCBjb25uZWN0IG9uY2UgLSB0aGUNCmVjaG8gcGFzc3dvcmQgaXMgc2F2ZWQuDQplY2hvLg0KZWNobyBJZiB0aGUgaW50ZXJuZXQgaXMgc3RpbGwgbWlzc2luZyBhZnRlciB0aGlzLCByZXN0YXJ0IHRoZQ0KZWNobyBQQyBvbmNlIG1vcmUuDQplY2hvLg0KcGF1c2UNCmV4aXQgL2IgMA0K",
     "install-windows.bat":
         "QGVjaG8gb2ZmClJFTSA9PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09"
         "PT09PT09PT09PT09PT09PT09PT0KUkVNICBBZHZQcmludCBQcm8gLSBPTkUtQ0xJQ0sgV2lu"
