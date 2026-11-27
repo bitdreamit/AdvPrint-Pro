@@ -13,6 +13,29 @@ Web page ──► Chrome extension ──► AdvPrint Pro hub (localhost:9235) 
 
 ---
 
+## What's new in v3.5.17 (HIDE PRINTERS - the printer-section disable option)
+
+Based on the clean 3.5.16 working code, exactly as ordered:
+
+1. **Hide any printer.** Printers tab > Hide button on every
+   printer card. Hidden printers slide into the grey
+   "Hidden printers" card with Unhide buttons - and the one-click
+   "Hide common virtuals (PDF / XPS / OneNote / Fax)" preset
+   button cleans the usual virtual noise in one press.
+2. **Gone from every list.** Hidden printers leave GET /printers -
+   the one endpoint feeding the console destination picker, the
+   extension popup and the child-PC picker - so the noise
+   disappears everywhere at once.
+3. **No longer shared.** No IPP queue URL, no mDNS/Bonjour
+   announcement, and the queue name stops resolving.
+4. **Still printable by name** (your "lists only" choice): a
+   rule, API job or peer forward naming a hidden printer still
+   prints - nothing breaks; old-version peers fall back
+   gracefully.
+5. **CLI + audit.** `printer-hide NAME` / `printer-show NAME`;
+   `printers` marks hidden ones. Audited (printers.hidden /
+   printers.hide_preset), stored in config.json, capped at 64.
+
 ## What's new in v3.5.16 (fresh 3.5.13 base + one-click network repair)
 
 The owner rolled back to 3.5.13 after the PC's IPv4/DNS settings

@@ -4,6 +4,26 @@ Base URL: `http://127.0.0.1:9235` (default)
 Auth: header `X-AdvPrint-Token: <token>` (fresh installs: a private random token - read it with `python advprint.py token`; legacy `X-PrintHub-Token` header accepted), or `?token=` query on GET navigation, or `"token"` JSON field.
 All responses are JSON with an `"ok"` field. The API is CORS-open; `Access-Control-Allow-Private-Network` is answered only to origins on the `allowed_origins` list (v2.9.1).
 
+**v3.5.17 - HIDE PRINTERS (printer-section disable option):**
+`GET /printers` no longer lists hidden printers - it feeds the
+console destination picker, the extension popup and the child-PC
+picker, so hidden printers disappear everywhere at once. The
+Printers tab reads the same endpoint with `?all=1` (items carry
+`hidden: true|false`, plus `hidden_printers` and `hidden_max`).
+New endpoints: `POST /printers/hide` `{"name": "..."}`,
+`POST /printers/show` `{"name": "..."}` and `POST
+/printers/hide-preset` `{}` (hides the PDF / XPS / OneNote / Fax
+virtuals installed right now). A hidden printer keeps NO
+per-printer IPP queue URL, gets NO mDNS/Bonjour announce and its
+queue name stops resolving - but STILL prints by exact name
+(rules, API jobs, peer forwards; the peer probe asks `?all=1` so
+old-version peers fall back gracefully). Names live in
+config.json as `printers_hidden` (list, deduped, capped at 64;
+POST /config accepts it with the same hygiene). CLI:
+`printer-hide NAME` / `printer-show NAME`; `printers` marks
+hidden ones. Audited as `printers.hidden` / `printers.hide_preset`
+/ `printers.shown`.
+
 **v3.5.16 - CLEAN REBUILD (IP-lock features removed):** built from
 the clean v3.5.13 source. The v3.5.14/v3.5.15 IP endpoints and keys
 do NOT exist here - `POST /share/ip/retry`, the `/health share_ip`

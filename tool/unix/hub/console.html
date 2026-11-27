@@ -376,6 +376,15 @@ table.tbl{width:100%;border-collapse:collapse;font-size:12px}
 .prog.fail i{background:var(--err)}.prog.fail i::after{display:none}
 @keyframes crawl{from{background-position:0 0}to{background-position:17px 0}}
 /* ---------- printers ---------- */
+/* v3.5.17 HIDE PRINTERS - grey Hidden printers card + slide-in rows */
+#hidePrintersCard{background:#f1f5f9;border:1px solid #cbd5e1}
+#hidePrintersCard .card-h{color:#475569}
+#hiddenPrintersBox{overflow:hidden}
+.hrow{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid #e2e8f0;border-radius:10px;padding:8px 12px;margin:6px 0;animation:apslidein .25s ease-out}
+.hrow .hnm{flex:1;font-size:13.5px;font-weight:600;color:#334155;word-break:break-all}
+.hrow .htag{font-size:11px;color:#64748b;background:#f1f5f9;border:1px solid #e2e8f0;border-radius:999px;padding:2px 8px;white-space:nowrap}
+.hrow .btn{flex-shrink:0}
+@keyframes apslidein{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:translateY(0)}}
 .pgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
 .pcard{background:var(--panel);border:1px solid var(--line);border-radius:var(--r-card);padding:15px 16px;position:relative;
   box-shadow:var(--sh-1);transition:border-color .14s,box-shadow .14s}
@@ -950,7 +959,7 @@ html[data-frame="flush"] .window{max-width:none;border-radius:0;border:none;box-
             <div class="stat g"><div class="d">7d 17 ok / 1 fail</div><div class="v">94.7%</div><div class="l">Success Rate</div></div>
             <div class="stat w"><div class="d">live</div><div class="v">4</div><div class="l">In Queue</div></div>
             <div class="stat r"><div class="d">1 offline</div><div class="v">3/4</div><div class="l">Printers Ready</div></div>
-            <div class="stat"><div class="d">hub</div><div class="v">v3.5.16</div><div class="l">Version</div></div>
+            <div class="stat"><div class="d">hub</div><div class="v">v3.5.17</div><div class="l">Version</div></div>
           </div>
 
           <!-- v3.2.3: the Quick-actions card is GONE - all six of its
@@ -1169,6 +1178,17 @@ html[data-frame="flush"] .window{max-width:none;border-radius:0;border:none;box-
               <div class="st"><span>State <b>Idle</b></span><span>Jobs <b>4</b></span><span><span class="chip warn"><span class="d"></span>BUSY</span></span></div>
               <div class="url mono">10.26.94.206:9235/ipp/print/OneNote<button class="cp">COPY</button></div>
               <div class="ops"><button class="btn blue">Test Page</button><button class="btn">Set Default</button><button class="btn">Details</button></div>
+            </div>
+          </div>
+
+          <div class="card" id="hidePrintersCard">
+            <div class="card-h">&#128683; Hidden printers <span class="r">gone from every picker &middot; not shared &middot; still printable by exact name</span></div>
+            <div class="card-b">
+              <div id="hiddenPrintersBox" style="display:none"></div>
+              <div class="frow" style="margin:8px 0 0">
+                <button class="btn small" data-hpreset="1">&#128683; Hide common virtuals (PDF / XPS / OneNote / Fax)</button>
+                <span class="note" style="margin-left:8px">one click hides the usual virtual printers everywhere &mdash; console pickers, extension popup, child PCs, IPP queues and Bonjour &mdash; they still print by exact name</span>
+              </div>
             </div>
           </div>
 
@@ -2310,6 +2330,7 @@ function showTab(name){
   if (name === "dropzone") loadDropzone();
   if (name === "connections") loadConnections();
   if (name === "lan") loadLanHits();   /* v3.4.7 strict-LAN hit list */
+  if (name === "printers") loadPrintersAll();   /* v3.5.17 HIDE PRINTERS */
   if (name === "hub") refreshHubPanel();
   if (name === "audit") renderAudit(auditRows);
   if (name === "rules") renderRules();
@@ -3412,7 +3433,11 @@ function renderPrinters(list){
       ops.innerHTML = '<button class="btn blue" data-ptest="' + esc(p.name) + '">Test Page</button>' +
         '<button class="btn" data-setdef="' + esc(p.name) + '"' + (p.is_default ? " disabled" : "") +
         '>Set Default</button><button class="btn" data-open="' +
-        esc(p.ipp_path || "") + '">Details</button>';
+        esc(p.ipp_path || "") + '">Details</button>' +
+        /* v3.5.17 HIDE PRINTERS: Hide on every printer card - the
+           printer slides into the grey Hidden printers card below. */
+        '<button class="btn" data-hide="' + esc(p.name) +
+        '" title="Hide from every picker, IPP queue and Bonjour - still printable by exact name">Hide</button>';
       grid.appendChild(c);
     });
     if (!real.length && t0) {
@@ -3442,6 +3467,44 @@ function renderPrinters(list){
     chipOff.innerHTML = '<span class="d"></span>' + esc(off[0].name + " " + off[0].status) +
       (off.length > 1 ? " \u00b7 +" + (off.length - 1) + " more" : "");
   } else if (chipOff) chipOff.style.display = "none";
+  /* v3.5.17 HIDE PRINTERS: the grey card re-renders from the cached
+     hidden names on every poll so it never goes stale between the
+     ?all=1 refreshes. */
+  renderHiddenBox();
+}
+
+/* ---- v3.5.17 HIDE PRINTERS ----
+   The grey "Hidden printers" card: hidden printers slide in here
+   with Unhide buttons, next to the ONE-CLICK "Hide common virtuals
+   (PDF / XPS / OneNote / Fax)" preset. The hidden NAMES come from
+   GET /printers?all=1 (hidden_printers field) - the plain list the
+   poll renders stays filtered, exactly like the extension popup
+   and the child-PC picker. */
+var hiddenPrintersCache = [];
+async function loadPrintersAll(){
+  try {
+    var r = await api("/printers?all=1");
+    hiddenPrintersCache = r.hidden_printers || [];
+  } catch (e) { /* keep the last known names */ }
+  renderHiddenBox();
+}
+function renderHiddenBox(){
+  renderHiddenPrinters(hiddenPrintersCache);
+}
+function renderHiddenPrinters(list){
+  var box = document.getElementById("hiddenPrintersBox");
+  if (!box) return;
+  list = (list || []).map(function(x){
+    return (typeof x === "string") ? { name: x } : x;
+  }).filter(function(p){ return p && p.name; });
+  if (!list.length) { box.style.display = "none"; box.innerHTML = ""; return; }
+  box.innerHTML = list.map(function(p){
+    return '<div class="hrow"><span class="hnm">' + esc(p.name) + '</span>' +
+      '<span class="htag">still printable by name</span>' +
+      '<button class="btn small" data-unhide="' + esc(p.name) +
+      '">Unhide</button></div>';
+  }).join("");
+  box.style.display = "";
 }
 
 /* ---- v3.3.2 REMOTE DEVICES in the printers list ----
@@ -4389,7 +4452,7 @@ function renderExt(audit){
     rows.slice(0, 6).forEach(function(r2){
       var tr = tmpl.cloneNode(true), td = tr.querySelectorAll("td");
       td[0].innerHTML = "<b>" + esc(r2.who) + "</b>";
-      td[1].textContent = "v" + (BOOT.version || "3.5.16");
+      td[1].textContent = "v" + (BOOT.version || "3.5.17");
       td[2].textContent = r2.at ? r2.at.slice(11, 19) : "\u2014";
       td[3].innerHTML = '<span class="chip ok"><span class="d"></span>PAIRED</span>';
       tbl.appendChild(tr);
@@ -4411,7 +4474,7 @@ function renderExt(audit){
       m2.textContent = BASE + "/extension/updates.xml";
   });
   var crxChip = document.querySelector("#p-extension .frow .chip.ok");
-  if (crxChip) crxChip.innerHTML = '<span class="d"></span>CRX v' + (BOOT.version || "3.5.16") + " READY";
+  if (crxChip) crxChip.innerHTML = '<span class="d"></span>CRX v' + (BOOT.version || "3.5.17") + " READY";
   /* v3.2.8 STALE-CRX GUARD: ask the hub which package it really
    * serves (/extension/info is open, no token). Older than the hub
    * itself -> Chrome never updates -> browsers keep the old bugs.
@@ -4620,7 +4683,7 @@ async function renderUpdate(res){
    full-page /docs stays available via the "Full guide page" button.
    ============================================================ */
 function docsHtml(){
-  var v = esc(BOOT.version || "3.5.16");
+  var v = esc(BOOT.version || "3.5.17");
   var ip = esc(BOOT.lan_ip || location.hostname || "127.0.0.1");
   var port = esc(String(BOOT.port || location.port || "9235"));
   var base = "http://" + ip + ":" + port;
@@ -5029,6 +5092,28 @@ function bindButtons(){
     var pt = t.getAttribute && t.getAttribute("data-ptest");
     if (pt) { try { await api("/testprint", { method: "POST", body: { printer: pt } });
         toast("Test page queued on " + pt, "ok"); poll(); } catch (e) { toast(e.message, "err"); } }
+    /* v3.5.17 HIDE PRINTERS: Hide / Unhide / one-click preset */
+    var hp = t.getAttribute && t.getAttribute("data-hide");
+    if (hp) { try { var rh = await api("/printers/hide",
+        { method: "POST", body: { name: hp } });
+        hiddenPrintersCache = rh.hidden_printers || hiddenPrintersCache;
+        toast(rh.message || ("Hidden: " + hp), "ok");
+      } catch (e) { toast(e.message, "err"); }
+      loadPrintersAll(); poll(); }
+    var uh = t.getAttribute && t.getAttribute("data-unhide");
+    if (uh) { try { var ru = await api("/printers/show",
+        { method: "POST", body: { name: uh } });
+        hiddenPrintersCache = ru.hidden_printers || hiddenPrintersCache;
+        toast(ru.message || ("Back in the list: " + uh), "ok");
+      } catch (e) { toast(e.message, "err"); }
+      loadPrintersAll(); poll(); }
+    var hpr = t.getAttribute && t.getAttribute("data-hpreset");
+    if (hpr) { try { var rz = await api("/printers/hide-preset",
+        { method: "POST", body: {} });
+        hiddenPrintersCache = rz.hidden_printers || hiddenPrintersCache;
+        toast(rz.message || "Common virtuals hidden", "ok");
+      } catch (e) { toast(e.message, "err"); }
+      loadPrintersAll(); poll(); }
     var pn = t.getAttribute && t.getAttribute("data-pnow");
     if (pn) { try { await api("/jobs/" + pn + "/print-now", { method: "POST" }); poll(); } catch (e) { toast(e.message, "err"); } }
     var rt = t.getAttribute && t.getAttribute("data-retry");
@@ -6098,6 +6183,7 @@ async function boot(){
   clearInterval(pollTimer);
   injectTools();
   bindButtons();
+  loadPrintersAll();   /* v3.5.17 HIDE PRINTERS: fill the grey card */
   bindSwitches();
   bindSelections();   /* v3.2.5: History/Queue checkbox selection engine */
   bindPrintDefaults();

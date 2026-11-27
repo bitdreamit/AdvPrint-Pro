@@ -129,6 +129,29 @@
 #      NEVER touches Windows IP/DNS settings (only the advfirewall
 #      inbound-allow rules). No gate-chain change - this note
 #      documents the release.
+#
+#  14. v3.5.17 HIDE PRINTERS - the printer-section disable
+#      option (the owner ordered: "update 3.5.16 to 3.5.17
+#      continue update base on 3.5.16 printer section disable
+#      option AdvPrint Pro - HIDE PRINTERS", choices: lists
+#      only / card + hidden row / one-click preset / full
+#      release). GET /printers drops hidden printers (the ONE
+#      endpoint feeding the console destination picker, the
+#      extension popup and the child-PC picker); a hidden
+#      printer gets NO per-printer IPP queue URL, NO
+#      mDNS/Bonjour announce and its queue name stops
+#      resolving; it STILL prints by exact name (rules, API
+#      jobs, peer forwards - the peer probe now asks ?all=1 so
+#      old-version peers fall back gracefully). Console
+#      Printers tab: Hide button per card, the grey "Hidden
+#      printers" card with Unhide buttons and the one-click
+#      "Hide common virtuals (PDF / XPS / OneNote / Fax)"
+#      preset. CLI: printer-hide / printer-show NAME; printers
+#      marks hidden ones. Audited printers.hidden /
+#      printers.hide_preset / printers.shown; stored in
+#      config.json as printers_hidden, HARD cap 64. Installed
+#      by scripts/patch_v3517_hideprinters.py - no gate-chain
+#      change, this note documents the release.
 # ============================================================
 import argparse
 import base64
@@ -1330,7 +1353,11 @@ def hashlib_file(path):
 
 
 def find_makensis():
-    """Locate makensis on Windows / Linux. Returns (path, extra_env)."""
+    """Locate makensis on Windows / Linux. Returns (path, extra_env).
+    v3.5.17: also check <tree>/.build-bin/makensis - the tree-local
+    wrapper (a shell script that exports NSISDIR + LD_LIBRARY_PATH
+    itself) used when the portable NSIS unpacked next to the tree
+    instead of ~/nsis-root (the historical ap33x/ap34x layout)."""
     cand = shutil.which("makensis")
     if cand:
         return cand, None
@@ -1346,6 +1373,9 @@ def find_makensis():
             return p, {"NSISDIR": os.path.expanduser("~/nsis-root/usr/share/nsis"),
                        "LD_LIBRARY_PATH": os.path.expanduser(
                            "~/nsis-root/usr/lib/x86_64-linux-gnu")}
+        p = os.path.join(ROOT, ".build-bin", "makensis")
+        if os.path.exists(p):
+            return p, None          # the wrapper exports NSISDIR itself
     return None, None
 
 

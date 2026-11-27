@@ -71,58 +71,65 @@ def con():
 # 1. the version bump surface
 # ============================================================
 
-def test_version_txt_is_3516():
-    assert V == "3.5.16", V
-    assert "3.5.16 - built 2026-11-22" in open(
+def test_version_txt_is_current():
+    # v3.5.17: dynamic version (reads VERSION.txt) - the feature
+    # guarantees stay asserted, the version number itself must NOT
+    # be pinned or every later bump would break this file (same
+    # pattern as the de-pinned test_v3513).
+    assert V == re.search(r"\d+\.\d+\.\d+", open(
+        os.path.join(ROOT, "VERSION.txt"),
+        encoding="utf-8").read()).group(0)
+    assert ("AdvPrint Pro (Advanced Printer) %s" % V) in open(
         os.path.join(ROOT, "VERSION.txt"), encoding="utf-8").read()
 
 
 def test_hub_version_and_version_name():
     for p in ADV_PATHS:
         t = io.open(p, encoding="utf-8").read()
-        assert 'VERSION = "3.5.16"' in t
-        assert 'VERSION_NAME = ("v3.5.16 (' in t
+        assert 'VERSION = "%s"' % V in t
+        assert ('VERSION_NAME = ("v%s (CRX SIGNATURE VERIFIED' % V) in t
         assert "FRESH CLEAN 3.5.13 BASE" in t
         assert "IP-LOCK FEATURES REMOVED" in t
         assert "FIX-MY-NETWORK DHCP REPAIR TOOL" in t
+        assert "HIDE PRINTERS" in t          # v3.5.17 carried feature
 
 
 def test_extension_version_surface():
     man = io.open(os.path.join(EXT, "manifest.json"),
                   encoding="utf-8").read()
-    assert '"version": "3.5.16"' in man
+    assert '"version": "%s"' % V in man
     pop = io.open(os.path.join(EXT, "popup.html"), encoding="utf-8").read()
-    assert '<span class="ver" id="ver">v3.5.16</span>' in pop
+    assert ('<span class="ver" id="ver">v%s</span>' % V) in pop
     api = io.open(os.path.join(EXT, "content", "api.js"),
                   encoding="utf-8").read()
-    assert 'var _apVerFallback = "3.5.16";' in api
+    assert 'var _apVerFallback = "%s";' % V in api
     i18n = io.open(os.path.join(EXT, "i18n.js"), encoding="utf-8").read()
-    assert 'brandLine: "Version 3.5.16 - AdvPrint Pro' in i18n
-    assert 'brandLine: "সংস্করণ 3.5.16 - AdvPrint Pro' in i18n
+    assert ('brandLine: "Version %s - AdvPrint Pro' % V) in i18n
+    assert ('brandLine: "সংস্করণ %s - AdvPrint Pro' % V) in i18n
     opts = io.open(os.path.join(EXT, "options.html"),
                    encoding="utf-8").read()
-    assert "· v3.5.16" in opts
+    assert ("· v%s" % V) in opts
 
 
 def test_console_version_surface():
     for p in CONSOLE_PATHS:
         t = io.open(p, encoding="utf-8").read()
-        assert '<div class="v">v3.5.16</div>' in t
-        assert t.count('(BOOT.version || "3.5.16")') == 3
+        assert ('<div class="v">v%s</div>' % V) in t
+        assert t.count('(BOOT.version || "%s")' % V) == 3
     # and the embedded copy inside the hub carries the same surface
-    assert '<div class="v">v3.5.16</div>' in adv()
-    assert '(BOOT.version || "3.5.16")' in adv()
+    assert ('<div class="v">v%s</div>' % V) in adv()
+    assert ('(BOOT.version || "%s")' % V) in adv()
 
 
 def test_setup_nsi_and_deb_control():
     nsi = io.open(os.path.join(ROOT, "installer", "setup.nsi"),
                   encoding="utf-8").read()
-    assert nsi.count("3.5.16") >= 7
+    assert nsi.count(V) >= 7
     assert "3.5.13" not in nsi
-    assert 'OutFile "../dist/AdvPrint-Pro-Setup-3.5.16.exe"' in nsi
+    assert 'OutFile "../dist/AdvPrint-Pro-Setup-%s.exe"' % V in nsi
     ctl = io.open(os.path.join(ROOT, "installer", "deb", "DEBIAN",
                                "control"), encoding="utf-8").read()
-    assert "Version: 3.5.16" in ctl
+    assert ("Version: %s" % V) in ctl
 
 
 def test_build_all_header_note():

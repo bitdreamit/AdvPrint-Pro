@@ -1,6 +1,55 @@
 # Changelog - AdvPrint Pro (Advanced Printer)
 by Bit Dream IT - Innovative Healthcare Solutions
 
+## v3.5.17 - HIDE PRINTERS - THE PRINTER-SECTION DISABLE OPTION (2026-11-27)
+
+The owner ordered: "update 3.5.16 to 3.5.17 continue update base
+on 3.5.16 printer section disable option AdvPrint Pro - HIDE
+PRINTERS" (confirmed choices: lists only - card + hidden row -
+one-click preset - full release).
+
+### Added
+
+- **Hide button on every printer card** (Console > Printers): a
+  hidden printer slides into the new grey **"Hidden printers"**
+  card with an Unhide button per row, plus the one-click
+  **"Hide common virtuals (PDF / XPS / OneNote / Fax)"** preset
+  button.
+- **Hidden printers leave GET /printers** - the ONE endpoint that
+  feeds the console destination picker, the extension popup and
+  the child-PC picker, so the noise disappears everywhere at
+  once. The Printers tab asks the same endpoint with `?all=1`
+  (items carry `hidden`, plus `hidden_printers` + `hidden_max`).
+- **No longer shared**: a hidden printer gets no per-printer IPP
+  queue URL, no mDNS/Bonjour announcement, and its queue name
+  stops resolving (landing page, IPP print path, 631 mirror).
+- **CLI**: `python advprint.py printer-hide NAME` /
+  `printer-show NAME`; `printers` marks hidden ones with
+  `[hidden]`.
+
+### Kept (the owner's "lists only" choice)
+
+- A rule, an API job, a reprint or a peer forward naming a
+  hidden printer **still prints** - nothing breaks. The peer
+  probe now asks `?all=1`, so forwarding to a printer the PEER
+  hides still works and old-version peers fall back gracefully.
+
+### Management
+
+- Stored in config.json as `printers_hidden` (order-preserving,
+  deduped, **capped at 64** - the 65th hide is refused with a
+  readable message). Every change is audited:
+  `printers.hidden` / `printers.hide_preset` / `printers.shown`.
+
+### Version data in ALL files
+
+VERSION.txt, manifest.json (+ update_url), popup.html, api.js
+_apVerFallback, i18n.js en+bn brandLine, options.html, setup.nsi
+(7 spots), deb control, hub VERSION + VERSION_NAME, console stat
+card + BOOT fallbacks x3 (both twins + embedded), CHANGELOG /
+README / START-HERE sections, docs/API.md note, build-all.py
+header step 14, MANIFEST-3.5.17.txt - all carry 3.5.17.
+
 ## v3.5.16 - FRESH 3.5.13 BASE - IP-LOCK FEATURES REMOVED + FIX-MY-NETWORK DHCP REPAIR (2026-11-22)
 
 The owner rolled back to the 3.5.13 working version and reported:

@@ -291,12 +291,18 @@ class _FakePeerHandler(BaseHTTPRequestHandler):
 
     def do_GET(self):
         st = _FakePeerHandler.peer_state
-        if self.path == "/health":
+        # v3.5.17: the hub's peer probe now asks "/printers?all=1"
+        # (the forward check reads the peer's FULL list so a printer
+        # the PEER hides still forwards - old-version peers ignore
+        # unknown query parameters). Parse the path like a REAL hub
+        # does (urlparse strips the query), not a bare string compare.
+        path = self.path.split("?", 1)[0]
+        if path == "/health":
             self._reply({"ok": True, "version": st["version"],
                          "host": "OTHER-PC", "share_lan": st["share_lan"],
                          "ipp_printer": True,
                          "default_printer": st["printers"][0]})
-        elif self.path == "/printers":
+        elif path == "/printers":
             self._reply({"ok": True, "printers": [
                 {"name": n, "status": "ready", "is_default": i == 0}
                 for i, n in enumerate(st["printers"])]})

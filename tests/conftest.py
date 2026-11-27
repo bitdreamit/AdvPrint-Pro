@@ -164,7 +164,8 @@ def cfg_reset(hub):
              "hold_offline", "reprint_reason_required", "reprint_watermark",
              "printer_groups", "profiles", "peer_forwarding",
              "lockout_exempt_loopback", "max_auth_failures",
-             "lockout_minutes", "peer_hubs", "share_lan")}
+             "lockout_minutes", "peer_hubs", "share_lan",
+             "printers_hidden")}
     yield hub
     advprint.CFG.update(snap)
     advprint._AUTH_FAILS.clear()

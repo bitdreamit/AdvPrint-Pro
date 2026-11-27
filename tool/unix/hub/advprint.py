@@ -96,8 +96,9 @@ if _HUB_DIR not in sys.path:
     sys.path.insert(0, _HUB_DIR)
 
 
-VERSION = "3.5.16"
-VERSION_NAME = ("v3.5.16 (CRX SIGNATURE VERIFIED + FRESH CLEAN 3.5.13 BASE - ALL v3.5.14/v3.5.15 IP-LOCK FEATURES REMOVED + FIX-MY-NETWORK DHCP REPAIR TOOL - the owner rolled back to 3.5.13 and reported: \"3.5.13 is back need your later all version has problem it ipv4 and dns set blank when pc start every time go to blank ipv4 and dns for this resion no internet connect every time goes to reset this then work so later 3.5.13 feturee remove and freash 3.5.13 to 3.5.16\" - after the v3.5.14/v3.5.15 releases the PC's network adapter ended up on \"Use the following IP address\" with BLANK IP + blank DNS (exactly the owner's screenshot of the IPv4 Properties dialog), so Windows had no address and no DNS at every boot and the internet only worked after manually resetting the adapter to DHCP. WHAT CHANGED IN v3.5.16 - (1) FRESH CLEAN BASE: this release is built from the clean v3.5.13 source tree and REMOVES every post-3.5.13 IP feature - the LAN tab \"Share IP lock\" card, the share_ip_lock / share_last_ip / share_ip_history / share_use_mdns config keys, POST /share/ip/retry, the /health share_ip object, the mDNS name-URL advertise row and the extension LAN-PC auto-heal (hubUrlLanAlts + lanHeal); the console no longer contains ANY static-IP how-to, so the product can never lead a user into a blank adapter setting again. (2) NEVER-TOUCHES GUARANTEE: verified line-by-line on this fresh base - the only netsh calls in the whole product are the advfirewall inbound-allow RULE additions (TCP 9235 / 9100 / 631 + UDP 5353, installer + one-click button); the hub and the installer never run netsh on an interface, never write adapter IP/DNS settings, never touch the Tcpip registry keys; the hub BINDS to every address the network currently offers (the v3.3.0 per-interface listeners) and follows DHCP changes by itself - IP stability stays with the network itself, exactly like the working 3.5.13. (3) FIX-MY-NETWORK-DHCP.bat - NEW one-click repair, USER-INITIATED ONLY (never automatic - the hub, the extension and the installer never call it): a double-click (Administrator) resets EVERY network adapter back to \"Obtain an IP address automatically\" + \"Obtain DNS server address automatically\" - the exact manual reset the owner had to repeat, now one click; it ships in install/ beside the other tools and START-HERE.txt + docs/RELEASE-NOTES-v3.5.16.md carry the manual Control Panel steps as the alternative. (4) UPGRADE PATH: install AdvPrint-Pro-Setup-3.5.16.exe right over 3.5.14/3.5.15 (config.json, printers, History and the Startup shortcut are kept), run install\\FIX-MY-NETWORK-DHCP.bat once, reload the extension once (chrome://extensions > AdvPrint Pro > Reload - the extension ID stays the same, same signing key) and from then on the extension auto-updates itself from the hub's updates.xml. THIS TREE IS THE CLEAN v3.5.13 WORKING CODE (the v3.5.13 HISTORY VIEW LOCK + HISTORY REFRESH are part of it: the locked ?view=1 HTML viewer that answers every print attempt with the readable \"view is locked - this preview never prints. Use the Reprint button in the History tab\" message while ?raw=1 serves the PDF inline without the lock): KEEPS the v3.5.12 PAGE-TRIGGERED SILENT PRINT RATE LIMIT, OWNER-CONTROLLED + AUTOMATIC EXTENSION UPDATES BY DEFAULT: hookPrintAllow(tabId) limits PAGE-triggered silent printing as two REAL SETTINGS (hookPrintRateMax / hookPrintWindowSec, defaults unchanged: max 3 silent jobs / 10 s per tab) tuned in Console > Power Switches, riding the ext_prefs mirror; at the limit the page gets a READABLE \"rate limited ...\" error, never a silent refusal, and prints the USER starts are never rate-limited; manifest.json keeps update_url -> http://127.0.0.1:9235/extension/updates.xml (Chrome's own updater via /extension/updates.xml) and the service worker checks every 6 h with a click-to-update notification, ON by default (the \"Automatic extension updates\" switch, managed.json can pin it) - a normal user never needs chrome://extensions to receive the fixed extension. KEEPS the v3.5.10 ipp:// printer URL display (every printer URL the hub shows for OS/Android manual add still DISPLAYS ipp://ip:631/ipp/print, the scheme Android's manual-add screen actually accepts) - KEEPS the v3.5.6 LAN ADMIN CONSOLE (ui_admin_mode=lan, the factory default, with the extra admin_ips allow-list for trusted admin devices on any other network - every remote console session lands in the audit trail) - KEEPS the v3.5.11 SECURITY HARDENING (THE v3.5.10 SOURCE AUDIT FIXES, APPLIED WITHOUT CHANGING ANY FEATURE): the external audit of the v3.5.10 tree found eight security issues and one API bug - this release applies every fix that can land WITHOUT breaking a single existing client or workflow. (1) Chunked request bodies can no longer bypass MAX_BODY - the chunk-size header must now be 1-8 hex digits (the old int(b'-5',16) accepted a NEGATIVE size that lowered the running total and made rfile.read(-5) read until EOF) and a Transfer-Encoding: chunked request is treated as a LARGE body by the pre-auth gate, so an unauthenticated caller can no longer feed the hub an unbounded stream before the token check (native IPP routes keep their exemption). (2) /print answers auto_queued as a REAL BOOLEAN again (the old `a and b` expression returned the hold-reason STRING when a job was held - typed clients like the Laravel integration got \"auto_queued\": \"printer X is offline...\" - the text now travels in its own held_reason response field). (3) config.json (which holds the API token) is written 0600 via os.open+fsync+os.replace and the data folder is created/tightened 0700, so on a multi-user machine other local users can no longer read the token, plus the Linux user-unit gains NoNewPrivileges + PrivateTmp. (4) Every response now carries Referrer-Policy: no-referrer so token-bearing pages and PDFs cannot leak the hub URL through the Referer header (token_header_only stays opt-in for old installs on purpose - flipping it would break existing QR /send links). (5) Raw CUPS printing spools through tempfile.mkstemp instead of the predictable advprint-raw-<pid>.prn that every raw job in the process SHARED (two concurrent raw jobs raced on one filename and a shared /tmp allowed a symlink pre-create), deleted in finally. (6) A web page can no longer feed paper to the printer without a real user gesture - the window.print hook now requires navigator.userActivation.isActive and the service worker adds a per-tab rate limit (max 3 print jobs / 10 s), while Ctrl+P keeps working because it IS a user gesture. (7) db_update() validates UPDATE column names against a JOB_UPDATE_COLUMNS allow-list (values were always parameterised - this removes the identifier foot-gun for future callers). (8) The no-op identity placeholder that only looked like escaping is gone from the console and the signing key folder is now git-ignored (key rotation + history purge remain an explicit owner decision - documented in RELEASE-NOTES-v3.5.11.md). KEEPS the v3.5.10 ONE POWER SWITCH (POPUP + CONSOLE + OPTIONS = THE SAME SWITCH): the popup master switch could turn itself back ON - it wrote only the browser's local storage while the hub sync copied the STALE console value back over it on the 5-minute alarm, and the hub never even learned about popup changes (popup switch and console switch performed DIFFERENT operations). Fixed in depth: every local power-key change is PUSHED into the hub ext_prefs mirror within a second (debounced, full-object POST that preserves print_defaults) and retried every minute / on popup open / on startup while the hub is offline, adoption SKIPS the stale hub copy while a local push is pending (last writer wins - nothing flips itself back any more), a fast 1-minute ext-pref sync alarm plus getCfg-sync and a popup storage listener make every flip visible on every other surface within seconds, and the Queue tab status card is LIVE now (it was static demo HTML - Queue mode ON / hub #2047 hardcoded - so the Queue-mode switch had no visible effect anywhere; it now renders the real queueMode + the real pause state + the real printing count on every poll). Keeps the v3.5.9 UNBREAKABLE DEB BUILD (SCANNER-PROOF STAGING), the v3.5.8 REAL WINDOW BUTTONS + BRAND + TAB MEMORY console and the v3.5.7 SILENT WINDOWS guarantee: CREATE_NO_WINDOW on every helper the hub launches, zero flicker. Keeps the full v3.5.5 build kit: build.cmd / scripts/build-all.py packs the CRX with the stable key, syncs + Chrome-verifies every embedded copy, builds the extension zip, a WSL-free pure-Python DEB and the NSIS Setup EXE, and hard-fails on any missing source file, any drifted unix/windows twin copy or any setup.nsi File reference that does not resolve.")
+VERSION = "3.5.17"
+VERSION_NAME = ("v3.5.17 (CRX SIGNATURE VERIFIED + HIDE PRINTERS - THE PRINTER-SECTION DISABLE OPTION - FRESH CLEAN 3.5.13 BASE CARRIED - the owner asked: \"update 3.5.16 to 3.5.17 continue update base on 3.5.16 printer section disable option AdvPrint Pro - HIDE PRINTERS\" with the confirmed choices \"lists only - card + hidden row - one-click preset - full release\" - WHAT SHIPPED IN v3.5.17 - (1) HIDE BUTTON ON EVERY PRINTER CARD: Console > Printers grows a Hide button on every printer card; a hidden printer slides into the new grey \"Hidden printers\" card (one Unhide button per row) and the one-click \"Hide common virtuals (PDF / XPS / OneNote / Fax)\" preset button hides the usual virtual printers in a single press. (2) ONE ENDPOINT FEEDS EVERY PICKER: hidden printers leave GET /printers - the ONE endpoint that feeds the console destination picker, the extension popup AND the child-PC picker - so the noise disappears everywhere at once; the Printers tab itself asks the same endpoint with ?all=1 (every item carries hidden:true/false plus hidden_printers + hidden_max) so the grey card lists exactly what is hidden and Unhide brings a printer back everywhere. (3) NO LONGER SHARED: a hidden printer gets NO per-printer IPP queue URL in any list, NO mDNS/Bonjour announcement (_mdns_services skips it) and its queue name STOPS RESOLVING - /ipp/print/<slug> behaves exactly like an unknown queue on the landing page, the IPP print path AND the 631 standard-port mirror, and the queue-resolve memo is cleared the moment you hide so it acts NOW, not after the 30 s cache. (4) STILL PRINTABLE BY NAME - the owner's LISTS ONLY choice: a rule, an API job, a reprint or a peer forward naming a hidden printer still prints - nothing breaks (enqueue_print and every print path are untouched); _try_peer_forward now probes the peer with ?all=1 so a forward naming a printer the PEER hides still goes through while OLD-VERSION peers ignore the unknown query parameter and answer with their plain full list - graceful fallback, mixed fleets are safe. (5) CLI: python advprint.py printer-hide NAME / printer-show NAME; the printers command marks hidden ones with [hidden]; help documents both. (6) REAL-WORLD MANAGEMENT: the names live in config.json as printers_hidden (order-preserving, deduped, HARD cap 64 names - the 65th hide is refused with a readable message, bulk POST /config imports are truncated to the same cap), every change is AUDITED (printers.hidden / printers.hide_preset / printers.shown with actor + IP in the audit trail) and config.json stays 0600. CARRIED BASE: this release keeps the FRESH CLEAN 3.5.13 BASE with ALL v3.5.14/v3.5.15 IP-LOCK FEATURES REMOVED and the FIX-MY-NETWORK DHCP REPAIR TOOL (the v3.5.16 release story, unchanged): the hub still NEVER touches Windows IP/DNS settings - the only netsh calls in the whole product remain the advfirewall inbound-allow rules - and tests/test_v3517.py locks the whole v3.5.17 surface together with the never-touches guarantee. THIS TREE IS THE CLEAN v3.5.13 WORKING CODE (the v3.5.13 HISTORY VIEW LOCK + HISTORY REFRESH are part of it: the locked ?view=1 HTML viewer that answers every print attempt with the readable \"view is locked - this preview never prints. Use the Reprint button in the History tab\" message while ?raw=1 serves the PDF inline without the lock): KEEPS the v3.5.12 PAGE-TRIGGERED SILENT PRINT RATE LIMIT, OWNER-CONTROLLED + AUTOMATIC EXTENSION UPDATES BY DEFAULT: hookPrintAllow(tabId) limits PAGE-triggered silent printing as two REAL SETTINGS (hookPrintRateMax / hookPrintWindowSec, defaults unchanged: max 3 silent jobs / 10 s per tab) tuned in Console > Power Switches, riding the ext_prefs mirror; at the limit the page gets a READABLE \"rate limited ...\" error, never a silent refusal, and prints the USER starts are never rate-limited; manifest.json keeps update_url -> http://127.0.0.1:9235/extension/updates.xml (Chrome's own updater via /extension/updates.xml) and the service worker checks every 6 h with a click-to-update notification, ON by default (the \"Automatic extension updates\" switch, managed.json can pin it) - a normal user never needs chrome://extensions to receive the fixed extension. KEEPS the v3.5.10 ipp:// printer URL display (every printer URL the hub shows for OS/Android manual add still DISPLAYS ipp://ip:631/ipp/print, the scheme Android's manual-add screen actually accepts) - KEEPS the v3.5.6 LAN ADMIN CONSOLE (ui_admin_mode=lan, the factory default, with the extra admin_ips allow-list for trusted admin devices on any other network - every remote console session lands in the audit trail) - KEEPS the v3.5.11 SECURITY HARDENING (THE v3.5.10 SOURCE AUDIT FIXES, APPLIED WITHOUT CHANGING ANY FEATURE): the external audit of the v3.5.10 tree found eight security issues and one API bug - this release applies every fix that can land WITHOUT breaking a single existing client or workflow. (1) Chunked request bodies can no longer bypass MAX_BODY - the chunk-size header must now be 1-8 hex digits (the old int(b'-5',16) accepted a NEGATIVE size that lowered the running total and made rfile.read(-5) read until EOF) and a Transfer-Encoding: chunked request is treated as a LARGE body by the pre-auth gate, so an unauthenticated caller can no longer feed the hub an unbounded stream before the token check (native IPP routes keep their exemption). (2) /print answers auto_queued as a REAL BOOLEAN again (the old `a and b` expression returned the hold-reason STRING when a job was held - typed clients like the Laravel integration got \"auto_queued\": \"printer X is offline...\" - the text now travels in its own held_reason response field). (3) config.json (which holds the API token) is written 0600 via os.open+fsync+os.replace and the data folder is created/tightened 0700, so on a multi-user machine other local users can no longer read the token, plus the Linux user-unit gains NoNewPrivileges + PrivateTmp. (4) Every response now carries Referrer-Policy: no-referrer so token-bearing pages and PDFs cannot leak the hub URL through the Referer header (token_header_only stays opt-in for old installs on purpose - flipping it would break existing QR /send links). (5) Raw CUPS printing spools through tempfile.mkstemp instead of the predictable advprint-raw-<pid>.prn that every raw job in the process SHARED (two concurrent raw jobs raced on one filename and a shared /tmp allowed a symlink pre-create), deleted in finally. (6) A web page can no longer feed paper to the printer without a real user gesture - the window.print hook now requires navigator.userActivation.isActive and the service worker adds a per-tab rate limit (max 3 print jobs / 10 s), while Ctrl+P keeps working because it IS a user gesture. (7) db_update() validates UPDATE column names against a JOB_UPDATE_COLUMNS allow-list (values were always parameterised - this removes the identifier foot-gun for future callers). (8) The no-op identity placeholder that only looked like escaping is gone from the console and the signing key folder is now git-ignored (key rotation + history purge remain an explicit owner decision - documented in RELEASE-NOTES-v3.5.11.md). KEEPS the v3.5.10 ONE POWER SWITCH (POPUP + CONSOLE + OPTIONS = THE SAME SWITCH): the popup master switch could turn itself back ON - it wrote only the browser's local storage while the hub sync copied the STALE console value back over it on the 5-minute alarm, and the hub never even learned about popup changes (popup switch and console switch performed DIFFERENT operations). Fixed in depth: every local power-key change is PUSHED into the hub ext_prefs mirror within a second (debounced, full-object POST that preserves print_defaults) and retried every minute / on popup open / on startup while the hub is offline, adoption SKIPS the stale hub copy while a local push is pending (last writer wins - nothing flips itself back any more), a fast 1-minute ext-pref sync alarm plus getCfg-sync and a popup storage listener make every flip visible on every other surface within seconds, and the Queue tab status card is LIVE now (it was static demo HTML - Queue mode ON / hub #2047 hardcoded - so the Queue-mode switch had no visible effect anywhere; it now renders the real queueMode + the real pause state + the real printing count on every poll). Keeps the v3.5.9 UNBREAKABLE DEB BUILD (SCANNER-PROOF STAGING), the v3.5.8 REAL WINDOW BUTTONS + BRAND + TAB MEMORY console and the v3.5.7 SILENT WINDOWS guarantee: CREATE_NO_WINDOW on every helper the hub launches, zero flicker. Keeps the full v3.5.5 build kit: build.cmd / scripts/build-all.py packs the CRX with the stable key, syncs + Chrome-verifies every embedded copy, builds the extension zip, a WSL-free pure-Python DEB and the NSIS Setup EXE, and hard-fails on any missing source file, any drifted unix/windows twin copy or any setup.nsi File reference that does not resolve.")
+
 
 
 
@@ -202,6 +203,11 @@ CFG = {
                                       #  in one window must not lock out
                                       #  the dashboard, tray and extension)
     "printer_groups": {},             # {"Front Desk": ["A", "B"]} fallback order
+    "printers_hidden": [],            # v3.5.17 HIDE PRINTERS: names hidden
+                                      #  from every list/share surface
+                                      #  (pickers, popup, child PCs, IPP
+                                      #  queues, Bonjour) - HARD cap 64;
+                                      #  still printable by exact name
     "profiles": {},                   # {"Invoice": {"paper": "a4", "duplex": True}}
     "max_retries": 2,                 # exponential retry (0 = off, 1.7.2 style)
     "retry_base_seconds": 30,         # backoff: 30s, 60s, 120s ...
@@ -405,6 +411,7 @@ CONFIG_KEYS = ("port",   # v3.4.7: the hub port is saved in config.json
                "pdf_url_allowed_hosts", "max_auth_failures",
                "lockout_minutes", "lockout_exempt_loopback",
                "printer_groups", "profiles",
+               "printers_hidden",        # v3.5.17 HIDE PRINTERS
                "max_retries", "retry_base_seconds", "dedupe_minutes",
                "hold_offline", "audit_enabled", "reprint_watermark",
                "reprint_reason_required", "peer_hubs", "peer_forwarding",
@@ -432,6 +439,7 @@ CONFIG_TYPES = {"port": int,   # v3.4.7: validated in POST /config
                 "pdf_url_allowed_hosts": list, "max_auth_failures": int,
                 "lockout_minutes": int, "lockout_exempt_loopback": bool,
                 "printer_groups": dict,
+                "printers_hidden": list,  # v3.5.17 HIDE PRINTERS
                 "profiles": dict, "max_retries": int,
                 "retry_base_seconds": int, "dedupe_minutes": int,
                 "hold_offline": bool, "audit_enabled": bool,
@@ -1356,6 +1364,13 @@ def _ipp_queue_match(name):
         return ""
     for n in list_printers_cached(max_age=30.0):
         if _ipp_queue_key(n) == want:
+            # v3.5.17 HIDE PRINTERS: a HIDDEN printer's queue name
+            # STOPS RESOLVING - the slug behaves exactly like an
+            # unknown queue (generic landing page, no IPP print,
+            # no 631 mirror). The printer itself still prints by
+            # exact name through /print, rules and peer forwards.
+            if printer_is_hidden(n):
+                return ""
             return n
     return ""
 
@@ -1408,6 +1423,152 @@ def _ipp_queue_match_cached(name):
             for k in sorted(_QMATCH_CACHE, key=lambda k: _QMATCH_CACHE[k][0])[:-128]:
                 _QMATCH_CACHE.pop(k, None)
     return got
+
+
+# ------------------------------------------------------------
+# v3.5.17 HIDE PRINTERS - the printer-section disable option.
+# A hidden printer LEAVES every list/share surface:
+#   * GET /printers - the ONE list endpoint that feeds the
+#     console destination picker, the extension popup and the
+#     child-PC picker (noise disappears everywhere at once),
+#   * its per-printer IPP queue - no queue URL in any list,
+#     the queue name stops resolving (landing page, IPP print
+#     path, 631 standard-port mirror) - it is no longer shared,
+#   * the mDNS/Bonjour announce.
+# It is STILL printable by exact name (the owner's "lists
+# only" choice): a rule, an API job or a peer forward naming a
+# hidden printer prints - nothing breaks, and old-version
+# peers fall back gracefully. The names live in config.json
+# ("printers_hidden", order-preserving, deduped, HARD cap 64)
+# and every change is audited: printers.hidden /
+# printers.hide_preset / printers.shown.
+# ------------------------------------------------------------
+PRINTERS_HIDDEN_MAX = 64
+
+
+def _clear_queue_match_cache():
+    """v3.5.17: a hide/show must act NOW - drop the per-queue
+    resolve memo so a hidden printer's queue stops resolving
+    immediately (the 30 s OK-memo would otherwise keep
+    answering for up to half a minute)."""
+    try:
+        with _QMATCH_LOCK:
+            _QMATCH_CACHE.clear()
+    except Exception:
+        pass
+
+
+def hidden_printers():
+    """The CURRENT hidden printer names: clean, order-preserving,
+    deduped, capped. One source of truth for the list endpoints,
+    the share surfaces, the CLI and the audit rows."""
+    out = []
+    for x in (CFG.get("printers_hidden") or []):
+        s = str(x).strip()[:120]
+        if s and s not in out:
+            out.append(s)
+    return out[:PRINTERS_HIDDEN_MAX]
+
+
+def printer_is_hidden(name):
+    """True when `name` is on the hidden list (exact match)."""
+    name = str(name or "").strip()
+    return bool(name) and name in hidden_printers()
+
+
+def _persist_config_disk():
+    """Write the running CFG back to config.json (0600, atomic
+    os.replace) - exactly what POST /config does."""
+    try:
+        disk = {k: CFG[k] for k in CONFIG_KEYS}
+        write_config_file(disk)
+    except Exception as e:
+        log("[HIDE] config write failed: %s" % e)
+
+
+def printer_hide(name, actor="api", ip=None):
+    """Hide ONE printer by name (idempotent; refuses the 65th).
+    Returns (ok, readable message)."""
+    name = str(name or "").strip()[:120]
+    if not name:
+        return False, "printer name is empty - send {\"name\": \"...\"}"
+    cur = hidden_printers()
+    if name in cur:
+        return True, ("'%s' is already hidden - gone from every picker,"
+                      " IPP queue and Bonjour announce" % name)
+    if len(cur) >= PRINTERS_HIDDEN_MAX:
+        return False, ("hidden-printer list is full (%d names) - unhide"
+                       " one first (printer-show NAME / the Unhide"
+                       " button)" % PRINTERS_HIDDEN_MAX)
+    cur.append(name)
+    CFG["printers_hidden"] = cur
+    _persist_config_disk()
+    _clear_queue_match_cache()
+    db_audit("printers.hidden", printer=name, actor=actor, ip=ip,
+             details="hidden by %s - removed from every picker, IPP"
+                     " queue and Bonjour; still printable by exact"
+                     " name" % actor)
+    log("[HIDE] '%s' hidden by %s (list %d/%d)"
+        % (name, actor, len(cur), PRINTERS_HIDDEN_MAX))
+    return True, ("'%s' hidden - gone from every picker, its IPP queue"
+                  " and Bonjour; still printable by exact name" % name)
+
+
+def printer_show(name, actor="api", ip=None):
+    """Unhide ONE printer by name (idempotent).
+    Returns (ok, readable message)."""
+    name = str(name or "").strip()[:120]
+    if not name:
+        return False, "printer name is empty - send {\"name\": \"...\"}"
+    cur = hidden_printers()
+    if name not in cur:
+        return True, "'%s' was not hidden - nothing to change" % name
+    cur.remove(name)
+    CFG["printers_hidden"] = cur
+    _persist_config_disk()
+    _clear_queue_match_cache()
+    db_audit("printers.shown", printer=name, actor=actor, ip=ip,
+             details="unhidden by %s - back in every picker, IPP queue"
+                     " and Bonjour announce" % actor)
+    log("[HIDE] '%s' unhidden by %s (list %d/%d)"
+        % (name, actor, len(cur), PRINTERS_HIDDEN_MAX))
+    return True, "'%s' unhidden - back in every picker and share" % name
+
+
+def printer_hide_preset(actor="api", ip=None):
+    """The ONE-CLICK preset: hide the common VIRTUAL printers
+    (PDF / XPS / OneNote / Fax) that are installed RIGHT NOW.
+    Names that are already hidden are reported separately.
+    Returns (hidden_now, already_hidden) - hidden_now reports
+    EXACTLY what this call hid (the HARD cap 64 wins over the
+    report, never the other way round)."""
+    hits, skipped = [], []
+    try:
+        names = list_printers()
+    except Exception:
+        names = []
+    already = set(hidden_printers())
+    for n in names:
+        if re.search(r"pdf|xps|onenote|fax", str(n), re.I):
+            if n in already:
+                skipped.append(n)
+                continue
+            cur = hidden_printers()
+            if len(cur) >= PRINTERS_HIDDEN_MAX:
+                break             # the HARD cap wins - report honestly
+            cur.append(n)
+            CFG["printers_hidden"] = cur
+            hits.append(n)
+    if hits:
+        _persist_config_disk()
+        _clear_queue_match_cache()
+        db_audit("printers.hide_preset", printer=", ".join(hits)[:200],
+                 actor=actor, ip=ip,
+                 details="one-click preset hid %d virtual printer(s): %s"
+                         % (len(hits), ", ".join(hits)))
+        log("[HIDE] preset hid %d virtual printer(s): %s"
+            % (len(hits), ", ".join(hits)))
+    return hits, skipped
 
 
 def _active_queue_hint(limit=6):
@@ -3423,7 +3584,17 @@ def _try_peer_forward(job, force=False):
                 if not (r.getcode() == 200):
                     continue
             if want:
-                req = urllib.request.Request(url + "/printers", headers=headers)
+                # v3.5.17 HIDE PRINTERS: ask for the peer's FULL list
+                # (?all=1) so a forward naming a printer the peer
+                # HIDES (still printable by exact name there) still
+                # goes through - the owner's "peer forward naming a
+                # hidden printer still prints" choice. OLD-version
+                # peers ignore the unknown query parameter and answer
+                # with their plain full list, so nothing changes for
+                # them (graceful fallback); a printer that genuinely
+                # does not exist on the peer is still skipped here.
+                req = urllib.request.Request(url + "/printers?all=1",
+                                             headers=headers)
                 with urllib.request.urlopen(req, timeout=3) as r:
                     names = [p.get("name") for p in
                              json.loads(r.read().decode("utf-8", "replace"))
@@ -6929,6 +7100,19 @@ embed,object,iframe{width:100%;height:100%;border:0}
             dp = default_printer_cached()
             st = printers_status_cached()
             groups = CFG.get("printer_groups") or {}
+            # v3.5.17 HIDE PRINTERS: hidden printers LEAVE this list -
+            # it feeds the console destination picker, the extension
+            # popup and the child-PC picker, so the noise disappears
+            # everywhere at once. The console PRINTERS tab asks with
+            # ?all=1 (it renders the grey "Hidden printers" card and
+            # the Unhide buttons from the same endpoint); every other
+            # consumer keeps the filtered default. ?all=1 on an
+            # OLD-version hub simply returns the plain list (unknown
+            # query parameters are ignored), so mixed fleets are safe.
+            _hid = hidden_printers()
+            _hidset = set(_hid)
+            want_all = "all" in (parse_qs(urlparse(self.path).query)
+                                 or {})
             # v3.0.9: every local printer also carries its own per-printer
             # IPP queue URL - ipp://ip:9235/ipp/print/<printer> - so child
             # PCs / phones can add ONE printer of the center PC directly.
@@ -6939,9 +7123,13 @@ embed,object,iframe{width:100%;height:100%;border:0}
             _req_h = self._req_host()
             items = []
             for n in list_printers_cached():
+                if n in _hidset and not want_all:
+                    continue          # v3.5.17: hidden leaves the list
                 item = {"name": n, "is_default": n == dp,
                         "status": st.get(n, "unknown"),
                         "is_group": False}
+                if want_all:
+                    item["hidden"] = n in _hidset
                 if per_printer:
                     item["ipp_queue"] = ipp_queue_url(n, host=_req_h)
                     # v3.2.6 BUG FIX 2: return the BARE queue slug. The
@@ -6965,7 +7153,12 @@ embed,object,iframe{width:100%;height:100%;border:0}
                 "groups": groups,
                 "ipp_per_printer": per_printer,
                 "ipp_central_url": lan_share_url("ipp")
-                                   if per_printer else ""})
+                                   if per_printer else "",
+                # v3.5.17 HIDE PRINTERS (?all=1): the PRINTERS tab
+                # renders the grey "Hidden printers" card from these
+                # two fields; plain consumers get empty/0.
+                "hidden_printers": _hid if want_all else [],
+                "hidden_max": PRINTERS_HIDDEN_MAX if want_all else 0})
         if route.startswith("/printers/") and route.endswith("/capabilities"):
             name = urllib.parse.unquote(
                 route[len("/printers/"):-len("/capabilities")])
@@ -8049,6 +8242,43 @@ embed,object,iframe{width:100%;height:100%;border:0}
         if route == "/livetest":
             return self._send(200, run_livetest(do_print=False))
 
+        # POST /printers/hide - v3.5.17 HIDE PRINTERS. body:
+        # {"name": "<printer name>"}. LIST-ONLY hide: the printer
+        # leaves GET /printers (every picker), loses its IPP queue
+        # URL / Bonjour announce and its queue name stops resolving,
+        # but still prints by exact name. Audited printers.hidden.
+        if route == "/printers/hide":
+            nm = str((body or {}).get("name") or "").strip()
+            ok, msg = printer_hide(nm, actor="console", ip=ip)
+            return self._send(200 if ok else 400, {
+                "ok": ok, "message": msg,
+                "hidden_printers": hidden_printers(),
+                "hidden_max": PRINTERS_HIDDEN_MAX})
+        # POST /printers/show - v3.5.17 HIDE PRINTERS: the Unhide
+        # button / CLI twin. Audited printers.shown.
+        if route == "/printers/show":
+            nm = str((body or {}).get("name") or "").strip()
+            ok, msg = printer_show(nm, actor="console", ip=ip)
+            return self._send(200 if ok else 400, {
+                "ok": ok, "message": msg,
+                "hidden_printers": hidden_printers(),
+                "hidden_max": PRINTERS_HIDDEN_MAX})
+        # POST /printers/hide-preset - v3.5.17 HIDE PRINTERS: the
+        # ONE-CLICK preset ("Hide common virtuals (PDF / XPS /
+        # OneNote / Fax)"). Hides only the virtuals installed RIGHT
+        # NOW; audited printers.hide_preset.
+        if route == "/printers/hide-preset":
+            hits, skipped = printer_hide_preset(actor="console", ip=ip)
+            return self._send(200, {
+                "ok": True,
+                "hidden_now": hits,
+                "already_hidden": skipped,
+                "message": ("hid %d virtual printer(s): %s"
+                            % (len(hits), ", ".join(hits))) if hits
+                else "no common virtual printer (PDF / XPS / OneNote"
+                     " / Fax) found to hide",
+                "hidden_printers": hidden_printers(),
+                "hidden_max": PRINTERS_HIDDEN_MAX})
         # POST /printers/set-default - v3.2.5 BUG FIX 1: ACTUALLY set the
         # OS default printer. body: {"printer": "<name>"} (default_printer
         # also accepted - the ONE UI uses printer). The old "Set Default"
@@ -8194,6 +8424,18 @@ embed,object,iframe{width:100%;height:100%;border:0}
                         if s and s not in cleaned:
                             cleaned.append(s)
                     val = cleaned[:32]
+                if key == "printers_hidden":
+                    # v3.5.17 HIDE PRINTERS - same hygiene as admin_ips:
+                    # short strings, order-preserving dedupe, HARD cap
+                    # at 64. A bulk config POST can never smuggle in
+                    # more names than the hide endpoint allows one by
+                    # one; the names are printer names, never patterns.
+                    cleaned = []
+                    for x in (val if isinstance(val, list) else []):
+                        s = str(x).strip()[:120]
+                        if s and s not in cleaned:
+                            cleaned.append(s)
+                    val = cleaned[:PRINTERS_HIDDEN_MAX]
                 if key == "thermal_text_engine" and str(val) not in (
                         "", "auto", "builtin", "browser"):
                     return self._send(400, {
@@ -10183,6 +10425,15 @@ table.tbl{width:100%;border-collapse:collapse;font-size:12px}
 .prog.fail i{background:var(--err)}.prog.fail i::after{display:none}
 @keyframes crawl{from{background-position:0 0}to{background-position:17px 0}}
 /* ---------- printers ---------- */
+/* v3.5.17 HIDE PRINTERS - grey Hidden printers card + slide-in rows */
+#hidePrintersCard{background:#f1f5f9;border:1px solid #cbd5e1}
+#hidePrintersCard .card-h{color:#475569}
+#hiddenPrintersBox{overflow:hidden}
+.hrow{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid #e2e8f0;border-radius:10px;padding:8px 12px;margin:6px 0;animation:apslidein .25s ease-out}
+.hrow .hnm{flex:1;font-size:13.5px;font-weight:600;color:#334155;word-break:break-all}
+.hrow .htag{font-size:11px;color:#64748b;background:#f1f5f9;border:1px solid #e2e8f0;border-radius:999px;padding:2px 8px;white-space:nowrap}
+.hrow .btn{flex-shrink:0}
+@keyframes apslidein{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:translateY(0)}}
 .pgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
 .pcard{background:var(--panel);border:1px solid var(--line);border-radius:var(--r-card);padding:15px 16px;position:relative;
   box-shadow:var(--sh-1);transition:border-color .14s,box-shadow .14s}
@@ -10757,7 +11008,7 @@ html[data-frame="flush"] .window{max-width:none;border-radius:0;border:none;box-
             <div class="stat g"><div class="d">7d 17 ok / 1 fail</div><div class="v">94.7%</div><div class="l">Success Rate</div></div>
             <div class="stat w"><div class="d">live</div><div class="v">4</div><div class="l">In Queue</div></div>
             <div class="stat r"><div class="d">1 offline</div><div class="v">3/4</div><div class="l">Printers Ready</div></div>
-            <div class="stat"><div class="d">hub</div><div class="v">v3.5.16</div><div class="l">Version</div></div>
+            <div class="stat"><div class="d">hub</div><div class="v">v3.5.17</div><div class="l">Version</div></div>
           </div>
 
           <!-- v3.2.3: the Quick-actions card is GONE - all six of its
@@ -10976,6 +11227,17 @@ html[data-frame="flush"] .window{max-width:none;border-radius:0;border:none;box-
               <div class="st"><span>State <b>Idle</b></span><span>Jobs <b>4</b></span><span><span class="chip warn"><span class="d"></span>BUSY</span></span></div>
               <div class="url mono">10.26.94.206:9235/ipp/print/OneNote<button class="cp">COPY</button></div>
               <div class="ops"><button class="btn blue">Test Page</button><button class="btn">Set Default</button><button class="btn">Details</button></div>
+            </div>
+          </div>
+
+          <div class="card" id="hidePrintersCard">
+            <div class="card-h">&#128683; Hidden printers <span class="r">gone from every picker &middot; not shared &middot; still printable by exact name</span></div>
+            <div class="card-b">
+              <div id="hiddenPrintersBox" style="display:none"></div>
+              <div class="frow" style="margin:8px 0 0">
+                <button class="btn small" data-hpreset="1">&#128683; Hide common virtuals (PDF / XPS / OneNote / Fax)</button>
+                <span class="note" style="margin-left:8px">one click hides the usual virtual printers everywhere &mdash; console pickers, extension popup, child PCs, IPP queues and Bonjour &mdash; they still print by exact name</span>
+              </div>
             </div>
           </div>
 
@@ -12117,6 +12379,7 @@ function showTab(name){
   if (name === "dropzone") loadDropzone();
   if (name === "connections") loadConnections();
   if (name === "lan") loadLanHits();   /* v3.4.7 strict-LAN hit list */
+  if (name === "printers") loadPrintersAll();   /* v3.5.17 HIDE PRINTERS */
   if (name === "hub") refreshHubPanel();
   if (name === "audit") renderAudit(auditRows);
   if (name === "rules") renderRules();
@@ -13219,7 +13482,11 @@ function renderPrinters(list){
       ops.innerHTML = '<button class="btn blue" data-ptest="' + esc(p.name) + '">Test Page</button>' +
         '<button class="btn" data-setdef="' + esc(p.name) + '"' + (p.is_default ? " disabled" : "") +
         '>Set Default</button><button class="btn" data-open="' +
-        esc(p.ipp_path || "") + '">Details</button>';
+        esc(p.ipp_path || "") + '">Details</button>' +
+        /* v3.5.17 HIDE PRINTERS: Hide on every printer card - the
+           printer slides into the grey Hidden printers card below. */
+        '<button class="btn" data-hide="' + esc(p.name) +
+        '" title="Hide from every picker, IPP queue and Bonjour - still printable by exact name">Hide</button>';
       grid.appendChild(c);
     });
     if (!real.length && t0) {
@@ -13249,6 +13516,44 @@ function renderPrinters(list){
     chipOff.innerHTML = '<span class="d"></span>' + esc(off[0].name + " " + off[0].status) +
       (off.length > 1 ? " \u00b7 +" + (off.length - 1) + " more" : "");
   } else if (chipOff) chipOff.style.display = "none";
+  /* v3.5.17 HIDE PRINTERS: the grey card re-renders from the cached
+     hidden names on every poll so it never goes stale between the
+     ?all=1 refreshes. */
+  renderHiddenBox();
+}
+
+/* ---- v3.5.17 HIDE PRINTERS ----
+   The grey "Hidden printers" card: hidden printers slide in here
+   with Unhide buttons, next to the ONE-CLICK "Hide common virtuals
+   (PDF / XPS / OneNote / Fax)" preset. The hidden NAMES come from
+   GET /printers?all=1 (hidden_printers field) - the plain list the
+   poll renders stays filtered, exactly like the extension popup
+   and the child-PC picker. */
+var hiddenPrintersCache = [];
+async function loadPrintersAll(){
+  try {
+    var r = await api("/printers?all=1");
+    hiddenPrintersCache = r.hidden_printers || [];
+  } catch (e) { /* keep the last known names */ }
+  renderHiddenBox();
+}
+function renderHiddenBox(){
+  renderHiddenPrinters(hiddenPrintersCache);
+}
+function renderHiddenPrinters(list){
+  var box = document.getElementById("hiddenPrintersBox");
+  if (!box) return;
+  list = (list || []).map(function(x){
+    return (typeof x === "string") ? { name: x } : x;
+  }).filter(function(p){ return p && p.name; });
+  if (!list.length) { box.style.display = "none"; box.innerHTML = ""; return; }
+  box.innerHTML = list.map(function(p){
+    return '<div class="hrow"><span class="hnm">' + esc(p.name) + '</span>' +
+      '<span class="htag">still printable by name</span>' +
+      '<button class="btn small" data-unhide="' + esc(p.name) +
+      '">Unhide</button></div>';
+  }).join("");
+  box.style.display = "";
 }
 
 /* ---- v3.3.2 REMOTE DEVICES in the printers list ----
@@ -14196,7 +14501,7 @@ function renderExt(audit){
     rows.slice(0, 6).forEach(function(r2){
       var tr = tmpl.cloneNode(true), td = tr.querySelectorAll("td");
       td[0].innerHTML = "<b>" + esc(r2.who) + "</b>";
-      td[1].textContent = "v" + (BOOT.version || "3.5.16");
+      td[1].textContent = "v" + (BOOT.version || "3.5.17");
       td[2].textContent = r2.at ? r2.at.slice(11, 19) : "\u2014";
       td[3].innerHTML = '<span class="chip ok"><span class="d"></span>PAIRED</span>';
       tbl.appendChild(tr);
@@ -14218,7 +14523,7 @@ function renderExt(audit){
       m2.textContent = BASE + "/extension/updates.xml";
   });
   var crxChip = document.querySelector("#p-extension .frow .chip.ok");
-  if (crxChip) crxChip.innerHTML = '<span class="d"></span>CRX v' + (BOOT.version || "3.5.16") + " READY";
+  if (crxChip) crxChip.innerHTML = '<span class="d"></span>CRX v' + (BOOT.version || "3.5.17") + " READY";
   /* v3.2.8 STALE-CRX GUARD: ask the hub which package it really
    * serves (/extension/info is open, no token). Older than the hub
    * itself -> Chrome never updates -> browsers keep the old bugs.
@@ -14427,7 +14732,7 @@ async function renderUpdate(res){
    full-page /docs stays available via the "Full guide page" button.
    ============================================================ */
 function docsHtml(){
-  var v = esc(BOOT.version || "3.5.16");
+  var v = esc(BOOT.version || "3.5.17");
   var ip = esc(BOOT.lan_ip || location.hostname || "127.0.0.1");
   var port = esc(String(BOOT.port || location.port || "9235"));
   var base = "http://" + ip + ":" + port;
@@ -14836,6 +15141,28 @@ function bindButtons(){
     var pt = t.getAttribute && t.getAttribute("data-ptest");
     if (pt) { try { await api("/testprint", { method: "POST", body: { printer: pt } });
         toast("Test page queued on " + pt, "ok"); poll(); } catch (e) { toast(e.message, "err"); } }
+    /* v3.5.17 HIDE PRINTERS: Hide / Unhide / one-click preset */
+    var hp = t.getAttribute && t.getAttribute("data-hide");
+    if (hp) { try { var rh = await api("/printers/hide",
+        { method: "POST", body: { name: hp } });
+        hiddenPrintersCache = rh.hidden_printers || hiddenPrintersCache;
+        toast(rh.message || ("Hidden: " + hp), "ok");
+      } catch (e) { toast(e.message, "err"); }
+      loadPrintersAll(); poll(); }
+    var uh = t.getAttribute && t.getAttribute("data-unhide");
+    if (uh) { try { var ru = await api("/printers/show",
+        { method: "POST", body: { name: uh } });
+        hiddenPrintersCache = ru.hidden_printers || hiddenPrintersCache;
+        toast(ru.message || ("Back in the list: " + uh), "ok");
+      } catch (e) { toast(e.message, "err"); }
+      loadPrintersAll(); poll(); }
+    var hpr = t.getAttribute && t.getAttribute("data-hpreset");
+    if (hpr) { try { var rz = await api("/printers/hide-preset",
+        { method: "POST", body: {} });
+        hiddenPrintersCache = rz.hidden_printers || hiddenPrintersCache;
+        toast(rz.message || "Common virtuals hidden", "ok");
+      } catch (e) { toast(e.message, "err"); }
+      loadPrintersAll(); poll(); }
     var pn = t.getAttribute && t.getAttribute("data-pnow");
     if (pn) { try { await api("/jobs/" + pn + "/print-now", { method: "POST" }); poll(); } catch (e) { toast(e.message, "err"); } }
     var rt = t.getAttribute && t.getAttribute("data-retry");
@@ -15905,6 +16232,7 @@ async function boot(){
   clearInterval(pollTimer);
   injectTools();
   bindButtons();
+  loadPrintersAll();   /* v3.5.17 HIDE PRINTERS: fill the grey card */
   bindSwitches();
   bindSelections();   /* v3.2.5: History/Queue checkbox selection engine */
   bindPrintDefaults();
@@ -20043,6 +20371,8 @@ def _mdns_services():
         for n in list_printers_cached(max_age=30.0)[:24]:
             if not n:
                 continue
+            if printer_is_hidden(n):
+                continue          # v3.5.17: hidden = NOT announced
             out.append(("%s @ %s" % (n, _mdns_host_target().split(".")[0]),
                         "ipp/print/%s" % _ipp_queue_slug(n),
                         n[:60],
@@ -21967,7 +22297,14 @@ def cmd_help():
     print("""Commands:
   serve                     Start the hub (default) - listens on port %d
   testprint [a4|thermal]    Send a test page to the default printer
-  printers                  List installed printers (+ status)
+  printers                  List installed printers (+ status;
+                            [hidden] marks hidden ones - v3.5.17)
+  printer-hide NAME         v3.5.17 HIDE PRINTERS: hide a printer -
+                            it leaves every picker (console, popup,
+                            child PCs), its IPP queue and Bonjour;
+                            still printable by exact name (max 64)
+  printer-show NAME         v3.5.17 HIDE PRINTERS: unhide a hidden
+                            printer
   history [n]               Show last n print jobs (default 100)
   reprint <job_id>          Print a previous job again
   queue                     Show queue status (paused / pending / held)
@@ -22033,7 +22370,40 @@ def main():
             if not ps:
                 print("No printers found.")
             for p in ps:
-                print("%-38s %s" % (p, st.get(p, "unknown")))
+                # v3.5.17 HIDE PRINTERS: hidden ones carry a [hidden]
+                # marker (they are still printable by exact name).
+                print("%-38s %s%s"
+                      % (p, st.get(p, "unknown"),
+                         "  [hidden]" if printer_is_hidden(p) else ""))
+        elif cmd == "printer-hide":
+            # v3.5.17 HIDE PRINTERS: same core as POST /printers/hide.
+            # db_init() + init_config() FIRST (the cmd_port pattern) -
+            # a bare CLI run starts with the DEFAULT config, and
+            # writing it back would clobber the existing config.json
+            # (the token, printer_groups and the already-hidden
+            # printers would be silently reset).
+            db_init()
+            init_config()
+            if len(args) < 2:
+                print('usage: python advprint.py printer-hide NAME')
+                print('       e.g. python advprint.py printer-hide'
+                      ' "Microsoft Print to PDF"')
+                sys.exit(1)
+            ok, msg = printer_hide(args[1], actor="cli")
+            print(("[OK] " if ok else "[!!] ") + msg)
+            if not ok:
+                sys.exit(1)
+        elif cmd == "printer-show":
+            # v3.5.17 HIDE PRINTERS: same core as POST /printers/show
+            db_init()
+            init_config()          # load the EXISTING config.json first
+            if len(args) < 2:
+                print("usage: python advprint.py printer-show NAME")
+                sys.exit(1)
+            ok, msg = printer_show(args[1], actor="cli")
+            print(("[OK] " if ok else "[!!] ") + msg)
+            if not ok:
+                sys.exit(1)
         elif cmd == "history":
             cmd_history(int(args[1]) if len(args) > 1 else HISTORY_DEFAULT)
         elif cmd == "reprint":
