@@ -133,3 +133,45 @@ VERSION_NAME, console stat card + BOOT fallbacks x3 (both twins +
 embedded), CHANGELOG / README / START-HERE, docs/API.md note,
 scripts/build-all.py header step 15, MANIFEST-3.5.18.txt - all
 carry 3.5.18. tests/test_v3518.py locks the whole surface.
+
+### Follow-up in the same release: section addresses + the connect walkthrough
+
+The owner followed up: the /docs LAN Sharing part must show "doc more
+details need in window/unix/android screenshot how to connect step by
+step where add ipp or other so normal nontech user show this and
+connect easly . rule also indevidual url /content example add every
+document more easly with example show any one cany easly learn and
+implement". Shipped:
+
+4. **Every guide section has its own address.** /docs/lan-sharing,
+   /docs/windows-11, /docs/android, /docs/rules ... open the SAME
+   guide scrolled to that exact section (scroll + flash), the
+   /content/<slug> alias answers the same page, every heading carries
+   a copy-link chip, the table of contents is a grid of address cards,
+   and a mistyped slug gets a friendly page listing every valid
+   address. The raw element ids (d-lan, tab-rules...) stay valid so
+   old #anchor links keep working. The console Docs modal passes the
+   token, so the deep links work inside it too.
+5. **The connect walkthrough.** Section 5 is now a click-by-click
+   connect course: 5.0 shows WHERE the printer URL lives (real
+   screenshots of the printer-card COPY chip and the IPP QR dialog),
+   then one illustrated subsection per device - Windows 11 (8 clicks,
+   IPP Device + built-in IPP Class Driver), Windows 10 (the classic
+   wizard), macOS (IP tab, protocol IPP), Ubuntu/Linux (GNOME + CUPS),
+   Android (Default Print Service / Add by IP address with the
+   ipp://ip:631/ipp/print URI) and iPhone/iPad (AirPrint, zero setup)
+   - plus one-queue-per-printer slugs, the RAW 9100 port and the
+   connect troubleshooting checklist. Every illustration rings the
+   exact control to press and numbers it to match the steps (the
+   captions say "illustrated dialog").
+6. **A worked EXAMPLE box on every section** of the guide (15+ boxes)
+   - concrete values, not abstract advice.
+
+New: scripts/shoot_os_add_3518.py renders the OS illustrations,
+scripts/shoot_v3518.py adds the printer-URL-chip + IPP-QR real
+captures, scripts/build_guide_3518.py splices 18 screenshots into
+DOCS_HTML (both twins, byte-identical, py_compile-checked) and
+regenerates docs/AdvPrint-Pro-Full-Guide.html from the same content.
+tests/test_v3518.py locks the slug map, the routes (200 / friendly
+404 / token rule) and the walkthrough content; smoke_v3518.py checks
+the same surface live (46 checks).

@@ -70,6 +70,15 @@ def get(base, path, tok=None):
         return r.getcode(), dict(r.headers), r.read()
 
 
+def get_any(base, path, tok=None):
+    """get() that tolerates non-2xx answers (the friendly 404 page
+    of a mistyped docs slug IS the thing being tested)."""
+    try:
+        return get(base, path, tok=tok)
+    except urllib.error.HTTPError as e:
+        return e.code, dict(e.headers or {}), e.read()
+
+
 def post(base, path, body, tok=None):
     req = urllib.request.Request(base + path, data=json.dumps(body).encode(),
                                  method="POST")
@@ -169,8 +178,9 @@ def main():
           code == 200 and hdr.get("Content-Type", "").startswith(
               "text/html"))
     n_imgs = docs.count("data:image/jpeg;base64,")
-    check("the guide carries NINE real screenshots inline",
-          n_imgs == 9, "found %d" % n_imgs)
+    check("the guide carries EIGHTEEN real screenshots / illustrated "
+          "dialogs inline",
+          n_imgs == 18, "found %d" % n_imgs)
     check("the guide announces itself as inside-the-product + current",
           "lives INSIDE your hub" in docs and
           "rebuilt with EVERY release" in docs and V in docs)
@@ -189,13 +199,36 @@ def main():
     # the repo guide file is regenerated from the same content
     repo = os.path.join(ROOT, "docs", "AdvPrint-Pro-Full-Guide.html")
     rb = open(repo, encoding="utf-8").read()
-    check("docs/AdvPrint-Pro-Full-Guide.html is the SAME guide (9 shots)",
+    check("docs/AdvPrint-Pro-Full-Guide.html is the SAME guide "
+          "(18 shots)",
           os.path.exists(repo) and
-          rb.count("data:image/jpeg;base64,") == 9 and V in rb)
+          rb.count("data:image/jpeg;base64,") == 18 and V in rb)
     check("the installer has NO extra old-guide link (carried owner fix)",
           "MUI_FINISHPAGE_SHOWREADME" not in
           open(os.path.join(ROOT, "installer", "setup.nsi"),
                encoding="utf-8").read())
+
+    # ---- (3b) every guide section has its own address (v3.5.18
+    #      follow-up: /docs/<slug> + /content/<slug>) ----
+    for slug in ("lan-sharing", "windows-11", "windows-10", "macos",
+                 "linux", "android", "iphone", "rules"):
+        code, hdr, body = get(base, "/docs/%s?token=%s" % (slug, tok))
+        body = body.decode("utf-8", "replace")
+        check("/docs/%s opens the guide at its own address" % slug,
+              code == 200 and "doc-flash" in body and
+              'id="d-ipp"' in body)
+    code, hdr, body = get(base, "/content/windows-11?token=" + tok)
+    check("/content/<slug> answers the same page",
+          code == 200 and "IPP Device" in
+          body.decode("utf-8", "replace"))
+    code, hdr, body = get_any(base, "/docs/nope-not-here?token=" + tok)
+    nb = body.decode("utf-8", "replace")
+    check("a mistyped slug gets the friendly address list",
+          code == 404 and "no such guide section" in nb.lower() and
+          "/docs/lan-sharing" in nb)
+    check("the connect walkthrough is in the guide",
+          "Default Print Service" in docs and "IPP Device" in docs and
+          "Select Printer" in docs and "Enter device URI" in docs)
 
     # ---- hidden printers: the 3.5.17 surface still works ----
     code, body = post(base, "/printers/hide", {"name": "OneNote (Desktop)"},

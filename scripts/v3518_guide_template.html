@@ -15,9 +15,16 @@
  main{max-width:980px;margin:0 auto;padding:18px 20px}
  nav.toc{background:#fff;border:1px solid var(--line);border-radius:12px;
          padding:14px 18px;margin-bottom:18px;font-size:13.5px}
- nav.toc a{color:var(--blue);text-decoration:none;margin-right:14px;
-           white-space:nowrap;line-height:2}
- nav.toc a:hover{text-decoration:underline}
+ .tocgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+ .tocard{display:flex;align-items:center;justify-content:space-between;
+         gap:10px;background:#f8fafc;border:1px solid var(--line);
+         border-radius:9px;padding:7px 11px;color:var(--ink);
+         text-decoration:none;font-size:13px}
+ .tocard:hover{border-color:var(--blue);background:#eff6ff}
+ .tocard span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .tocard code{background:transparent;border:0;color:var(--blue);
+              font-size:11.5px;white-space:nowrap;flex-shrink:0}
+ @media(max-width:700px){.tocgrid{grid-template-columns:1fr}}
  h2{font-size:18px;margin:30px 0 10px;color:#1e3a8a;
     padding-bottom:6px;border-bottom:2px solid #dbeafe}
  h3{font-size:14.5px;margin:20px 0 8px;color:#1e3a8a}
@@ -28,9 +35,25 @@
  .tip{background:#eff6ff;border:1px solid #bfdbfe;color:#1e40af;
       border-radius:10px;padding:10px 13px;font-size:13px;margin:10px 0}
  .warn{background:#fef3c7;border:1px solid #fcd34d;color:#92400e;
-      border-radius:10px;padding:10px 13px;font-size:13px;margin:10px 0}
+       border-radius:10px;padding:10px 13px;font-size:13px;margin:10px 0}
  .ok-box{background:#f0fdf4;border:1px solid #bbf7d0;color:#166534;
       border-radius:10px;padding:10px 13px;font-size:13px;margin:10px 0}
+ .ex{background:#f0fdf4;border:1px solid #bbf7d0;border-left:4px solid
+     var(--ok);border-radius:10px;padding:10px 13px;font-size:13px;
+     margin:10px 0;color:#14532d}
+ .ex b.exb{display:inline-block;background:var(--ok);color:#fff;
+     font-size:10px;letter-spacing:.08em;border-radius:5px;
+     padding:1px 7px;margin-right:7px;vertical-align:1px;text-transform:uppercase}
+ .slk{display:inline-flex;align-items:center;font:11.5px/1.4 Consolas,
+      "Courier New",monospace;background:#f1f5f9;color:#475569;
+      border:1px solid var(--line);border-radius:999px;padding:2px 10px;
+      cursor:pointer;vertical-align:2px;margin-left:8px;
+      text-decoration:none;white-space:nowrap}
+ .slk::after{content:"copy";font:10px "Segoe UI",sans-serif;color:#94a3b8;
+      margin-left:7px;font-style:italic}
+ .slk:hover{background:#dbeafe;color:var(--blue);border-color:#93c5fd}
+ .slk.copied{background:var(--ok);color:#fff;border-color:var(--ok)}
+ .slk.copied::after{content:"ok";color:#fff}
  figure.shot{background:#fff;border:1px solid var(--line);
              border-radius:12px;padding:10px 10px 8px;margin:14px 0}
  figure.shot img{width:100%;display:block;border-radius:8px;
@@ -56,6 +79,16 @@
  .step .n{flex-shrink:0;width:26px;height:26px;border-radius:999px;
           background:#1d4ed8;color:#fff;font-weight:700;font-size:13px;
           display:flex;align-items:center;justify-content:center}
+ .ways{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));
+       gap:10px;margin:12px 0}
+ .wcard{display:block;background:#f8fafc;border:1px solid var(--line);
+        border-radius:10px;padding:12px 14px;text-decoration:none;
+        color:var(--ink)}
+ .wcard:hover{border-color:var(--blue);background:#eff6ff}
+ .wcard b{display:block;color:#1e3a8a;margin-bottom:4px;font-size:13.5px}
+ .wcard small{color:var(--mut);font-size:12px;line-height:1.5}
+ .wcard code{font-size:11px;border:0;background:transparent;
+             color:var(--blue);display:block;margin-top:5px;padding:0}
  footer{color:var(--mut);font-size:12px;text-align:center;margin-top:34px}
 </style></head><body>
 <header>
@@ -65,27 +98,52 @@
     It is rebuilt with EVERY release, so it always matches your exact
     version. Written for everyone &#8212; no technical knowledge needed:
     every tab, every button and every setting is explained in plain
-    words with real screenshots. Print it, share it, learn it.</p>
+    words with real screenshots, a worked EXAMPLE on every section, and
+    its OWN address so you can share exactly the part someone needs
+    (for example <code style="background:rgba(255,255,255,.15);border-color:transparent;color:#fff">http://127.0.0.1:@@PORT@@/docs/windows-11</code>).
+    Print it, share it, learn it.</p>
 </header>
 <main>
 <nav class="toc">
- <a href="#start">What is AdvPrint Pro?</a>
- <a href="#d-quick">Quick start</a>
- <a href="#d-console">Every tab explained</a>
- <a href="#d-hide">Hide printers</a>
- <a href="#d-print">How printing works</a>
- <a href="#d-ipp">Other PCs &amp; phones (IPP)</a>
- <a href="#d-send">Print from a phone</a>
- <a href="#d-lan">LAN sharing</a>
- <a href="#d-security">Tokens &amp; privacy</a>
- <a href="#d-trouble">Troubleshooting</a>
- <a href="#devapi"><b>Developer API</b></a>
- <a href="#files">Files &amp; endpoints</a>
- <a href="#d-notes">Release notes</a>
+ <b style="font-size:12px;color:#64748b;letter-spacing:.05em">THE GUIDE &#8212;
+   EVERY SECTION HAS ITS OWN ADDRESS (click to open, copy to share)</b>
+ <div class="tocgrid">
+  <a class="tocard" data-slug="what-is" href="#start"><span>1. What is AdvPrint Pro?</span><code>/docs/what-is</code></a>
+  <a class="tocard" data-slug="quick-start" href="#d-quick"><span>2. Quick start in 5 steps</span><code>/docs/quick-start</code></a>
+  <a class="tocard" data-slug="console" href="#d-console"><span>3. Every tab, every setting</span><code>/docs/console</code></a>
+  <a class="tocard" data-slug="hide-printers" href="#d-hide"><span>3.4 Hide printers</span><code>/docs/hide-printers</code></a>
+  <a class="tocard" data-slug="rules" href="#tab-rules"><span>3.5 Rules (automation)</span><code>/docs/rules</code></a>
+  <a class="tocard" data-slug="history" href="#tab-history"><span>3.6 History &amp; reprint</span><code>/docs/history</code></a>
+  <a class="tocard" data-slug="lan-sharing" href="#d-lan"><span>3.7 LAN Sharing (the switch)</span><code>/docs/lan-sharing</code></a>
+  <a class="tocard" data-slug="printing-modes" href="#d-print"><span>4. How printing works</span><code>/docs/printing-modes</code></a>
+  <a class="tocard" data-slug="ipp" href="#d-ipp"><span>5. CONNECT other PCs &amp; phones</span><code>/docs/ipp</code></a>
+  <a class="tocard" data-slug="windows-11" href="#ipp-win11"><span>5.1 Connect Windows 11</span><code>/docs/windows-11</code></a>
+  <a class="tocard" data-slug="windows-10" href="#ipp-win10"><span>5.2 Connect Windows 10</span><code>/docs/windows-10</code></a>
+  <a class="tocard" data-slug="macos" href="#ipp-mac"><span>5.3 Connect macOS</span><code>/docs/macos</code></a>
+  <a class="tocard" data-slug="linux" href="#ipp-linux"><span>5.4 Connect Ubuntu / Linux</span><code>/docs/linux</code></a>
+  <a class="tocard" data-slug="android" href="#ipp-android"><span>5.5 Connect Android</span><code>/docs/android</code></a>
+  <a class="tocard" data-slug="iphone" href="#ipp-ios"><span>5.6 Connect iPhone / iPad</span><code>/docs/iphone</code></a>
+  <a class="tocard" data-slug="send-portal" href="#d-send"><span>6. Print from any phone (portal)</span><code>/docs/send-portal</code></a>
+  <a class="tocard" data-slug="security" href="#d-security"><span>7. Tokens &amp; privacy</span><code>/docs/security</code></a>
+  <a class="tocard" data-slug="troubleshooting" href="#d-trouble"><span>8. Troubleshooting</span><code>/docs/troubleshooting</code></a>
+  <a class="tocard" data-slug="api" href="#devapi"><span>9. Developer API</span><code>/docs/api</code></a>
+  <a class="tocard" data-slug="files" href="#files"><span>10. Files &amp; endpoints</span><code>/docs/files</code></a>
+  <a class="tocard" data-slug="release-notes" href="#d-notes"><span>11. Release notes</span><code>/docs/release-notes</code></a>
+ </div>
+ <div class="tip" style="margin-top:10px"><b>Why addresses?</b> Right-click
+  any card (or press the address chip next to any heading) and copy it
+  &#8212; it opens THE EXACT walkthrough, nothing else. Send
+  <code>http://127.0.0.1:@@PORT@@/docs/windows-11</code> to the colleague
+  with the Windows 11 laptop, <code>/docs/android</code> to the phone
+  owner, <code>/docs/rules</code> to whoever automates the printing. The
+  same pages also answer under
+  <code>/content/&lt;slug&gt;</code> (for example
+  <code>/content/rules</code>) &#8212; one guide, two address styles.</div>
 </nav>
 
 <!-- ============================================================ -->
-<h2 id="start">1. What is AdvPrint Pro? (plain words)</h2>
+<h2 id="start">1. What is AdvPrint Pro? (plain words)<button class="slk"
+   data-slug="what-is">/docs/what-is</button></h2>
 <div class="box">
  <p>AdvPrint Pro is a <b>private printing hub</b> that runs on YOUR PC.
     It sits between the things you print from (the Chrome/Edge browser,
@@ -117,10 +175,17 @@
   thermal roll and invoices on a laser at the same time; letting the
   whole family / office / ward print to one good printer from any
   phone or laptop &#8212; without installing anything on their devices.</div>
+ <div class="ex"><b class="exb">Example</b>A small clinic runs the hub on
+  the reception PC: lab reports print on the HP laser (a rule sends
+  every page from the lab site there), invoices archive to PDF, receipts
+  print on the thermal roll, and the doctor's phone prints from the
+  ward over Wi-Fi. One setup, zero dialogs, everything stays inside the
+  clinic network.</div>
 </div>
 
 <!-- ============================================================ -->
-<h2 id="d-quick">2. Quick start &#8212; your first silent print in 5 steps</h2>
+<h2 id="d-quick">2. Quick start &#8212; your first silent print in 5 steps<button
+   class="slk" data-slug="quick-start">/docs/quick-start</button></h2>
 <div class="box">
  <div class="step"><div class="n">1</div><div>Let the hub run. It starts
    with Windows (tray icon near the clock) and listens on
@@ -149,10 +214,17 @@
   other devices can use, and whether LAN sharing / IPP printer /
   DropZone / RAW port are on; the <b>Default Printer</b> card is where
   jobs go when nothing else is chosen.</div>
+ <div class="ex"><b class="exb">Example</b>First print in 60 seconds:
+  press <b>Test Page</b> &#8594; the Queue tab shows one row
+  <i>Printing &#8212; HP Laser 103 107 108</i> &#8594; a few seconds later
+  the Dashboard counts <b>Jobs Today: 1</b>, <b>Success Rate: 100%</b>
+  &#8594; the History tab keeps the row forever and the <b>Reprint</b>
+  button can print it again any time.</div>
 </div>
 
 <!-- ============================================================ -->
-<h2 id="d-console">3. The console &#8212; every tab, every setting</h2>
+<h2 id="d-console">3. The console &#8212; every tab, every setting<button
+   class="slk" data-slug="console">/docs/console</button></h2>
 <div class="box">
  <p>Open the console at <code>http://127.0.0.1:@@PORT@@/ui</code> (the
     tray icon &#8594; Open dashboard does it too). The left side is the
@@ -166,14 +238,22 @@
     <b>Tools</b> menu carries the live self-test, the firewall test and
     the docs (this guide); the <b>Theme</b> menu switches the colors.</p>
 
- <h3 id="tab-dashboard">3.1 Dashboard &#8212; the health page</h3>
+ <h3 id="tab-dashboard">3.1 Dashboard &#8212; the health page<button class="slk"
+    data-slug="dashboard">/docs/dashboard</button></h3>
  <p>The one-glance page: the four vital-sign cards, the Print Hub Status
     card (service, listen address, LAN / IPP / RAW / DropZone chips,
     connections, the hub token chip), the Default Printer card and the
     Recent Jobs list. The <b>&#8632; Refresh</b> button re-reads
     everything; the page also refreshes itself every few seconds.</p>
+ <div class="ex"><b class="exb">Example</b>A healthy morning reads:
+  <b>Jobs Today 34 &#183; Success Rate 100% &#183; In Queue 1 &#183; Printers
+  Ready 4</b>, Print Hub Status card <b>Running &#183; HEALTHY</b> with the
+  <b>LAN</b> and <b>IPP</b> chips lit &#8212; if <b>Printers Ready</b> drops
+  to 0 the printer is off or the cable came out; switch it on and the
+  number comes back on its own.</div>
 
- <h3 id="tab-queue">3.2 Live Queue &#8212; what is printing right now</h3>
+ <h3 id="tab-queue">3.2 Live Queue &#8212; what is printing right now<button
+    class="slk" data-slug="queue">/docs/queue</button></h3>
  <p>Every job passes through here. The four counters on top are live:
     <b>Printing</b>, <b>Queued</b>, <b>Held</b> (waiting because the
     printer reports offline &#8212; they resume by themselves when the
@@ -198,8 +278,14 @@
       printable from History &#8594; Reprint.</li>
  </ul>
 @@SHOT:queue@@
+ <div class="ex"><b class="exb">Example</b>A row sits <b>Held</b> saying
+  <i>XP-80C Thermal is offline</i>: power the printer on, and the queue
+  releases the job by itself &#8212; or press the row's <b>Release</b>
+  button to send it at once. Nobody lost the job; nobody has to print
+  it again.</div>
 
- <h3 id="tab-printers">3.3 Printers &#8212; destinations &amp; defaults</h3>
+ <h3 id="tab-printers">3.3 Printers &#8212; destinations &amp; defaults<button
+    class="slk" data-slug="printers">/docs/printers</button></h3>
  <p>The <b>Print destination</b> card decides where jobs go when no rule
     and no per-job printer says otherwise:</p>
  <ul>
@@ -213,8 +299,8 @@
  <p>Every installed printer gets a card with its live state, the jobs
     counter, its <b>own queue URL on the hub port</b>
     (<code>ipp://&lt;ip&gt;:@@PORT@@/ipp/print/&lt;printer&gt;</code> &#8212;
-    other PCs add exactly THIS url as a network printer) and four
-    buttons:</p>
+    other PCs add exactly THIS url as a network printer, section 5) and
+    four buttons:</p>
  <ul>
   <li><b>Test Page</b> &#8212; prints a test page on that printer.</li>
   <li><b>Set Default</b> &#8212; makes it the OS default (Windows
@@ -230,9 +316,16 @@
     <b>LAN PC &#183; IPP</b>). It is manual-by-design: flip it on, press
     <b>&#8632; Re-scan</b> &#8212; nothing is probed in the background.</p>
 @@SHOT:printers@@
+ <div class="ex"><b class="exb">Example</b>Give another PC access to ONE
+  printer only: open its <b>Details</b> / read the URL chip on the card
+  &#8212; <code>ipp://192.168.1.10:9235/ipp/print/hp-laser-103-107-108</code>
+  &#8212; press <b>COPY</b>, then follow <b>/docs/windows-11</b> on that
+  PC and paste the URL in step 7. That PC prints on the laser and sees
+  nothing else.</div>
 
  <h3 id="d-hide">3.4 Hide printers &#8212; clean every list in one click
-   <span class="chip info" style="font-size:10px;vertical-align:2px">v3.5.17</span></h3>
+   <span class="chip info" style="font-size:10px;vertical-align:2px">v3.5.17</span><button
+   class="slk" data-slug="hide-printers">/docs/hide-printers</button></h3>
  <p>Windows ships virtual printers almost nobody prints on &#8212;
     OneNote, Fax, XPS Document Writer... They used to fill every
     picker. Press <b>Hide</b> on any printer card and it disappears:</p>
@@ -267,8 +360,15 @@
   the <code>printers</code> command marks hidden ones. The card re-renders
   only when the list really changes (v3.5.18) &#8212; no blinking while
   the console refreshes.</div>
+ <div class="ex"><b class="exb">Example</b>One press on <b>&#128683; Hide
+  common virtuals (PDF / XPS / OneNote / Fax)</b> and the grey card
+  lists <i>Microsoft Print to PDF, Microsoft XPS Document Writer,
+  OneNote (Desktop), Fax</i> &#8212; every picker in the office is clean;
+  the accounting rule that prints to <code>"OneNote (Desktop)"</code>
+  still works, and <b>Unhide</b> brings any of them back.</div>
 
- <h3 id="tab-rules">3.5 Rules &#8212; print automation, no code</h3>
+ <h3 id="tab-rules">3.5 Rules &#8212; print automation, no code<button
+    class="slk" data-slug="rules">/docs/rules</button></h3>
  <p>A rule says: <b>when a job from THIS kind of page arrives, print it
     on THAT printer with those options</b>. The editor dialog has three
     steps: <b>1. Match by</b> (URL pattern &#8212; glob like
@@ -283,8 +383,24 @@
     sites you actually print from. The <b>URL test box</b> (right) checks
     which rule wins for a given address before you trust it.</p>
 @@SHOT:rules@@
+ <div class="ex"><b class="exb">Example</b>Three rules that run a shop by
+  themselves (type them exactly like this in Match by):
+  <ol style="margin-top:6px">
+   <li><b>Lab reports &#8594; laser:</b> glob
+       <code>*://lab.example.org/report/*</code> &#8594; printer
+       <i>HP Laser 103 107 108</i>, 2 copies.</li>
+   <li><b>Invoices &#8594; PDF archive:</b> contains
+       <code>invoice</code> &#8594; printer <i>Microsoft Print to
+       PDF</i>.</li>
+   <li><b>Receipts &#8594; thermal:</b> contains <code>receipt</code>
+       &#8594; printer <i>XP-80C Thermal</i>, instant (<code>queue</code>
+       off).</li>
+  </ol>
+  Press the rule's <b>Test</b> with a real page address first &#8212;
+  the box tells you which rule wins.</div>
 
- <h3 id="tab-history">3.6 History &#8212; everything ever printed</h3>
+ <h3 id="tab-history">3.6 History &#8212; everything ever printed<button
+    class="slk" data-slug="history">/docs/history</button></h3>
  <p>Every job is remembered in the hub's database: time, title, printer,
     kind, status. The search box matches title / printer / #id; the two
     date boxes filter a range; <b>load last 100</b> pages through older
@@ -302,8 +418,15 @@
     one small bar, so the PDF gets the whole page. To print again: tick
     the row &#8594; Reprint.</p>
 @@SHOT:history@@
+ <div class="ex"><b class="exb">Example</b>The printer jammed on 40
+  delivery notes: search <code>Delivery</code> &#8594; tick the failed
+  rows &#8594; <b>&#8632; Reprint selected</b> &#8594; they print again
+  with the same settings &#8212; no re-uploading, no re-entering
+  anything. (Reprint is the ONLY way History prints; the View preview
+  is locked on purpose.)</div>
 
- <h3 id="d-lan">3.7 LAN Sharing &#8212; let other PCs and phones print</h3>
+ <h3 id="d-lan">3.7 LAN Sharing &#8212; let other PCs and phones print<button
+    class="slk" data-slug="lan-sharing">/docs/lan-sharing</button></h3>
  <p>Flip <b>LAN sharing ON</b> and this PC becomes the print server of
     your network. The LAN tab is one tidy list:</p>
  <ul>
@@ -327,6 +450,29 @@
       always allowed. <b>Test LAN</b> checks the Windows firewall rule
       and the port from the outside.</li>
  </ul>
+ <p><b>Three ways to connect a device &#8212; pick ONE per device:</b></p>
+ <div class="ways">
+  <a class="wcard" href="#d-install"><b>1. Another PC &#8212; the
+    2-minute invite</b><small>Open the invite link on that PC's browser;
+    it connects itself. Best for a work PC you also control.</small>
+    <code>LAN tab &#8594; Connect another PC &#8594; Copy invite link</code></a>
+  <a class="wcard" href="#d-ipp"><b>2. Any PC or phone &#8212; add it as
+    a NORMAL printer</b><small>Windows 11 / Windows 10 / macOS /
+    Ubuntu / Android / iPhone &#8212; illustrated click-by-click
+    walkthroughs live in section 5.</small><code>/docs/ipp &#183;
+    /docs/windows-11 &#183; /docs/android</code></a>
+  <a class="wcard" href="#d-send"><b>3. Any phone &#8212; the upload
+    portal (no setup)</b><small>Scan the QR, pick a file, Print it.
+    Nothing to install on the phone at all.</small><code>LAN tab &#8594;
+    Send portal (phones) &#8594; QR</code></a>
+ </div>
+ <div class="ex"><b class="exb">Example</b>Connect the office laptop in
+  2 minutes: LAN tab &#8594; <b>Connect another PC</b> &#8594; <b>Copy
+  invite link</b> &#8594; paste it in the laptop's browser &#8594; it
+  configures itself and this hub appears in its pickers. Prefer the
+  laptop to see this PC as a normal printer everywhere (Word, Excel,
+  not only the browser)? Follow <b>/docs/windows-11</b> &#8212; 8
+  illustrated clicks, done once.</div>
  <p><b>Console admin access:</b> the console itself opens on this PC and,
     by default (<code>ui_admin_mode: lan</code>), on devices of this PC's
     own network; trusted devices from other networks can be added in
@@ -336,7 +482,8 @@
     session lands in the audit trail (<code>ui.remote_admin</code>).</p>
 @@SHOT:lan@@
 
- <h3 id="d-install">3.8 Extension &#8212; the silent browser print</h3>
+ <h3 id="d-install">3.8 Extension &#8212; the silent browser print<button
+    class="slk" data-slug="extension">/docs/extension</button></h3>
  <p>The extension is what makes browser printing silent. Two ways to
     install:</p>
  <ul>
@@ -359,9 +506,15 @@
     extension auto-updates from the hub (the <b>Automatic extension
     updates</b> switch in this tab, ON by default).</p>
 @@SHOT:extension@@
+ <div class="ex"><b class="exb">Example</b>Ten staff PCs, one hub: press
+  <b>Install by policy</b> once on the hub PC, then on every staff PC
+  open Chrome &#8594; <code>chrome://policy</code> &#8594; <b>Reload
+  policy</b> &#8594; the AdvPrint Pro puzzle icon appears. When the hub
+  token is rotated later, the popup shows <b>Fix token</b> &#8212; one
+  press per PC, everything keeps printing.</div>
 
  <h3 id="d-power">3.9 Power Switches, Browser, Debug, Audit, Hub &amp;
-   Settings</h3>
+   Settings<button class="slk" data-slug="power-switches">/docs/power-switches</button></h3>
  <ul>
   <li><b>Power Switches</b> &#8212; the safety limits of silent printing:
       the page-triggered print rate limit (max jobs per tab per window),
@@ -386,13 +539,19 @@
       the receipts engine, and the maintenance actions (export /
       import config, factory reset).</li>
  </ul>
+ <div class="ex"><b class="exb">Example</b>A dashboard page that prints
+  4 slips at once trips the page rate limit (3 jobs / 10 s): Power
+  Switches &#8594; set <b>page rate max</b> to <code>5</code> &#8594;
+  save. The page prints all four; every other protection stays
+  unchanged.</div>
 </div>
 
 <!-- ============================================================ -->
 <h2 id="d-print">4. How printing works &#8212; queue modes and every
-  option</h2>
+  option<button class="slk" data-slug="printing-modes">/docs/printing-modes</button></h2>
 <div class="box">
- <h3>4.1 The two queue modes</h3>
+ <h3>4.1 The two queue modes<button class="slk" data-slug="printing-modes"
+    style="margin-left:6px">/docs/printing-modes</button></h3>
  <ul>
   <li><b>Queue mode ON</b> &#8212; jobs wait in order (FIFO), priority
       jobs (<code>priority: 1</code>) jump the line, and a job whose
@@ -405,8 +564,14 @@
       of being lost &#8212; nothing prints twice, the dedupe window
       merges identical repeats.</li>
  </ul>
+ <div class="ex"><b class="exb">Example</b>Counter sale at 12:00: the
+  receipt (thermal) and the invoice copy (laser) are sent in the same
+  second with <code>"queue": false</code> &#8212; both print NOW, side
+  by side. The laser is out of paper? Its job is held with a reason and
+  prints the moment paper is back &#8212; the receipt never waited for
+  it.</div>
  <h3 id="options">4.2 Every print option (API and rules send the same
-   fields)</h3>
+   fields)<button class="slk" data-slug="print-options">/docs/print-options</button></h3>
  <table>
   <tr><th>Option</th><th>Values</th><th>What it does</th></tr>
   <tr><td><code>printer</code></td><td>"" / exact name / group name</td>
@@ -445,7 +610,13 @@
   <tr><td><code>queue</code></td><td>true/false</td><td>false = instant
       (own thread)</td></tr>
  </table>
- <h3 id="quality">4.3 Quality presets &amp; DPI</h3>
+ <div class="ex"><b class="exb">Example</b>The nightly certificate batch:
+  <code>{"title":"Certificate - batch 7","printer":"HP Laser 103 107 108",
+  "copies":1,"paper_size":"A4","quality":"high","per_sheet":2,
+  "watermark_text":"ISSUED","run_at":"+5m"}</code> &#8212; two-per-sheet,
+  best quality, stamped, scheduled five minutes from now.</div>
+ <h3 id="quality">4.3 Quality presets &amp; DPI<button class="slk"
+    data-slug="quality">/docs/quality</button></h3>
  <p><b>draft</b> saves toner, <b>normal</b> is the everyday mode,
     <b>high</b> is best quality; a raw DPI string
     (<code>"300dpi"</code>, <code>"600"</code>, <code>"1200 dpi"</code>)
@@ -454,7 +625,8 @@
     stores <b>default print options</b> (copies, pages, n-up, quality
     and DPI, scale, margins, duplex, paper, orientation) that ride with
     EVERY job from that browser.</p>
- <h3>6.6 Multiple printers on one PC</h3>
+ <h3>6.6 Multiple printers on one PC<button class="slk" data-slug="printers"
+    style="margin-left:6px">/docs/printers</button></h3>
  <p>One PC serves EVERY printer at once: each installed printer keeps
     its own queue URL on the hub port (Printers tab &#8594; COPY
     button), rules route each kind of page to its printer, a job can
@@ -466,50 +638,299 @@
     passthrough) and the raw-mode field names
     (<code>lang=zpl</code> + <code>text</code> /
     <code>raw_base64</code>).</p>
+ <div class="ex"><b class="exb">Example</b>The classic shop trio on one
+  hub PC: laser for A4 invoices, thermal for receipts, PDF writer for
+  the archive &#8212; three printer cards, three URLs, three rules. Any
+  job can also name its printer directly and skip the rules.</div>
 </div>
 
 <!-- ============================================================ -->
-<h2 id="d-ipp">5. Other PCs &amp; phones &#8212; add this PC as a network
-  printer (IPP)</h2>
+<h2 id="d-ipp">5. Connect ANY PC or phone &#8212; step by step, with
+  screenshots<button class="slk" data-slug="ipp">/docs/ipp</button></h2>
 <div class="box">
- <p>Any device on the network can add this PC as a NORMAL printer &#8212;
-    with the built-in IPP support of the OS, no tools, no drivers from
-    us. Flip LAN sharing ON (or IP Printer mode), then:</p>
- <ul>
-  <li><b>Windows 10 / 11:</b> Settings &#8594; Bluetooth &amp; devices
-      &#8594; Printers &#8594; Add device &#8212; the hub appears by
-      itself (AirPrint-style). Or "Add manually" &#8594; "Add a printer
-      using an IP address or hostname" &#8594; Device type <b>IPP
-      Device</b> &#8594; paste
-      <code>http://&lt;ip&gt;:@@PORT@@/ipp/print</code> &#8594; Next
-      &#8212; Windows installs it with the built-in <b>IPP Class
-      Driver</b>.</li>
-  <li><b>macOS:</b> System Settings &#8594; Printers &#8212; appears in
-      the Bonjour list while mDNS is on.</li>
-  <li><b>iPhone / iPad:</b> Share &#8594; Print &#8212; the printer
-      appears while on the same Wi-Fi (AirPrint).</li>
-  <li><b>Android:</b> the Default Print Service finds it automatically;
-      manual add accepts the standard-port mirror
-      <code>ipp://&lt;ip&gt;:631/ipp/print</code> (or paste the
-      <code>ipp://</code> URI from the QR dialog).</li>
- </ul>
+ <p>Every device on your Wi-Fi can print through this PC like a normal
+    network printer &#8212; <b>no drivers from us, no install disk, no
+    cost</b>: Windows, macOS, Linux, Android and iPhone already speak
+    the standard printer language (IPP), so you only paste ONE address.
+    This section walks every device through the clicks, with a picture
+    of every screen. Pick your device:</p>
+ <div class="ways">
+  <a class="wcard" href="#ipp-win11"><b>Windows 11</b><small>8 clicks in
+    Settings &#8212; the built-in IPP Class Driver does the rest.</small>
+    <code>/docs/windows-11</code></a>
+  <a class="wcard" href="#ipp-win10"><b>Windows 10</b><small>The classic
+    "Add a printer using an IP address" wizard.</small>
+    <code>/docs/windows-10</code></a>
+  <a class="wcard" href="#ipp-mac"><b>macOS</b><small>Printers &amp;
+    Scanners &#8594; IP tab, protocol IPP.</small>
+    <code>/docs/macos</code></a>
+  <a class="wcard" href="#ipp-linux"><b>Ubuntu / Linux</b><small>Settings
+    &#8594; Printers &#8594; Add, or the CUPS web page.</small>
+    <code>/docs/linux</code></a>
+  <a class="wcard" href="#ipp-android"><b>Android</b><small>Default Print
+    Service &#8212; found automatically, or add by IP.</small>
+    <code>/docs/android</code></a>
+  <a class="wcard" href="#ipp-ios"><b>iPhone / iPad</b><small>AirPrint
+    &#8212; appears by itself, no address needed.</small>
+    <code>/docs/iphone</code></a>
+ </div>
+
+ <h3 id="ipp-find">5.0 Find your hub's printer address (one time)<button
+   class="slk" data-slug="ipp">/docs/ipp</button></h3>
+ <div class="step"><div class="n">1</div><div>On THIS PC (the one running
+   the hub), open the console &#8594; <b>Printers</b> tab. Every printer
+   card shows its <b>queue URL</b> &#8212; this is the address other
+   devices will add.</div></div>
+ <div class="step"><div class="n">2</div><div>Press <b>COPY</b> on the
+   chip to get the exact string (no typing mistakes), or press the
+   <b>QR</b> button to show it as a code you can scan with a
+   phone.</div></div>
+ <div class="step"><div class="n">3</div><div>Prefer the base URL (every
+   job goes to the <b>Print destination</b>)? LAN tab &#8594;
+   <b>Network printer (IPP)</b> row &#8594; <b>Copy printer URL</b>.
+   Make sure <b>LAN sharing</b> (or at least IP Printer mode) is ON
+   first &#8212; the chip must say <b>ACTIVE / READY</b>.</div></div>
+@@SHOT:printer_url@@
+@@SHOT:qr_ipp@@
+ <div class="ex"><b class="exb">Example</b>The addresses on THIS hub look
+  like (your numbers differ &#8212; always COPY the real one):
+  <table style="margin-top:8px">
+   <tr><th>You want</th><th>Address to copy</th></tr>
+   <tr><td>The Print destination (one printer for everyone)</td>
+       <td><code>ipp://192.168.1.10:9235/ipp/print</code></td></tr>
+   <tr><td>One specific printer</td>
+       <td><code>ipp://192.168.1.10:9235/ipp/print/hp-laser-103-107-108</code></td></tr>
+   <tr><td>Android manual add (standard port)</td>
+       <td><code>ipp://192.168.1.10:631/ipp/print</code></td></tr>
+  </table></div>
+ <div class="tip"><b>Windows paste form:</b> Windows' add-printer box
+  wants the <code>http://</code> form of the same address:
+  <code>http://192.168.1.10:9235/ipp/print</code>. Both work &#8212; the
+  COPY chip shows the <code>ipp://</code> form, the QR tile caption
+  shows the <code>http://</code> form.</div>
+
+ <h3 id="ipp-win11">5.1 Windows 11 &#8212; connect in 8 clicks<button
+   class="slk" data-slug="windows-11">/docs/windows-11</button></h3>
+ <div class="step"><div class="n">1</div><div>Press the <b>Start</b>
+   button and open <b>Settings</b> (the gear icon).</div></div>
+ <div class="step"><div class="n">2</div><div>In the left menu choose
+   <b>Bluetooth &amp; devices</b>, then <b>Printers &amp;
+   scanners</b>.</div></div>
+ <div class="step"><div class="n">3</div><div>Press <b>Add device</b>
+   (the blue button next to "Add a printer or scanner"). Wait a few
+   seconds &#8212; while <b>mDNS / AirPrint discovery</b> is ON on the
+   hub, "AdvPrint Pro" often appears in the list by itself: press it,
+   press <b>Add device</b>, and you are DONE (skip to step 8).</div></div>
+ <div class="step"><div class="n">4</div><div>Not appearing? Press
+   <b>Add manually</b> (or "The printer that I want isn't listed") &#8212;
+   the small button that appears under the list while Windows is
+   searching.</div></div>
+ <div class="step"><div class="n">5</div><div>In the dialog choose
+   <b>"Add a printer using an IP address or hostname"</b> and press
+   <b>Next</b>.</div></div>
+ <div class="step"><div class="n">6</div><div>Device type:
+   <b>IPP Device</b>. In the address field paste the hub URL in the
+   <code>http://</code> form
+   (<code>http://192.168.1.10:9235/ipp/print</code> &#8212; YOUR copy
+   from step 5.0). Leave "Query the printer..." ticked. Press
+   <b>Next</b>.</div></div>
+ <div class="step"><div class="n">7</div><div>Windows installs it with
+   its own <b>built-in IPP Class Driver</b> &#8212; no download, no
+   disk. Give it a name you recognize (for example
+   <i>Office hub &#8212; laser</i>).</div></div>
+ <div class="step"><div class="n">8</div><div>Press
+   <b>&#128424; Print a test page</b>. Done &#8212; every Windows app
+   (Word, Excel, the browser) now shows this printer in its normal
+   print dialog.</div></div>
+@@SHOT:win11_add@@
+@@SHOT:win11_ipp@@
+ <div class="ex"><b class="exb">Example</b>The values from a real
+  connect: <b>Device type</b> <code>IPP Device</code> &#183;
+  <b>URL</b> <code>http://192.168.1.10:9235/ipp/print</code> &#183;
+  <b>Driver</b> <i>Microsoft IPP Class Driver</i> (chosen by Windows
+  itself) &#183; <b>Name</b> <i>Office hub &#8212; laser</i>. The test
+  page arrives on the hub's Print destination and appears in the hub's
+  History like any other job.</div>
+ <div class="tip"><b>Nothing found / test page never arrives?</b> Work
+  through the connect checklist in
+  <a href="#ipp-queues" style="color:var(--blue)">5.7</a>: same Wi-Fi,
+  LAN sharing ON, Allowed IPs, firewall (<b>Test LAN</b> button on the
+  LAN tab), and the URL copied exactly.</div>
+
+ <h3 id="ipp-win10">5.2 Windows 10 &#8212; the classic wizard<button
+   class="slk" data-slug="windows-10">/docs/windows-10</button></h3>
+ <div class="step"><div class="n">1</div><div>Press <b>Start</b> &#8594;
+   <b>Settings</b> (gear) &#8594; <b>Devices</b> &#8594;
+   <b>Printers &amp; scanners</b>.</div></div>
+ <div class="step"><div class="n">2</div><div>Scroll down and press
+   <b>Add a printer or scanner</b>. Give Windows ~15 seconds.</div></div>
+ <div class="step"><div class="n">3</div><div>If the hub does not appear,
+   the line <b>"The printer that I want isn't listed"</b> appears under
+   the spinner &#8212; press it.</div></div>
+ <div class="step"><div class="n">4</div><div>Select <b>"Add a printer
+   using an IP address or hostname"</b> &#8594; <b>Next</b>.</div></div>
+ <div class="step"><div class="n">5</div><div>Device type: <b>IPP
+   Device</b>; paste <code>http://192.168.1.10:9235/ipp/print</code>
+   (your copy) &#8594; <b>Next</b>. Windows installs the built-in
+   <b>IPP Class Driver</b> and offers the test page.</div></div>
+@@SHOT:win10_ipp@@
+ <div class="ex"><b class="exb">Example</b>Windows 10 field-by-field:
+  <b>Device type</b> <code>IPP Device</code> &#183; <b>Hostname or IP
+  address</b> <code>http://192.168.1.10:9235/ipp/print</code> (paste the
+  whole http URL, not just the IP) &#183; <b>Port name</b> can stay as
+  Windows suggests &#183; tick <b>Query the printer</b> &#8594;
+  Next.</div>
+
+ <h3 id="ipp-mac">5.3 macOS &#8212; Printers &amp; Scanners, IP tab<button
+   class="slk" data-slug="macos">/docs/macos</button></h3>
+ <div class="step"><div class="n">1</div><div>Apple menu (&#63743;)
+   &#8594; <b>System Settings</b> (older macOS: System
+   Preferences).</div></div>
+ <div class="step"><div class="n">2</div><div>Scroll to <b>Printers &amp;
+   Scanners</b> &#8594; press <b>Add Printer, Scanner, or Fax...</b>
+   (or the <b>Add</b> button under the printer list).</div></div>
+ <div class="step"><div class="n">3</div><div>While <b>mDNS</b> is ON the
+   hub already appears in the <b>Default</b> list &#8212; select it and
+   press Add. Manual way: open the <b>IP</b> tab.</div></div>
+ <div class="step"><div class="n">4</div><div>Fill the IP tab:
+   <b>Protocol</b> <code>IPP</code> &#183; <b>Address</b>
+   <code>192.168.1.10:9235</code> &#183; <b>Queue</b>
+   <code>ipp/print</code> &#183; <b>Name</b> anything
+   (<i>Office hub</i>) &#183; <b>Use</b> <i>Generic PostScript
+   Printer</i> or <i>AirPrint</i>.</div></div>
+ <div class="step"><div class="n">5</div><div>Press <b>Add</b>, print a
+   test page from any app. Done.</div></div>
+@@SHOT:mac_add@@
+ <div class="ex"><b class="exb">Example</b>macOS field-by-field:
+  Protocol <code>IPP</code> &#183; Address
+  <code>192.168.1.10:9235</code> (IP and port together, no http) &#183;
+  Queue <code>ipp/print</code> (the path only). For one specific
+  printer the Queue is <code>ipp/print/hp-laser-103-107-108</code>.</div>
+
+ <h3 id="ipp-linux">5.4 Ubuntu / Linux &#8212; Settings or CUPS<button
+   class="slk" data-slug="linux">/docs/linux</button></h3>
+ <div class="step"><div class="n">1</div><div><b>The easy way (Ubuntu /
+   GNOME):</b> open <b>Settings</b> &#8594; <b>Printers</b> &#8594;
+   <b>Add Printer...</b> (unlock with your password if asked).</div></div>
+ <div class="step"><div class="n">2</div><div>The hub appears in the
+   device list while mDNS is ON &#8212; select it &#8594; Add. Manual:
+   choose <b>"Enter device URI"</b> (or expand "Other") and paste
+   <code>ipp://192.168.1.10:9235/ipp/print</code> &#8594; continue
+   &#8594; pick <b>Generic</b> / driverless &#8594; Add.</div></div>
+ <div class="step"><div class="n">3</div><div><b>Any other distro
+   (CUPS web):</b> open <code>http://localhost:631</code> in the browser
+   &#8594; <b>Administration</b> tab &#8594; <b>Add Printer</b> &#8594;
+   log in as an admin user &#8594; in the connections list choose
+   <b>Internet Printing Protocol (ipp)</b> or paste the same
+   <code>ipp://</code> URI &#8594; follow the wizard (name, Generic
+   driver) &#8594; <b>Add Printer</b>.</div></div>
+@@SHOT:ubuntu_add@@
+ <div class="ex"><b class="exb">Example</b>CUPS command-line fans get the
+  same result in one line:
+  <code>lpadmin -p office-hub -E -v ipp://192.168.1.10:9235/ipp/print -m everywhere</code>
+  &#8212; then <code>lp -d office-hub file.pdf</code> prints through the
+  hub like any local job.</div>
+
+ <h3 id="ipp-android">5.5 Android &#8212; Default Print Service<button
+   class="slk" data-slug="android">/docs/android</button></h3>
+ <div class="step"><div class="n">1</div><div>Make sure the phone is on
+   the <b>same Wi-Fi</b> as the hub. Turn the print service on:
+   <b>Settings</b> &#8594; <b>Connected devices</b> &#8594;
+   <b>Connection preferences</b> &#8594; <b>Printing</b> &#8594;
+   <b>Default Print Service</b> &#8594; ON (many phones name it
+   <i>Mopria Print Service</i> &#8212; same steps).</div></div>
+ <div class="step"><div class="n">2</div><div><b>The one-tap way:</b> in
+   Chrome open any page &#8594; menu <b>&#8942;</b> &#8594;
+   <b>Share...</b> &#8594; <b>Print</b> (or just Ctrl-less print from
+   any app with a Print item). The printer list fills by itself &#8212;
+   "AdvPrint Pro" appears while mDNS is ON. Tap it and press
+   <b>Print</b>.</div></div>
+ <div class="step"><div class="n">3</div><div><b>The manual way (add by
+   IP):</b> Settings &#8594; Printing &#8594; <b>Default Print
+   Service</b> &#8594; menu <b>&#8942;</b> &#8594; <b>Add printer</b>
+   &#8594; <b>Add by IP address</b> &#8594; type the host and port from
+   the QR dialog (host <code>192.168.1.10</code>, port
+   <code>631</code>), or paste the whole
+   <code>ipp://192.168.1.10:631/ipp/print</code> URI. Save &#8212; the
+   printer stays in the list for every app.</div></div>
+@@SHOT:android_print@@
+ <div class="ex"><b class="exb">Example</b>Manual add, field-by-field:
+  <b>Host</b> <code>192.168.1.10</code> &#183; <b>Port</b>
+  <code>631</code> &#183; <b>Path</b> <code>/ipp/print</code> &#8212;
+  or paste the complete URI the QR dialog shows
+  (<code>ipp://192.168.1.10:631/ipp/print</code>). Android accepts the
+  <code>ipp://</code> scheme exactly as printed on the hub's QR
+  tile.</div>
+ <div class="tip"><b>Printing photos or PDFs from the gallery:</b> open
+  the file &#8594; Share &#8594; Print &#8594; the same printer appears.
+  No app install, no account &#8212; the print service is already part
+  of Android.</div>
+
+ <h3 id="ipp-ios">5.6 iPhone / iPad &#8212; AirPrint, zero setup<button
+   class="slk" data-slug="iphone">/docs/iphone</button></h3>
+ <div class="step"><div class="n">1</div><div>Join the <b>same Wi-Fi</b>
+   as the hub.</div></div>
+ <div class="step"><div class="n">2</div><div>Open anything printable
+   (Photos, Files, Safari, Mail) &#8594; <b>Share</b>
+   (&#8599;) &#8594; scroll to <b>Print</b>.</div></div>
+ <div class="step"><div class="n">3</div><div>On the Printer line tap
+   <b>Select Printer</b> &#8212; "AdvPrint Pro" appears by itself while
+   <b>AirPrint / mDNS discovery</b> is ON on the hub. Tap it, pick
+   copies, press <b>Print</b>. No address to type, nothing to
+   install.</div></div>
+@@SHOT:ios_airprint@@
+ <div class="ex"><b class="exb">Example</b>Ward rounds: the nurse opens
+  the patient PDF in Files &#8594; Share &#8594; Print &#8594; selects
+  <i>AdvPrint Pro</i> &#8594; Print &#8594; the sheet feeds on the
+  clinic laser two rooms away, and the hub's History records the
+  job.</div>
+
+ <h3 id="ipp-queues">5.7 One queue per printer, RAW 9100 &amp; the connect
+   checklist<button class="slk" data-slug="per-printer-queues">/docs/per-printer-queues</button></h3>
  <p><b>One queue per printer:</b> the base URL
     (<code>ipp://&lt;ip&gt;:@@PORT@@/ipp/print</code>) prints to the
     Print destination; add the printer slug to target one printer
     directly &#8212; e.g.
     <code>ipp://&lt;ip&gt;:@@PORT@@/ipp/print/hp-laser-103-107-108</code>.
-    The exact URL for each printer sits on its card (COPY button) in the
-    Printers tab. <b>Hidden printers are not advertised</b>: they get no
-    Bonjour announcement, no queue URL in any list, and their queue name
-    stops resolving &#8212; only the exact-name API path still reaches
-    them. RAW / JetDirect fans: add a <b>Standard TCP/IP port</b>, IP
+    The exact URL for each printer sits on its card (<b>COPY</b>
+    button) in the Printers tab, so each connected PC can get its own
+    queue.</p>
+ <p><b>RAW / JetDirect fans:</b> add a <b>Standard TCP/IP port</b>, IP
     <code>&lt;ip&gt;</code>, port <code>9100</code>, device type
     <b>Generic Network Card</b> &#8212; RAW printing lands on the same
     destination.</p>
+ <p><b>Hidden printers are not advertised</b> (v3.5.17): a printer
+    hidden with the Hide button gets no Bonjour announcement, no queue
+    URL in any list, and its queue name stops resolving &#8212; only
+    the exact-name API path still reaches it.</p>
+ <div class="ex"><b class="exb">Example</b>The reception PC gets the
+  thermal queue (<code>.../ipp/print/xp-80c-thermal</code>), the office
+  PC the laser queue, the manager's laptop the base URL &#8212; three
+  devices, three queues, one hub, one port.</div>
+ <div class="warn"><b>The connect checklist &#8212; the device finds
+  nothing:</b>
+  <ol style="margin-top:6px">
+   <li><b>Same network?</b> The device must be on the same Wi-Fi / LAN
+       as the hub PC (guest Wi-Fi is a different network!).</li>
+   <li><b>LAN sharing ON?</b> LAN tab &#8594; the big switch ON, the
+       IPP chip says <b>ACTIVE / READY</b>.</li>
+   <li><b>Allowed IPs</b> contain the device (<code>*</code> for the
+       whole network is the easiest start).</li>
+   <li><b>Firewall:</b> LAN tab &#8594; <b>Test LAN</b> &#8212; it
+       checks the Windows rule and the port from the outside and fixes
+       what is missing.</li>
+   <li><b>URL copied exactly?</b> No spaces, the port included &#8212;
+       COPY on the card beats typing.</li>
+   <li><b>Windows can't reach it at all?</b> Try
+       <code>http://&lt;ip&gt;:@@PORT@@/health</code> in that device's
+       browser (token not needed to see the error) &#8212; if even that
+       fails, it is network / firewall, not printing.</li>
+  </ol></div>
 </div>
 
 <!-- ============================================================ -->
-<h2 id="d-send">6. Print from any phone &#8212; the send portal</h2>
+<h2 id="d-send">6. Print from any phone &#8212; the send portal<button
+   class="slk" data-slug="send-portal">/docs/send-portal</button></h2>
 <div class="box">
  <p>No app, no account: LAN tab &#8594; <b>Copy send URL</b> (or scan the
     QR) &#8594; open it on the phone &#8594; choose a PDF / image &#8594;
@@ -518,10 +939,17 @@
     carries the token, so the phone needs nothing else. 100% local
     &#8212; the file never leaves your network.</p>
 @@SHOT:send@@
+ <div class="ex"><b class="exb">Example</b>The reception tablet: the send
+  link is saved as a bookmark
+  (<code>http://192.168.1.10:9235/send?token=...</code>). A customer
+  hands over a document &#8594; open the bookmark &#8594; pick the PDF
+  &#8594; Print it &#8594; the paper arrives. ( IPP connects the whole
+  device once &#8212; the portal prints a single file on demand.)</div>
 </div>
 
 <!-- ============================================================ -->
-<h2 id="d-security">7. Tokens, Allowed IPs &amp; privacy</h2>
+<h2 id="d-security">7. Tokens, Allowed IPs &amp; privacy<button class="slk"
+   data-slug="security">/docs/security</button></h2>
 <div class="box">
  <ul>
   <li><b>The hub token</b> protects every print call
@@ -542,10 +970,16 @@
       only way to paper from History is the deliberate Reprint
       button.</li>
  </ul>
+ <div class="ex"><b class="exb">Example</b>Lock the ward down to two
+  PCs: Allowed IPs = <code>10.26.94.100</code>,
+  <code>10.26.94.101</code> &#8212; every other device on the floor is
+  refused before it even reaches the print API; the two allowed PCs
+  print as usual.</div>
 </div>
 
 <!-- ============================================================ -->
-<h2 id="d-trouble">8. Nothing prints? &#8212; troubleshooting</h2>
+<h2 id="d-trouble">8. Nothing prints? &#8212; troubleshooting<button
+   class="slk" data-slug="troubleshooting">/docs/troubleshooting</button></h2>
 <div class="box">
  <ul>
   <li><b>Check the obvious first:</b> tray icon present? Dashboard shows
@@ -565,6 +999,10 @@
       (<code>*</code> for the whole network), the Windows firewall rule
       must exist (LAN tab &#8594; Test LAN), and their side must carry
       the token.</li>
+  <li><b>Other device can't CONNECT:</b> work through the checklist in
+      <a href="#ipp-queues" style="color:var(--blue)">5.7</a> &#8212;
+      same network, LAN sharing ON, Allowed IPs, firewall, exact
+      URL.</li>
   <li><b>Hidden printer "missing" from a picker:</b> that is the
       feature &#8212; Unhide it (grey card) or print by exact name from
       a rule / the API.</li>
@@ -573,11 +1011,16 @@
       watch the live log; <code>/debug/report</code> bundles everything
       for support.</li>
  </ul>
+ <div class="ex"><b class="exb">Example</b>"The office laptop stopped
+  printing after the router changed": the laptop's IP moved out of the
+  Allowed-IPs pattern. LAN tab &#8594; Allowed IPs &#8594; update the
+  range (<code>10.26.96.*</code>) &#8594; save &#8594; the laptop prints
+  again, nothing else touched.</div>
 </div>
 
 <!-- ============================================================ -->
 <h2 id="d-api"><span id="devapi"></span>9. Developer API &#8212; print
-  from code</h2>
+  from code<button class="slk" data-slug="api">/docs/api</button></h2>
 <div class="box">
  <p><b>Two doors, one pipeline</b> &#8212; a job from JavaScript and a job
     from curl land in the same queue, History and audit.</p>
@@ -669,11 +1112,16 @@ await window.advprint.print({            // the full form
   <tr><td><code>/ui</code></td><td>console (admin-gated)</td>
       <td>token</td></tr>
   <tr><td><code>/docs</code></td><td>this guide</td><td>token</td></tr>
+  <tr><td><code>/docs/&lt;section&gt;</code> &#183;
+      <code>/content/&lt;section&gt;</code></td><td>one section of the
+      guide at its own address (e.g. <code>/docs/windows-11</code>,
+      <code>/content/rules</code>)</td><td>token</td></tr>
  </table>
 </div>
 
 <!-- ============================================================ -->
-<h2 id="files">10. Files, folders &amp; endpoints</h2>
+<h2 id="files">10. Files, folders &amp; endpoints<button class="slk"
+   data-slug="files">/docs/files</button></h2>
 <div class="box">
  <ul>
   <li><b>Config</b>: <code>@@CFGPATH@@</code> &#8212; token, port,
@@ -688,13 +1136,32 @@ await window.advprint.print({            // the full form
       (<code>hub\advprint.py</code>) with the console and THIS guide
       embedded &#8212; that is why the guide is always current.</li>
  </ul>
+ <div class="ex"><b class="exb">Example</b>Move the hub to the new PC:
+  old PC &#8594; Settings &#8594; <b>Export config</b> (one file); new
+  PC &#8594; install AdvPrint Pro &#8594; Settings &#8594; <b>Import
+  config</b> &#8594; token, rules, printers and history settings are
+  back in one step.</div>
 </div>
 
 <!-- ============================================================ -->
 <h2 id="d-notes">11. Release notes &#8212; what changed in
-  <span class="mono">@@VERSION@@</span></h2>
+  <span class="mono">@@VERSION@@</span><button class="slk"
+  data-slug="release-notes">/docs/release-notes</button></h2>
 <div class="box">
  <ul>
+  <li><b>EVERY guide section got its own address</b> (v3.5.18):
+      <code>/docs/lan-sharing</code>, <code>/docs/windows-11</code>,
+      <code>/docs/android</code>, <code>/docs/rules</code>... &#8212;
+      copy one address and it opens exactly that walkthrough (the same
+      pages also answer under <code>/content/&lt;slug&gt;</code>); every
+      heading carries a copy-link chip and the table of contents is a
+      grid of address cards.</li>
+  <li><b>The connect walkthrough</b> (v3.5.18): section 5 now walks
+      Windows 11, Windows 10, macOS, Ubuntu/Linux, Android and
+      iPhone/iPad through the clicks with a picture of every screen
+      (real hub screenshots for WHERE the printer URL lives, illustrated
+      OS dialogs for each platform) + a worked example on every section
+      &#8212; written so a non-technical user can follow it alone.</li>
   <li><b>The grey Hidden-printers card stopped blinking</b> (v3.5.18):
       it re-renders only when the hidden list really changes &#8212;
       unchanged rows never touch the page.</li>
@@ -717,6 +1184,38 @@ await window.advprint.print({            // the full form
 
 <footer>AdvPrint Pro @@VERSION@@ &#183; by Bit Dream IT &#183; MIT license
  &#183; 100% local - no cloud, no tracking &#183; this page is served by
- your own hub</footer>
-</main>
+ your own hub &#183; every section: /docs/&lt;name&gt;</footer>
+<script>
+(function(){
+  var qs=new URLSearchParams(location.search);
+  var tok=qs.get("token")||"";
+  var ORIGIN=(location.protocol==="http:"||location.protocol==="https:")
+    ?location.origin:"http://127.0.0.1:@@PORT@@";
+  function link(slug){return ORIGIN+"/docs/"+slug+
+    (tok?"?token="+encodeURIComponent(tok):"");}
+  var els=document.querySelectorAll("[data-slug]");
+  for(var i=0;i<els.length;i++){(function(el){
+    var slug=el.getAttribute("data-slug");
+    if(el.tagName==="A"){
+      if(location.protocol==="http:"||
+         location.protocol==="https:"){
+        el.setAttribute("href",link(slug));
+      }
+      return;
+    }
+    el.setAttribute("title","Click to copy this section's own address");
+    el.addEventListener("click",function(){
+      var u=link(slug);
+      var done=function(){el.classList.add("copied");
+        setTimeout(function(){el.classList.remove("copied");},1400);};
+      try{
+        if(navigator.clipboard&&navigator.clipboard.writeText){
+          navigator.clipboard.writeText(u).then(done,function(){
+            window.prompt("Copy this section address:",u);});
+        }else{window.prompt("Copy this section address:",u);}
+      }catch(e){window.prompt("Copy this section address:",u);}
+    });
+  })(els[i]);}
+})();
+</script>
 </body></html>

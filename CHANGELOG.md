@@ -3,6 +3,17 @@ by Bit Dream IT - Innovative Healthcare Solutions
 
 ## v3.5.18 - NO-BLINK HIDDEN CARD + COMPACT LOCKED PREVIEW + THE GUIDE REBUILT INSIDE THE PRODUCT (2026-11-28)
 
+### Follow-up (same release): guide addresses + the connect walkthrough
+
+- Every guide section has its own address: /docs/<slug> and the
+  /content/<slug> alias open the guide scrolled to that section; copy
+  chips on every heading; the TOC is a grid of address cards; mistyped
+  slugs get a friendly address list.
+- The LAN Sharing / IPP part is now a click-by-click CONNECT course for
+  non-technical users: Windows 11, Windows 10, macOS, Ubuntu/Linux,
+  Android, iPhone - illustrated dialogs, real hub screenshots showing
+  where the printer URL lives, a worked example on every section.
+
 The owner ordered: the grey Hidden-printers card "blink every time,
 it bad no need this"; the locked History preview should "reduce it
 direct info show on title ... so reduce area"; the old

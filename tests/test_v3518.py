@@ -276,9 +276,11 @@ GUIDE_REQUIRED_IDS = ["d-quick", "d-install", "d-print", "d-lan",
 
 def test_v3518_docs_rebuilt_with_screenshots():
     docs = advprint.DOCS_HTML
-    # nine REAL screenshots inline (data URIs, lazy-loaded figures)
-    assert docs.count("data:image/jpeg;base64,") == 9
-    assert docs.count('<figure class="shot">') == 9
+    # eighteen REAL screenshots / illustrated dialogs inline (data URIs,
+    # lazy-loaded figures): 9 console captures + the printer URL chip +
+    # the IPP QR dialog + 7 OS connect walkthroughs (v3.5.18 follow-up)
+    assert docs.count("data:image/jpeg;base64,") == 18
+    assert docs.count('<figure class="shot">') == 18
     # the header says the guide lives inside the hub, rebuilt each time
     assert "lives INSIDE your hub" in docs
     assert "rebuilt with EVERY release" in docs
@@ -352,7 +354,7 @@ def test_v3518_repo_guide_file_regenerated():
     p = os.path.join(ROOT, "docs", "AdvPrint-Pro-Full-Guide.html")
     t = io.open(p, encoding="utf-8").read()
     assert "3.5.18" in t
-    assert t.count("data:image/jpeg;base64,") == 9
+    assert t.count("data:image/jpeg;base64,") == 18
     assert "rebuilt with EVERY release" in docs_marker()
     assert "@@VERSION@@" not in t and "@@PORT@@" not in t
     assert 'href="#devapi"' in t
@@ -415,3 +417,139 @@ def test_v3518_release_docs_updated():
     rn = io.open(os.path.join(ROOT, "docs", "RELEASE-NOTES-v3.5.18.md"),
                  encoding="utf-8").read()
     assert "GUIDE REBUILT INSIDE THE PRODUCT" in rn
+
+
+# ============================================================
+# 7. v3.5.18 follow-up: EVERY section has its own address
+#    (/docs/<slug> + /content/<slug>) and the LAN Sharing part grew
+#    the step-by-step CONNECT walkthrough (Windows / macOS / Linux /
+#    Android / iPhone) with a worked example on every section.
+# ============================================================
+
+def test_v3518_docs_slug_map():
+    slugs = advprint.DOCS_SLUGS
+    for slug, anchor in (("what-is", "start"),
+                         ("lan-sharing", "d-lan"),
+                         ("windows-11", "ipp-win11"),
+                         ("windows-10", "ipp-win10"),
+                         ("macos", "ipp-mac"),
+                         ("linux", "ipp-linux"),
+                         ("android", "ipp-android"),
+                         ("iphone", "ipp-ios"),
+                         ("rules", "tab-rules"),
+                         ("quick-start", "d-quick"),
+                         ("api", "d-api")):
+        assert slugs.get(slug) == anchor, slug
+    # the raw element ids stay valid slugs (old #anchor links keep
+    # working)
+    assert "d-lan" in advprint.DOCS_IDS
+    assert "tab-rules" in advprint.DOCS_IDS
+
+
+def test_v3518_docs_section_addresses_surface():
+    docs = advprint.DOCS_HTML
+    # the table of contents is a grid of address cards
+    assert "tocgrid" in docs and "tocard" in docs
+    assert "/docs/what-is" in docs and "/docs/quick-start" in docs
+    assert "/docs/lan-sharing" in docs and "/docs/ipp" in docs
+    # every heading carries its copy-link chip (data-slug buttons)
+    for slug in ("what-is", "quick-start", "console", "dashboard",
+                 "queue", "printers", "hide-printers", "rules",
+                 "history", "lan-sharing", "extension", "printing-modes",
+                 "ipp", "windows-11", "windows-10", "macos", "linux",
+                 "android", "iphone", "per-printer-queues",
+                 "send-portal", "security", "troubleshooting", "api",
+                 "files", "release-notes"):
+        assert 'data-slug="%s"' % slug in docs, slug
+    # the /content/<slug> alias is documented
+    assert "/content/" in docs
+    # the header announces the address idea with a real example
+    assert "http://127.0.0.1:@@PORT@@/docs/windows-11" in docs
+    # a worked EXAMPLE box on every section
+    assert docs.count('class="ex"') >= 14
+
+
+def test_v3518_connect_walkthrough_content():
+    docs = advprint.DOCS_HTML
+    # 5.0 - WHERE the address lives (real hub screenshots)
+    assert 'id="ipp-find"' in docs
+    assert "COPY" in docs and "QR" in docs
+    # 5.1 Windows 11 - click-by-click + the built-in driver
+    assert 'id="ipp-win11"' in docs
+    assert "Bluetooth &amp; devices" in docs
+    assert "Printers &amp; scanners" in docs
+    assert "Add manually" in docs
+    assert "IPP Device" in docs
+    assert "Microsoft IPP Class Driver" in docs
+    assert "http://192.168.1.10:9235/ipp/print" in docs
+    # 5.2 Windows 10
+    assert 'id="ipp-win10"' in docs
+    assert "The printer that I want isn't listed" in docs
+    # 5.3 macOS
+    assert 'id="ipp-mac"' in docs
+    assert "Printers &amp; Scanners" in docs and "Protocol" in docs
+    assert "192.168.1.10:9235" in docs and "ipp/print" in docs
+    # 5.4 Ubuntu / Linux (GNOME + CUPS web)
+    assert 'id="ipp-linux"' in docs
+    assert "Enter device URI" in docs
+    assert "localhost:631" in docs
+    # 5.5 Android - Default Print Service + add by IP
+    assert 'id="ipp-android"' in docs
+    assert "Default Print Service" in docs
+    assert "Add by IP address" in docs
+    assert "ipp://192.168.1.10:631/ipp/print" in docs
+    # 5.6 iPhone / iPad - AirPrint, zero setup
+    assert 'id="ipp-ios"' in docs
+    assert "AirPrint" in docs and "Select Printer" in docs
+    # 5.7 one queue per printer + RAW + the connect checklist
+    assert 'id="ipp-queues"' in docs
+    assert "/ipp/print/hp-laser-103-107-108" in docs
+    assert "Standard TCP/IP port" in docs and "9100" in docs
+    assert "connect checklist" in docs.lower()
+    assert "Hidden printers are not advertised" in docs
+
+
+def test_v3518_docs_deep_link_routes(hub):
+    # /docs/<slug> serves the SAME guide, scrolled + flashed to the
+    # section, with the server tokens replaced
+    code, d = hub.get("/docs/lan-sharing")
+    assert code == 200
+    body = (d.decode("utf-8", "replace") if isinstance(d, bytes) else d)
+    assert 'id="d-lan"' in body
+    assert "doc-flash" in body               # the scroll+flash jump
+    assert "ipp-win11" in body               # same guide (full page)
+    # the /content/<slug> alias answers the same page
+    code2, d2 = hub.get("/content/windows-11")
+    assert code2 == 200
+    b2 = (d2.decode("utf-8", "replace") if isinstance(d2, bytes) else d2)
+    assert 'id="ipp-win11"' in b2 and "IPP Device" in b2
+    # every documented slug route resolves
+    for slug in ("windows-10", "macos", "linux", "android", "iphone",
+                 "ipp", "rules", "quick-start", "api", "troubleshooting"):
+        c, _ = hub.get("/docs/%s" % slug)
+        assert c == 200, slug
+    # the raw element ids work as slugs too
+    c, _ = hub.get("/docs/tab-rules")
+    assert c == 200
+    c2, _ = hub.get("/content/rules")
+    assert c2 == 200
+
+
+def test_v3518_docs_deep_link_404_is_friendly(hub):
+    code, d = hub.get("/docs/not-a-real-section")
+    assert code == 404
+    body = (d.decode("utf-8", "replace") if isinstance(d, bytes) else d)
+    assert "no such guide section" in body.lower()
+    assert "not-a-real-section" in body
+    # the friendly page lists the valid addresses
+    assert "/docs/lan-sharing" in body
+    assert "/docs/windows-11" in body
+    assert advprint.VERSION in body
+
+
+def test_v3518_docs_deep_link_auth(hub):
+    # deep links follow the SAME token rule as /docs
+    code, d = hub.get("/docs/lan-sharing", token="wrong-token")
+    assert code == 401 and d.get("ok") is False
+    code2, d2 = hub.get("/content/rules", token="wrong-token")
+    assert code2 == 401 and d2.get("ok") is False

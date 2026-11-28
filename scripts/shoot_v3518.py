@@ -162,6 +162,21 @@ def main():
         if card:
             card.scroll_into_view_if_needed(); pg.wait_for_timeout(350)
             card.screenshot(path=OUT + "/hidden.png")
+        # v3.5.18 follow-up: WHERE the printer URL lives - the first
+        # printer card with its queue-URL chip + COPY button
+        pcard = pg.query_selector("#p-printers .pgrid .pcard")
+        if pcard:
+            pcard.scroll_into_view_if_needed(); pg.wait_for_timeout(350)
+            pcard.screenshot(path=OUT + "/printer_url.png")
+        # and the IPP QR dialog (the ipp:// + http:// addresses)
+        pg.evaluate("openQR('ipp')"); pg.wait_for_timeout(900)
+        qmod = pg.query_selector("#qrmodal") or pg.query_selector(
+            ".modal:visible")
+        if qmod:
+            qmod.screenshot(path=OUT + "/qr_ipp.png")
+        else:
+            pg.screenshot(path=OUT + "/qr_ipp.png")
+        pg.keyboard.press("Escape"); pg.wait_for_timeout(400)
 
         pg.evaluate("showTab('rules')"); pg.wait_for_timeout(700)
         pg.screenshot(path=OUT + "/rules.png")

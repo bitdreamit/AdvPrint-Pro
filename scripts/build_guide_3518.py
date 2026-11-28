@@ -48,6 +48,30 @@ CAPTIONS = {
                  "Chrome / Edge / Brave, token fix, auto-updates.",
     "send": "The phone send portal (/send) - choose a file, Print it, "
             "100% local.",
+    "printer_url": "The Printers tab URL chip - the per-printer queue "
+                   "URL on the card with its COPY button (real console, "
+                   "v3.5.18).",
+    "qr_ipp": "The IPP QR dialog - the printer URL as a scannable code "
+              "plus the exact ipp:// and http:// addresses to copy.",
+    "win11_add": "Windows 11, steps 3-4: Settings > Bluetooth & devices > "
+                 "Printers & scanners > Add device - the hub appears, or "
+                 "press Add manually (illustrated dialog).",
+    "win11_ipp": "Windows 11, step 6: Add a printer using an IP address - "
+                 "device type IPP Device, the hub URL pasted "
+                 "(illustrated dialog).",
+    "win10_ipp": "Windows 10: The printer that I want isn't listed > Add "
+                 "a printer using an IP address > IPP Device "
+                 "(illustrated dialog).",
+    "mac_add": "macOS: System Settings > Printers & Scanners > Add "
+               "Printer, IP tab, protocol IPP (illustrated dialog).",
+    "ubuntu_add": "Ubuntu / Linux: Settings > Printers > Add Printer - "
+                  "enter the ipp:// device URI (illustrated dialog).",
+    "android_print": "Android: Default Print Service finding the hub, and "
+                     "Add printer > Add by IP address with the ipp:// URI "
+                     "(illustrated).",
+    "ios_airprint": "iPhone: Share > Print > Select Printer - AdvPrint Pro "
+                    "appears by itself while AirPrint / mDNS is on "
+                    "(illustrated).",
 }
 
 
@@ -141,7 +165,7 @@ def splice_hub(path, docs_html):
         if best is None or chunk_len < best[1]:
             best = (i + len(endmark), chunk_len, after)
     end, chunk_len, after = best
-    if chunk_len > 900000:
+    if chunk_len > 2600000:
         raise SystemExit("splice guard: chunk too big (%d bytes)"
                          % chunk_len)
     if "DASHBOARD_AUTH_ERROR_TMPL" not in after and \
@@ -192,7 +216,19 @@ def main():
                  'id="d-quick"', 'id="d-install"', 'id="d-print"',
                  'id="d-lan"', 'id="d-ipp"', 'id="d-send"',
                  'id="d-security"', 'id="d-trouble"', 'id="d-api"',
-                 'id="d-notes"', "data:image/jpeg;base64,"):
+                 'id="d-notes"', "data:image/jpeg;base64,",
+                 # v3.5.18 follow-up: section addresses + connect
+                 # walkthrough
+                 'id="ipp-find"', 'id="ipp-win11"', 'id="ipp-win10"',
+                 'id="ipp-mac"', 'id="ipp-linux"', 'id="ipp-android"',
+                 'id="ipp-ios"', 'id="ipp-queues"',
+                 'data-slug="lan-sharing"', 'data-slug="windows-11"',
+                 'data-slug="android"', '/docs/lan-sharing',
+                 '/docs/windows-11', '/docs/android', '/content/',
+                 'IPP Class Driver', 'Default Print Service',
+                 'Add manually', 'AirPrint', 'JetDirect',
+                 'ipp://192.168.1.10:631/ipp/print',
+                 'class="ex"', 'tocgrid'):
         assert must in docs_html, must
     assert "v3.0.7: Chrome/Edge/Brave" not in docs_html
     print("[DONE] v3.5.18 guide built (template + %d screenshots)"

@@ -220,7 +220,9 @@ def main():
         assert "@@SHORTTITLE@@" in hub
         assert 'DOCS_HTML = r"""<!DOCTYPE html>' in hub
         block = hub.split('DOCS_HTML = r"""')[1].split('"""')[0]
-        assert block.count("data:image/jpeg;base64,") == 9
+        assert block.count("data:image/jpeg;base64,") == 18
+        assert "/docs/lan-sharing" in block        # section addresses
+        assert "IPP Device" in block               # connect walkthrough
         assert "lives INSIDE your hub" in block
         assert "6.6 Multiple printers on one PC" in block
         assert "DASHBOARD_HTML = r\"\"\"" in hub  # nothing was eaten
