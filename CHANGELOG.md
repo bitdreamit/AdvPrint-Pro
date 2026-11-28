@@ -1,6 +1,45 @@
 # Changelog - AdvPrint Pro (Advanced Printer)
 by Bit Dream IT - Innovative Healthcare Solutions
 
+## v3.5.20 - THE IPP JOB STATUS FIX - THE SENDER DEVICE SEES THE PRINT FINISH (2026-11-28)
+
+The owner ordered: "When print through ipp complete print by hub but
+sender device it not show complete status it has simple bug for all
+Share Printing ipp related update 3.5.20 on base 3.5.19".
+
+### Fixed
+
+- **The sender device now SEES a shared IPP print finish.** The hub
+  printed every LAN job correctly, but the device that submitted it
+  (Windows MS IPP Class Driver, Android Default Print Service, iOS
+  PrintKit, macOS CUPS) never flipped its queue entry to completed:
+  (1) every job group was missing **job-printer-uri** (REQUIRED by
+  RFC 8011 4.3.2) - the strict sender stacks correlate the polled
+  job by printer uri, so the status update was rejected and the
+  sender stayed on "pending/sent" forever; (2) the job groups never
+  carried **time-at-completed** (and open sessions even reported
+  time-at-creation in raw epoch seconds instead of the RFC
+  printer-up-time units) - a finished job could not be finalised;
+  (3) the db state map left **forwarded** jobs pending forever and
+  reported held jobs with no reason.
+- **The submit responses report the REAL state**: Print-Job /
+  Print-URI / Send-Document read the fresh db row back and answer
+  with the job's actual job-state + time-at-creation (a queue-mode
+  job says pending, an instant print may already say
+  printing/completed) instead of the hardcoded pending the old code
+  always answered. The Get-Job-Attributes polling loop - what
+  Windows / macOS / Android / iOS run after submitting to a shared
+  queue - now answers the FULL job description, so the sender's
+  queue entry clears as COMPLETED the moment the hub has printed.
+
+### Kept (everything from v3.5.19)
+
+- The modern version-free guide /docs, the install finish page
+  1-Run 2-Open-the-guide, the per-section guide addresses, the
+  no-blink Hidden-printers card, the compact locked ?view=1 preview
+  and the 3.5.17 HIDE PRINTERS engine + never-loaded-again
+  guarantees - all untouched.
+
 ## v3.5.19 - THE MODERN VERSION-FREE GUIDE + INSTALL FINISH PAGE 1-RUN 2-OPEN-THE-GUIDE (2026-11-28)
 
 The owner ordered: the guide should use the modern design ("ui doc

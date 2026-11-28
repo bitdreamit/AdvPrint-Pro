@@ -1,6 +1,18 @@
-AdvPrint Pro (Advanced Printer) v3.5.19 - START HERE
+AdvPrint Pro (Advanced Printer) v3.5.20 - START HERE
 ====================================================
 by Bit Dream IT - Innovative Healthcare Solutions
+
+QUICK NOTE ON v3.5.20 - THE IPP JOB STATUS FIX
+----------------------------------------------------------------
+1. SHARED PRINTS NOW SHOW COMPLETED ON THE SENDER: when another PC
+   or a phone prints to your hub over IPP / LAN Sharing, its queue
+   entry used to stick on "pending/sent" even though the hub had
+   already printed the page. Fixed - every job answer carries the
+   full RFC 8011 job description (job-printer-uri + the time-at-*
+   stamps), and the submit responses report the job's real state.
+2. Nothing else changes: the modern version-free guide
+   (http://127.0.0.1:9235/docs), the 1-Run 2-Open-the-guide finish
+   page and every carried feature are exactly the 3.5.19 code.
 
 QUICK NOTE ON v3.5.19 - THE MODERN VERSION-FREE GUIDE + 1-RUN 2-OPEN-THE-GUIDE
 ----------------------------------------------------------------

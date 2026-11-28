@@ -13,6 +13,22 @@ Web page ──► Chrome extension ──► AdvPrint Pro hub (localhost:9235) 
 
 ---
 
+## What's new in v3.5.20 (the IPP job status fix - the sender device sees the print finish)
+
+Based on the 3.5.19 working code, exactly as ordered:
+
+1. **Shared prints now show COMPLETED on the sender device.** The
+   hub always printed LAN / phone jobs, but the submitting device
+   never saw the finish. Fixed in depth: every IPP job answer now
+   carries the full RFC 8011 job description (job-printer-uri +
+   time-at-creation / time-at-processing / time-at-completed in
+   printer-up-time units), forwarded / held / scheduled map to
+   honest states, and the submit responses report the job's real
+   state instead of a hardcoded pending.
+2. **Nothing else changes** - the modern version-free guide, the
+   1-Run 2-Open-the-guide finish page, the no-blink Hidden-printers
+   card and every carried feature are untouched.
+
 ## What's new in v3.5.19 (the modern version-free guide + install finish 1-Run 2-Open-the-guide)
 
 Based on the 3.5.18 working code, exactly as ordered:

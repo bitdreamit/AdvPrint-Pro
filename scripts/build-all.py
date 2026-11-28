@@ -196,6 +196,22 @@
 #      "Release notes" button and the offline fallback loses its
 #      version-notes section. Built by scripts/build_guide_3519.py
 #      from scripts/v3519_guide_template.html.
+#
+#  17. v3.5.20 IPP JOB STATUS FIX - THE SENDER DEVICE SEES THE PRINT
+#      FINISH (the owner: "When print through ipp complete print by
+#      hub but sender device it not show complete status it has
+#      simple bug for all Share Printing ipp related update 3.5.20
+#      on base 3.5.19"). Every IPP job group now carries the FULL
+#      RFC 8011 job description: job-printer-uri (REQUIRED, the
+#      strict sender stacks correlate the polled job by it),
+#      time-at-creation / time-at-processing / time-at-completed in
+#      printer-up-time units, the db state map completes
+#      forwarded/held/scheduled, and the Print-Job / Print-URI /
+#      Send-Document responses report the job's REAL state read
+#      back from the db - so a LAN / phone print that the hub has
+#      finished shows COMPLETED on the sender device instead of
+#      pending forever. No feature changes anywhere else; the hub
+#      engine (advprint.py) carries the fix in BOTH twins.
 # ============================================================
 import argparse
 import base64

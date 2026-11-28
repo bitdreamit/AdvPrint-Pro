@@ -1,7 +1,7 @@
-AdvPrint Pro (Advanced Printer) v3.5.19 - COMPLETE SOURCE MANIFEST
+AdvPrint Pro (Advanced Printer) v3.5.20 - COMPLETE SOURCE MANIFEST
 by Bit Dream IT - Innovative Healthcare Solutions
 
-This file lists EVERY file in the v3.5.19 source tree (the manifest
+This file lists EVERY file in the v3.5.20 source tree (the manifest
 file itself ships in the zip on top of this count). After extracting
 the source zip you can compare: the number of files and the total
 size must match. If anything on this list is missing from your local
@@ -9,31 +9,30 @@ tree, the build will tell you its exact name - re-extract the full
 source zip. (Build intermediates - dist/, installer/stage/, caches -
 are excluded: build-all.py regenerates them.)
 
-v3.5.19 - THE MODERN VERSION-FREE GUIDE + INSTALL FINISH PAGE
-1-RUN 2-OPEN-THE-GUIDE, on the clean 3.5.18 base. /docs is the
-owner's modern design (gradient hero + product illustration,
-glass top bar, start cards, About panel, collapsible address
-grid, window-framed screenshots, section rail, pager) and a
-FRESH version-free document: no version badge/title, no release
-talk, no version annotations, NO release-notes section. The
-setup finish page carries BOTH steps ticked by default: 1. Run
-AdvPrint Pro, 2. Open the full guide at
-http://127.0.0.1:9235/docs. The console About panel lost the
-stale Release notes button; the offline fallback lost its
-version-notes section.
+v3.5.20 - THE IPP JOB STATUS FIX - THE SENDER DEVICE SEES THE
+PRINT FINISH, on the clean 3.5.19 base. Every IPP job group now
+carries the FULL RFC 8011 job description (job-printer-uri
+REQUIRED by RFC 8011 4.3.2 + time-at-creation / time-at-processing
+/ time-at-completed in printer-up-time units), the db state map
+completes forwarded / held / scheduled, and the Print-Job /
+Print-URI / Send-Document responses report the job's REAL state
+read back from the db - so a LAN / phone print the hub has
+finished shows COMPLETED on the sender device instead of pending
+forever. The guide, the finish page, the no-blink card and every
+carried feature are untouched.
 
-Files: 431   Total bytes: 79899009
+Files: 419   Total bytes: 78540201
 
        112 .gitignore
-    204913 CHANGELOG.md
+    206938 CHANGELOG.md
       2807 INSTALL-FIX.txt
       1068 LICENSE
       2127 README-BUILDKIT.txt
-     92734 README.md
-     21738 START-HERE.txt
+     93560 README.md
+     22433 START-HERE.txt
        108 VERSION.txt
       1464 build.cmd
-     29058 docs/API.md
+     29514 docs/API.md
     260046 docs/AdvPrint-Pro-3.1.2-BUILD-and-DEPLOY-Guide.pdf
     152449 docs/AdvPrint-Pro-AllInOne-UI-Design-v3.1.3.html
     394096 docs/AdvPrint-Pro-Console-UI-Template-v3.5.1-ProTheme.html
@@ -133,11 +132,9 @@ Files: 431   Total bytes: 79899009
       9192 docs/RELEASE-NOTES-v3.5.18.md
       6586 docs/RELEASE-NOTES-v3.5.19.md
       7976 docs/RELEASE-NOTES-v3.5.2.md
+      7025 docs/RELEASE-NOTES-v3.5.20.md
       6263 docs/RELEASE-NOTES-v3.5.3.md
       5020 docs/RELEASE-NOTES-v3.5.4.md
-      5054 docs/RELEASE-NOTES-v3.5.5.md
-      4746 docs/RELEASE-NOTES-v3.5.6.md
-      4399 docs/RELEASE-NOTES-v3.5.7.md
       4271 docs/RELEASE-NOTES-v3.5.8.md
       5815 docs/RELEASE-NOTES-v3.5.9.md
       8643 docs/SELF-HOST-DEPLOY.md
@@ -163,13 +160,6 @@ Files: 431   Total bytes: 79899009
     170847 docs/v3.5.10-queue-mode-off.png
     163912 docs/v3.5.4-preview-720p.png
     197935 docs/v3.5.4-preview-900p.png
-    246023 docs/v3.5.6-console-admin-card.png
-    251019 docs/v3.5.6-lan-admin-card.png
-    164524 docs/v3.5.6-preview-720p.png
-    198773 docs/v3.5.6-preview-900p.png
-    200211 docs/v3.5.6-printers-ipp-guide.png
-    163797 docs/v3.5.7-preview-720p.png
-    198057 docs/v3.5.7-preview-900p.png
     264778 docs/v3.5.8-behaviour-minimized.png
     156990 docs/v3.5.8-preview-720p.png
     192328 docs/v3.5.8-preview-900p.png
@@ -215,11 +205,11 @@ Files: 431   Total bytes: 79899009
      73640 prebuilt/AdvPrint-Pro-Crx-3.5.4.zip
      74453 prebuilt/AdvPrint-Pro-Extension-3.5.4.zip
   10178097 prebuilt/AdvPrint-Pro-Setup-3.5.4.exe
-     79923 prebuilt/AdvPrint-Pro.crx
+     79921 prebuilt/AdvPrint-Pro.crx
     363500 prebuilt/advprint-pro_3.5.4_all.deb
      15513 scripts/_popup_harness.html
       3134 scripts/blink_debug.py
-     91944 scripts/build-all.py
+     92914 scripts/build-all.py
       8705 scripts/build-all.sh
      10906 scripts/build_guide_3518.py
       8057 scripts/build_guide_3519.py
@@ -229,8 +219,7 @@ Files: 431   Total bytes: 79899009
      31897 scripts/bump_3517.py
      35049 scripts/bump_3518.py
      41569 scripts/bump_3519.py
-     10097 scripts/bump_356.py
-      9307 scripts/bump_357.py
+     30536 scripts/bump_3520.py
      11282 scripts/bump_358.py
      12844 scripts/bump_359.py
     191053 scripts/console-printers-v346.png
@@ -245,8 +234,7 @@ Files: 431   Total bytes: 79899009
      14339 scripts/package_3517.py
      15485 scripts/package_3518.py
      17854 scripts/package_3519.py
-      4406 scripts/package_356.py
-      5822 scripts/package_357.py
+     18225 scripts/package_3520.py
       5822 scripts/package_358.py
       6626 scripts/package_359.py
       5625 scripts/patch_3513_console.py
@@ -268,7 +256,6 @@ Files: 431   Total bytes: 79899009
       3978 scripts/shoot_v3513.py
       8748 scripts/shoot_v3518.py
       9733 scripts/shoot_v3519.py
-      4271 scripts/shoot_v356.py
       3805 scripts/smoke_v328.py
       7041 scripts/smoke_v329.py
       8782 scripts/smoke_v330.py
@@ -281,9 +268,8 @@ Files: 431   Total bytes: 79899009
      14456 scripts/smoke_v3517.py
      11884 scripts/smoke_v3518.py
      13669 scripts/smoke_v3519.py
+     15764 scripts/smoke_v3520.py
       4697 scripts/smoke_v354.py
-      4697 scripts/smoke_v355.py
-      4697 scripts/smoke_v356.py
       4744 scripts/smoke_v357.py
       9609 scripts/smoke_v358.py
       9728 scripts/smoke_v359.py
@@ -338,8 +324,9 @@ Files: 431   Total bytes: 79899009
      14789 tests/test_v3516.py
      30719 tests/test_v3517.py
      25620 tests/test_v3518.py
-     21364 tests/test_v3519.py
+     21713 tests/test_v3519.py
      14865 tests/test_v352.py
+     27793 tests/test_v3520.py
       7382 tests/test_v353.py
       9216 tests/test_v354.py
      14577 tests/test_v355.py
@@ -353,24 +340,24 @@ Files: 431   Total bytes: 79899009
      10079 tool/unix/install-unix.sh
       2018 tool/unix/uninstall-unix.sh
      34810 tool/unix/hub/advprint.ico
-   2483545 tool/unix/hub/advprint.py
+   2491762 tool/unix/hub/advprint.py
     408536 tool/unix/hub/console.html
       8367 tool/unix/hub/gui_app.py
      10559 tool/unix/hub/service_main.py
      29141 tool/unix/hub/tool.py
      36990 tool/unix/hub/tray_windows.py
-     79923 tool/unix/hub/extension/AdvPrint-Pro.crx
+     79921 tool/unix/hub/extension/AdvPrint-Pro.crx
       7433 tool/unix/hub/service/AdvPrintProService.cs
        414 tool/windows/portable/AdvPrint-Tool.bat
     411205 tool/windows/portable/unix-hub-sync-target
      34810 tool/windows/portable/hub/advprint.ico
-   2483545 tool/windows/portable/hub/advprint.py
+   2491762 tool/windows/portable/hub/advprint.py
     408536 tool/windows/portable/hub/console.html
       8367 tool/windows/portable/hub/gui_app.py
      10559 tool/windows/portable/hub/service_main.py
      29141 tool/windows/portable/hub/tool.py
      36990 tool/windows/portable/hub/tray_windows.py
-     79923 tool/windows/portable/hub/extension/AdvPrint-Pro.crx
+     79921 tool/windows/portable/hub/extension/AdvPrint-Pro.crx
       7433 tool/windows/portable/hub/service/AdvPrintProService.cs
       1028 tool/windows/portable/install/ADVPRINT-LIVETEST.bat
       1923 tool/windows/portable/install/FIX-MY-NETWORK-DHCP.bat

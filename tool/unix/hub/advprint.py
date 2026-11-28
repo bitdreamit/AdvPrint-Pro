@@ -96,8 +96,9 @@ if _HUB_DIR not in sys.path:
     sys.path.insert(0, _HUB_DIR)
 
 
-VERSION = "3.5.19"
-VERSION_NAME = ("v3.5.19 (CRX SIGNATURE VERIFIED + THE MODERN VERSION-FREE GUIDE + INSTALL FINISH PAGE 1-RUN 2-OPEN-THE-GUIDE - fresh clean base carried from the 3.5.18 release, the owner: \"ui doc like this modarn design in guide you can designed like this or more beter no version related info needed fresh document (Hide - v3.5.17: no need like this) more profetional\" + \"when install complate 1.run 2.open doc goes http://127.0.0.1:9235/docs\" + \"update 3.5.18 to 3.5.19\" - WHAT SHIPPED IN v3.5.19 - (1) THE IN-APP GUIDE /docs IS NOW A FRESH, VERSION-FREE, MODERN DOCUMENT: the owner's modern design IS the guide now - indigo/violet gradient hero with the product illustration, a glass top bar with breadcrumb + print + light/dark buttons, start-here cards, the About-this-guide panel, the collapsible share-one-section address grid, window-framed screenshots, per-section copy-address chips, the right-hand section rail and the prev/next pager - and EVERY trace of version history is GONE from the document itself: no \"Version 3.5.x\" badge or title, no \"rebuilt with every release\" talk, no \"Hide - v3.5.17\" annotations, no \"(v3.5.18)\" parentheticals, and the \"11. Release notes\" section is REMOVED completely (TOC card, section body, DOCS_SLUGS entry, sidebar icon-map entry - /docs/release-notes now answers the friendly no-such-section page); the guide reads as one evergreen professional document: 10 sections, every tab and every setting, 18 real screenshots, a worked EXAMPLE box on every section, its own /docs/<slug> address everywhere. (2) THE INSTALL-COMPLETE FLOW IS 1-RUN 2-OPEN-THE-GUIDE: the setup finish page carries BOTH steps as checkboxes (both ticked by default) - \"1. Run AdvPrint Pro (start the print hub)\" launches the hub, \"2. Open the full guide - http://127.0.0.1:9235/docs\" gives the hub 3 seconds to bind the port and opens the guide the hub itself serves (the SAME page Console > Docs shows); still no extra installed old-file link, silent /S installs keep starting the hub only, and the guide's Quick start step 1 documents the same flow. (3) THE CONSOLE DOCS SURFACE MATCHES: the About panel loses the stale \"Release notes\" button (Docs stays), the offline quick-start fallback loses its version-notes section. CARRIED FROM v3.5.18 UNCHANGED - THE NO-BLINK HIDDEN CARD (the grey Hidden-printers card renders CHANGE-ONLY: unchanged rows never touch the DOM, no per-poll blink), THE COMPACT LOCKED PREVIEW (the locked ?view=1 page keeps the details in the <title> + ONE muted bar line; the v3.5.13 HISTORY VIEW LOCK + HISTORY REFRESH themselves untouched: the locked ?view=1 HTML viewer answers every print attempt with the readable \"view is locked\" message while ?raw=1 serves the PDF inline, reprint via the \"Reprint button in the History tab\", window.print override, CSP + no-store), THE GUIDE REBUILT INSIDE THE PRODUCT (/docs keeps the 18 real screenshots, every section at its own /docs/<slug> address + the /content/<slug> alias, the console Docs modal shows the live page in an iframe). CARRIED BASE: this release keeps the FRESH CLEAN 3.5.13 BASE with ALL v3.5.14/v3.5.15 IP-LOCK FEATURES REMOVED and the FIX-MY-NETWORK DHCP REPAIR TOOL (the v3.5.16 release story, unchanged): the hub still NEVER touches Windows IP/DNS settings - the only netsh calls in the whole product remain the advfirewall inbound-allow rules. CARRIED FEATURE - the 3.5.17 HIDE PRINTERS engine (Hide button on every printer card, the grey Hidden printers card + one-click \"Hide common virtuals (PDF / XPS / OneNote / Fax)\" preset, hidden printers leave GET /printers / IPP queues / mDNS-Bonjour, queue names stop resolving, still printable by exact name, CLI printer-hide NAME / printer-show NAME, audited, printers_hidden capped at 64) AND the owner follow-up \"HIDDEN PRINTERS ARE NEVER LOADED AGAIN\": once hidden, the status scan drops the name from the result AND the standing cache so nothing probes or tracks a hidden printer - hide/show/preset flush the cached status map the moment they run (no rescan, zero load), GET /printers?all=1 answers hidden rows STATICALLY (status literally \"hidden\", NO ipp_queue, NO ipp_path), the name self-heal never \"corrects\" a hidden name, and the manual Unhide is the only thing that loads a printer again. KEEPS the v3.5.12 PAGE-TRIGGERED SILENT PRINT RATE LIMIT, OWNER-CONTROLLED + AUTOMATIC EXTENSION UPDATES BY DEFAULT: hookPrintAllow(tabId) limits PAGE-triggered silent printing as two REAL SETTINGS (hookPrintRateMax / hookPrintWindowSec, defaults unchanged: max 3 silent jobs / 10 s per tab) tuned in Console > Power Switches, riding the ext_prefs mirror; at the limit the page gets a READABLE \"rate limited ...\" error, never a silent refusal, and prints the USER starts are never rate-limited; manifest.json keeps update_url -> http://127.0.0.1:9235/extension/updates.xml (Chrome's own updater via /extension/updates.xml) and the service worker checks every 6 h with a click-to-update notification, ON by default (the \"Automatic extension updates\" switch, managed.json can pin it) - a normal user never needs chrome://extensions to receive the fixed extension. KEEPS the v3.5.10 ipp:// printer URL display (every printer URL the hub shows for OS/Android manual add still DISPLAYS ipp://ip:631/ipp/print, the scheme Android's manual-add screen actually accepts) - KEEPS the v3.5.6 LAN ADMIN CONSOLE (ui_admin_mode=lan, the factory default, with the extra admin_ips allow-list for trusted admin devices on any other network - every remote console session lands in the audit trail) - KEEPS the v3.5.11 SECURITY HARDENING (THE v3.5.10 SOURCE AUDIT FIXES, APPLIED WITHOUT CHANGING ANY FEATURE): the external audit of the v3.5.10 tree found eight security issues and one API bug - this release applies every fix that can land WITHOUT breaking a single existing client or workflow. (1) Chunked request bodies can no longer bypass MAX_BODY - the chunk-size header must now be 1-8 hex digits (the old int(b'-5',16) accepted a NEGATIVE size that lowered the running total and made rfile.read(-5) read until EOF) and a Transfer-Encoding: chunked request is treated as a LARGE body by the pre-auth gate, so an unauthenticated caller can no longer feed the hub an unbounded stream before the token check (native IPP routes keep their exemption). (2) /print answers auto_queued as a REAL BOOLEAN again (the old `a and b` expression returned the hold-reason STRING when a job was held - typed clients like the Laravel integration got \"auto_queued\": \"printer X is offline...\" - the text now travels in its own held_reason response field). (3) config.json (which holds the API token) is written 0600 via os.open+fsync+os.replace and the data folder is created/tightened 0700, so on a multi-user machine other local users can no longer read the token, plus the Linux user-unit gains NoNewPrivileges + PrivateTmp. (4) Every response now carries Referrer-Policy: no-referrer so token-bearing pages and PDFs cannot leak the hub URL through the Referer header (token_header_only stays opt-in for old installs on purpose - flipping it would break existing QR /send links). (5) Raw CUPS printing spools through tempfile.mkstemp instead of the predictable advprint-raw-<pid>.prn that every raw job in the process SHARED (two concurrent raw jobs raced on one filename and a shared /tmp allowed a symlink pre-create), deleted in finally. (6) A web page can no longer feed paper to the printer without a real user gesture - the window.print hook now requires navigator.userActivation.isActive and the service worker adds a per-tab rate limit (max 3 print jobs / 10 s), while Ctrl+P keeps working because it IS a user gesture. (7) db_update() validates UPDATE column names against a JOB_UPDATE_COLUMNS allow-list (values were always parameterised - this removes the identifier foot-gun for future callers). (8) The no-op identity placeholder that only looked like escaping is gone from the console and the signing key folder is now git-ignored (key rotation + history purge remain an explicit owner decision - documented in RELEASE-NOTES-v3.5.11.md). KEEPS the v3.5.10 ONE POWER SWITCH (POPUP + CONSOLE + OPTIONS = THE SAME SWITCH): the popup master switch could turn itself back ON - it wrote only the browser's local storage while the hub sync copied the STALE console value back over it on the 5-minute alarm, and the hub never even learned about popup changes (popup switch and console switch performed DIFFERENT operations). Fixed in depth: every local power-key change is PUSHED into the hub ext_prefs mirror within a second (debounced, full-object POST that preserves print_defaults) and retried every minute / on popup open / on startup while the hub is offline, adoption SKIPS the stale hub copy while a local push is pending (last writer wins - nothing flips itself back any more), a fast 1-minute ext-pref sync alarm plus getCfg-sync and a popup storage listener make every flip visible on every other surface within seconds, and the Queue tab status card is LIVE now (it was static demo HTML - Queue mode ON / hub #2047 hardcoded - so the Queue-mode switch had no visible effect anywhere; it now renders the real queueMode + the real pause state + the real printing count on every poll). Keeps the v3.5.9 UNBREAKABLE DEB BUILD (SCANNER-PROOF STAGING), the v3.5.8 REAL WINDOW BUTTONS + BRAND + TAB MEMORY console and the v3.5.7 SILENT WINDOWS guarantee: CREATE_NO_WINDOW on every helper the hub launches, zero flicker. Keeps the full v3.5.5 build kit: build.cmd / scripts/build-all.py packs the CRX with the stable key, syncs + Chrome-verifies every embedded copy, builds the extension zip, a WSL-free pure-Python DEB and the NSIS Setup EXE, and hard-fails on any missing source file, any drifted unix/windows twin copy or any setup.nsi File reference that does not resolve. - AND THE OWNER FOLLOW-UP FIX (stays v3.5.17, the owner: \"no need try every time load call and load - no need load once hide it\"): HIDDEN PRINTERS ARE NEVER LOADED AGAIN - the status scan DROPS every hidden name (result AND standing cache) so nothing probes or tracks a hidden printer's state, GET /printers ?all=1 answers hidden rows STATICALLY (status literally \"hidden\", NO ipp_queue, NO ipp_path), hide/show/preset flush the cached status map THE MOMENT they run (no rescan, zero load), the name self-heal never \"corrects\" a hidden name, and a job naming a hidden printer still prints by exact name because unknown printers never block - the manual Unhide is the ONLY thing that loads a printer again. The grey Hidden printers card shows NAMES only and the console loads it once per visit, never per poll. AND THE OWNER FOLLOW-UP (still v3.5.19, the owner: \"LAN Sharing - let other PCs and phones print doc more details need in window/unix/android screenshot how to connect step by step where add ipp or other so normal nontech user show this and connect easly . rule also indevidual url /content example add every document more easly with example\"): (4) EVERY GUIDE SECTION HAS ITS OWN ADDRESS - /docs/lan-sharing, /docs/windows-11, /docs/android, /docs/rules ... every heading carries a copy-link chip, the table of contents is a grid of address cards, /content/<slug> answers the same page, an individual address opens the guide scrolled + flashed to that exact section and a mistyped slug gets a friendly page listing every valid address; the console Docs modal passes the token so the deep links work inside it too. (5) THE CONNECT WALKTHROUGH: the LAN Sharing / IPP part of the guide grew into a step-by-step, click-by-click connect course for non-technical users - first FIND your hub's printer URL (real screenshots of the printer card COPY chip and the IPP QR dialog), then one illustrated subsection per device: Windows 11 (Settings > Printers & scanners > Add device > Add manually > IPP Device), Windows 10 (Add a printer using an IP address), macOS (Printers & Scanners > IP > IPP), Ubuntu/Linux (Settings > Printers > Add + CUPS), Android (Default Print Service / add printer by IP with the ipp:// URL) and iPhone/iPad (AirPrint) - plus one-queue-per-printer slugs, the RAW 9100 port and a connect troubleshooting checklist; EVERY guide section now also carries a worked EXAMPLE box so anyone can learn and implement, and the whole guide still rebuilds with every release from the hub file.")
+VERSION = "3.5.20"
+VERSION_NAME = ("v3.5.20 (CRX SIGNATURE VERIFIED + THE IPP JOB STATUS FIX - THE SENDER DEVICE SEES THE PRINT FINISH - fresh clean base carried from the 3.5.19 release, the owner: \"When print through ipp complete print by hub but sender device it not show complete status it has simple bug for all Share Printing ipp related update 3.5.20 on base 3.5.19\" - WHAT SHIPPED IN v3.5.20 - (1) EVERY IPP JOB GROUP CARRIES THE FULL RFC 8011 JOB DESCRIPTION: job-printer-uri (REQUIRED by RFC 8011 4.3.2 - the Microsoft IPP Class Driver, Android's Default Print Service, iOS PrintKit and CUPS correlate the polled job by printer uri; with the attribute missing their strict status update was rejected and the sender device stayed on \"pending/sent\" forever while the hub had already printed the page) now rides job-id + job-uri + job-state + job-state-reasons in EVERY job group the hub emits (Print-Job / Print-URI / Send-Document / Create-Job / Get-Job-Attributes / Get-Jobs / Cancel-Job), echoed per queue so a per-printer queue shows its own URI. (2) RFC 8011 TIME STAMPS IN PRINTER-UP-TIME UNITS: time-at-creation always, time-at-processing once the job is seen processing or later, time-at-completed the moment a job reports terminal (completed / canceled / aborted) - the old code sent raw epoch seconds for open sessions and never sent the completion stamp at all, so a finished job could not be finalised on the sender; rows older than this hub run clamp to 0. (3) THE DB STATE MAP IS COMPLETE: forwarded now maps to COMPLETED + job-completed-successfully (from the sender device's point of view the job is DONE the moment the hub hands it on - the old default left it pending forever), held reports the RFC keyword job-hold-until-specified, scheduled reports a proper pending. (4) THE SUBMIT RESPONSES REPORT THE REAL STATE: Print-Job / Print-URI / Send-Document read the fresh db row back and answer with the job's ACTUAL job-state + time-at-creation (a queue-mode job says pending, an instant print may already say printing/completed) instead of the hardcoded pending the old code always answered - Get-Job-Attributes polling, the exact loop Windows / macOS / Android / iOS run after submitting to a shared queue, now answers the FULL description so the sender's queue entry finally clears as COMPLETED when the hub has printed. CARRIED FROM v3.5.19 UNCHANGED - THE MODERN VERSION-FREE GUIDE + INSTALL FINISH PAGE 1-RUN 2-OPEN-THE-GUIDE (the owner: \"ui doc like this modarn design in guide you can designed like this or more beter no version related info needed fresh document (Hide - v3.5.17: no need like this) more profetional\" + \"when install complate 1.run 2.open doc goes http://127.0.0.1:9235/docs\" + \"update 3.5.18 to 3.5.19\"), THE NO-BLINK HIDDEN CARD (the grey Hidden-printers card renders CHANGE-ONLY: unchanged rows never touch the DOM), THE COMPACT LOCKED PREVIEW (the locked ?view=1 page keeps the details in the <title> + ONE muted bar line; the v3.5.13 HISTORY VIEW LOCK + HISTORY REFRESH themselves untouched: the locked ?view=1 HTML viewer answers every print attempt with the readable \"view is locked\" message while ?raw=1 serves the PDF inline, reprint via the \"Reprint button in the History tab\", window.print override, CSP + no-store), THE GUIDE REBUILT INSIDE THE PRODUCT, EVERY GUIDE SECTION AT ITS OWN /docs/<slug> ADDRESS + the /content/<slug> alias + THE CONNECT WALKTHROUGH (Windows 11 / Windows 10 / macOS / Ubuntu / Android / iPhone step-by-step). CARRIED BASE: this release keeps the FRESH CLEAN 3.5.13 BASE with ALL v3.5.14/v3.5.15 IP-LOCK FEATURES REMOVED and the FIX-MY-NETWORK DHCP REPAIR TOOL (the v3.5.16 release story, unchanged): the hub still NEVER touches Windows IP/DNS settings - the only netsh calls in the whole product remain the advfirewall inbound-allow rules. CARRIED FEATURE - the 3.5.17 HIDE PRINTERS engine (Hide button on every printer card, the grey Hidden printers card + one-click \"Hide common virtuals (PDF / XPS / OneNote / Fax)\" preset, hidden printers leave GET /printers / IPP queues / mDNS-Bonjour, queue names stop resolving, still printable by exact name, CLI printer-hide NAME / printer-show NAME, audited, printers_hidden capped at 64) AND the owner follow-up \"HIDDEN PRINTERS ARE NEVER LOADED AGAIN\": once hidden, the status scan drops the name from the result AND the standing cache so nothing probes or tracks a hidden printer - hide/show/preset flush the cached status map the moment they run (no rescan, zero load), GET /printers?all=1 answers hidden rows STATICALLY (status literally \"hidden\", NO ipp_queue, NO ipp_path), the name self-heal never \"corrects\" a hidden name, and the manual Unhide is the only thing that loads a printer again. KEEPS the v3.5.12 PAGE-TRIGGERED SILENT PRINT RATE LIMIT, OWNER-CONTROLLED + AUTOMATIC EXTENSION UPDATES BY DEFAULT: hookPrintAllow(tabId) limits PAGE-triggered silent printing as two REAL SETTINGS (hookPrintRateMax / hookPrintWindowSec, defaults unchanged: max 3 silent jobs / 10 s per tab) tuned in Console > Power Switches, riding the ext_prefs mirror; at the limit the page gets a READABLE \"rate limited ...\" error, never a silent refusal, and prints the USER starts are never rate-limited; manifest.json keeps update_url -> http://127.0.0.1:9235/extension/updates.xml (Chrome's own updater via /extension/updates.xml) and the service worker checks every 6 h with a click-to-update notification, ON by default (the \"Automatic extension updates\" switch, managed.json can pin it) - a normal user never needs chrome://extensions to receive the fixed extension. KEEPS the v3.5.10 ipp:// printer URL display (every printer URL the hub shows for OS/Android manual add still DISPLAYS ipp://ip:631/ipp/print, the scheme Android's manual-add screen actually accepts) - KEEPS the v3.5.6 LAN ADMIN CONSOLE (ui_admin_mode=lan, the factory default, with the extra admin_ips allow-list for trusted admin devices on any other network - every remote console session lands in the audit trail) - KEEPS the v3.5.11 SECURITY HARDENING (THE v3.5.10 SOURCE AUDIT FIXES, APPLIED WITHOUT CHANGING ANY FEATURE): the external audit of the v3.5.10 tree found eight security issues and one API bug - this release applies every fix that can land WITHOUT breaking a single existing client or workflow. (1) Chunked request bodies can no longer bypass MAX_BODY - the chunk-size header must now be 1-8 hex digits (the old int(b'-5',16) accepted a NEGATIVE size that lowered the running total and made rfile.read(-5) read until EOF) and a Transfer-Encoding: chunked request is treated as a LARGE body by the pre-auth gate, so an unauthenticated caller can no longer feed the hub an unbounded stream before the token check (native IPP routes keep their exemption). (2) /print answers auto_queued as a REAL BOOLEAN again (the old `a and b` expression returned the hold-reason STRING when a job was held - typed clients like the Laravel integration got \"auto_queued\": \"printer X is offline...\" - the text now travels in its own held_reason response field). (3) config.json (which holds the API token) is written 0600 via os.open+fsync+os.replace and the data folder is created/tightened 0700, so on a multi-user machine other local users can no longer read the token, plus the Linux user-unit gains NoNewPrivileges + PrivateTmp. (4) Every response now carries Referrer-Policy: no-referrer so token-bearing pages and PDFs cannot leak the hub URL through the Referer header (token_header_only stays opt-in for old installs on purpose - flipping it would break existing QR /send links). (5) Raw CUPS printing spools through tempfile.mkstemp instead of the predictable advprint-raw-<pid>.prn that every raw job in the process SHARED (two concurrent raw jobs raced on one filename and a shared /tmp allowed a symlink pre-create), deleted in finally. (6) A web page can no longer feed paper to the printer without a real user gesture - the window.print hook now requires navigator.userActivation.isActive and the service worker adds a per-tab rate limit (max 3 print jobs / 10 s), while Ctrl+P keeps working because it IS a user gesture. (7) db_update() validates UPDATE column names against a JOB_UPDATE_COLUMNS allow-list (values were always parameterised - this removes the identifier foot-gun for future callers). (8) The no-op identity placeholder that only looked like escaping is gone from the console and the signing key folder is now git-ignored (key rotation + history purge remain an explicit owner decision - documented in RELEASE-NOTES-v3.5.11.md). KEEPS the v3.5.10 ONE POWER SWITCH (POPUP + CONSOLE + OPTIONS = THE SAME SWITCH): the popup master switch could turn itself back ON - it wrote only the browser's local storage while the hub sync copied the STALE console value back over it on the 5-minute alarm, and the hub never even learned about popup changes (popup switch and console switch performed DIFFERENT operations). Fixed in depth: every local power-key change is PUSHED into the hub ext_prefs mirror within a second (debounced, full-object POST that preserves print_defaults) and retried every minute / on popup open / on startup while the hub is offline, adoption SKIPS the stale hub copy while a local push is pending (last writer wins - nothing flips itself back any more), a fast 1-minute ext-pref sync alarm plus getCfg-sync and a popup storage listener make every flip visible on every other surface within seconds, and the Queue tab status card is LIVE now (it was static demo HTML - Queue mode ON / hub #2047 hardcoded - so the Queue-mode switch had no visible effect anywhere; it now renders the real queueMode + the real pause state + the real printing count on every poll). Keeps the v3.5.9 UNBREAKABLE DEB BUILD (SCANNER-PROOF STAGING), the v3.5.8 REAL WINDOW BUTTONS + BRAND + TAB MEMORY console and the v3.5.7 SILENT WINDOWS guarantee: CREATE_NO_WINDOW on every helper the hub launches, zero flicker. Keeps the full v3.5.5 build kit: build.cmd / scripts/build-all.py packs the CRX with the stable key, syncs + Chrome-verifies every embedded copy, builds the extension zip, a WSL-free pure-Python DEB and the NSIS Setup EXE, and hard-fails on any missing source file, any drifted unix/windows twin copy or any setup.nsi File reference that does not resolve. - AND THE OWNER FOLLOW-UP FIX (stays v3.5.17, the owner: \"no need try every time load call and load - no need load once hide it\"): HIDDEN PRINTERS ARE NEVER LOADED AGAIN - the status scan DROPS every hidden name (result AND standing cache) so nothing probes or tracks a hidden printer's state, GET /printers ?all=1 answers hidden rows STATICALLY (status literally \"hidden\", NO ipp_queue, NO ipp_path), hide/show/preset flush the cached status map THE MOMENT they run (no rescan, zero load), the name self-heal never \"corrects\" a hidden name, and a job naming a hidden printer still prints by exact name because unknown printers never block - the manual Unhide is the ONLY thing that loads a printer again. The grey Hidden printers card shows NAMES only and the console loads it once per visit, never per poll. AND THE OWNER FOLLOW-UP (still v3.5.20, the owner: \"LAN Sharing - let other PCs and phones print doc more details need in window/unix/android screenshot how to connect step by step where add ipp or other so normal nontech user show this and connect easly . rule also indevidual url /content example add every document more easly with example\"): (4) EVERY GUIDE SECTION HAS ITS OWN ADDRESS - /docs/lan-sharing, /docs/windows-11, /docs/android, /docs/rules ... every heading carries a copy-link chip, the table of contents is a grid of address cards, /content/<slug> answers the same page, an individual address opens the guide scrolled + flashed to that exact section and a mistyped slug gets a friendly page listing every valid address; the console Docs modal passes the token so the deep links work inside it too. (5) THE CONNECT WALKTHROUGH: the LAN Sharing / IPP part of the guide grew into a step-by-step, click-by-click connect course for non-technical users - first FIND your hub's printer URL (real screenshots of the printer card COPY chip and the IPP QR dialog), then one illustrated subsection per device: Windows 11 (Settings > Printers & scanners > Add device > Add manually > IPP Device), Windows 10 (Add a printer using an IP address), macOS (Printers & Scanners > IP > IPP), Ubuntu/Linux (Settings > Printers > Add + CUPS), Android (Default Print Service / add printer by IP with the ipp:// URL) and iPhone/iPad (AirPrint) - plus one-queue-per-printer slugs, the RAW 9100 port and a connect troubleshooting checklist; EVERY guide section now also carries a worked EXAMPLE box so anyone can learn and implement, and the whole guide still rebuilds with every release from the hub file.")
+
 
 
 
@@ -5702,7 +5703,7 @@ class Handler(BaseHTTPRequestHandler):
     # automatically" failure mode. The embed reuses the SAME query
     # string with view=1 swapped to raw=1, so the token travels the
     # documented /jobs/{id}/file query-token navigation exception.
-    # v3.5.19 COMPACT LAYOUT (the owner: "reduce it direct info show
+    # v3.5.20 COMPACT LAYOUT (the owner: "reduce it direct info show
     # on title ... so reduce area"): the job details moved into the
     # <title> and ONE muted line inside the lock bar (long titles are
     # ellipsized; the full title rides in the tooltip) - the old
@@ -6874,7 +6875,7 @@ embed,object,iframe{width:100%;height:100%;border:0}
         # /docs - v2.2: the full user guide served BY the hub, so the
         # documentation is always where the product is (same token rule
         # as the dashboard, browsers get HTML).
-        # v3.5.19: every guide section ALSO has its own address -
+        # v3.5.20: every guide section ALSO has its own address -
         # /docs/<slug> and the /content/<slug> alias open the SAME guide
         # scrolled to that exact section (a friendly 404 page lists the
         # valid addresses when the slug is mistyped). The owner: a
@@ -11087,7 +11088,7 @@ html[data-frame="flush"] .window{max-width:none;border-radius:0;border:none;box-
             <div class="stat g"><div class="d">7d 17 ok / 1 fail</div><div class="v">94.7%</div><div class="l">Success Rate</div></div>
             <div class="stat w"><div class="d">live</div><div class="v">4</div><div class="l">In Queue</div></div>
             <div class="stat r"><div class="d">1 offline</div><div class="v">3/4</div><div class="l">Printers Ready</div></div>
-            <div class="stat"><div class="d">hub</div><div class="v">v3.5.19</div><div class="l">Version</div></div>
+            <div class="stat"><div class="d">hub</div><div class="v">v3.5.20</div><div class="l">Version</div></div>
           </div>
 
           <!-- v3.2.3: the Quick-actions card is GONE - all six of its
@@ -12172,7 +12173,7 @@ https://reports.example.com/*</textarea>
 
 <!-- ================= IN-UI DOCS MODAL (v3.2.6 BUG FIX 6) =================
      The full guide opens INSIDE THE ONE UI - no extra old-UI tab.
-     v3.5.19: the modal renders the LIVE /docs page in an iframe - the
+     v3.5.20: the modal renders the LIVE /docs page in an iframe - the
      FULL guide (every section + real screenshots) that the hub serves
      at http://127.0.0.1:9235/docs, updated with every release. ONE
      source of truth: the modal can never drift from the guide again. -->
@@ -13600,7 +13601,7 @@ function renderPrinters(list){
   } else if (chipOff) chipOff.style.display = "none";
   /* v3.5.17 HIDE PRINTERS: the grey card refreshes from the cached
      hidden names so it never goes stale between the ?all=1 refreshes.
-     v3.5.19: renderHiddenPrinters SKIPS the DOM write when nothing
+     v3.5.20: renderHiddenPrinters SKIPS the DOM write when nothing
      changed - the card no longer blinks on every poll. */
   renderHiddenBox();
 }
@@ -13611,11 +13612,11 @@ function renderPrinters(list){
    (PDF / XPS / OneNote / Fax)" preset. The hidden NAMES come from
    GET /printers?all=1 (hidden_printers field) - the plain list the
    poll renders stays filtered, exactly like the extension popup
-   and the child-PC picker. v3.5.19: rendering is CHANGE-ONLY -
+   and the child-PC picker. v3.5.20: rendering is CHANGE-ONLY -
    unchanged names never touch the DOM again (no more per-poll
    blink; the card animates once on a real hide / unhide). */
 var hiddenPrintersCache = [];
-/* v3.5.19: loadPrintersAll + renderHiddenPrinters below are
+/* v3.5.20: loadPrintersAll + renderHiddenPrinters below are
    CHANGE-ONLY - see the renderHiddenPrinters diff guard. */
 async function loadPrintersAll(){
   try {
@@ -13627,7 +13628,7 @@ async function loadPrintersAll(){
 function renderHiddenBox(){
   renderHiddenPrinters(hiddenPrintersCache);
 }
-var _lastHiddenKey = null;   /* null = never rendered (v3.5.19) */
+var _lastHiddenKey = null;   /* null = never rendered (v3.5.20) */
 function renderHiddenPrinters(list){
   var box = document.getElementById("hiddenPrintersBox");
   if (!box) return;
@@ -13640,7 +13641,7 @@ function renderHiddenPrinters(list){
       '<button class="btn small" data-unhide="' + esc(p.name) +
       '">Unhide</button></div>';
   }).join("");
-  /* v3.5.19 FIX (owner: the grey card "blink every time, it bad no
+  /* v3.5.20 FIX (owner: the grey card "blink every time, it bad no
      need this"): write the DOM ONLY when the hidden list REALLY
      changed. The poll re-renders the card from the same cached names,
      and rebuilding the same rows replayed the slide-in animation on
@@ -14600,7 +14601,7 @@ function renderExt(audit){
     rows.slice(0, 6).forEach(function(r2){
       var tr = tmpl.cloneNode(true), td = tr.querySelectorAll("td");
       td[0].innerHTML = "<b>" + esc(r2.who) + "</b>";
-      td[1].textContent = "v" + (BOOT.version || "3.5.19");
+      td[1].textContent = "v" + (BOOT.version || "3.5.20");
       td[2].textContent = r2.at ? r2.at.slice(11, 19) : "\u2014";
       td[3].innerHTML = '<span class="chip ok"><span class="d"></span>PAIRED</span>';
       tbl.appendChild(tr);
@@ -14622,7 +14623,7 @@ function renderExt(audit){
       m2.textContent = BASE + "/extension/updates.xml";
   });
   var crxChip = document.querySelector("#p-extension .frow .chip.ok");
-  if (crxChip) crxChip.innerHTML = '<span class="d"></span>CRX v' + (BOOT.version || "3.5.19") + " READY";
+  if (crxChip) crxChip.innerHTML = '<span class="d"></span>CRX v' + (BOOT.version || "3.5.20") + " READY";
   /* v3.2.8 STALE-CRX GUARD: ask the hub which package it really
    * serves (/extension/info is open, no token). Older than the hub
    * itself -> Chrome never updates -> browsers keep the old bugs.
@@ -14791,7 +14792,7 @@ function renderAbout(h){
     var t = b.textContent.trim();
     if (t === "GitHub repo") b.onclick = function(){ window.open("https://github.com/bitdreamit/AdvPrint-Pro", "_blank"); };
     if (t === "Releases") b.onclick = function(){ window.open("https://github.com/bitdreamit/AdvPrint-Pro/releases", "_blank"); };
-    /* v3.2.6 BUG FIX 6: Docs opens INSIDE the UI (v3.5.19: the
+    /* v3.2.6 BUG FIX 6: Docs opens INSIDE the UI (v3.5.20: the
        stale "Release notes" button is gone - the fresh guide has no
        version-notes section) */
     if (t === "Docs") b.onclick = function(){ openDocs(); };
@@ -14830,12 +14831,12 @@ async function renderUpdate(res){
    The old Docs buttons opened /docs in a new tab (the "old UI view").
    openDocs() renders the guide in a modal right here instead; the
    full-page /docs stays available via the "Full guide page" button.
-   v3.5.19: openDocs() loads the LIVE /docs page (iframe - the full
+   v3.5.20: openDocs() loads the LIVE /docs page (iframe - the full
    guide with screenshots, updated every release); THIS quick-start
    builder stays as the fallback when the guide cannot load.
    ============================================================ */
 function docsHtml(){
-  var v = esc(BOOT.version || "3.5.19");
+  var v = esc(BOOT.version || "3.5.20");
   var ip = esc(BOOT.lan_ip || location.hostname || "127.0.0.1");
   var port = esc(String(BOOT.port || location.port || "9235"));
   var base = "http://" + ip + ":" + port;
@@ -14908,7 +14909,7 @@ function docsHtml(){
 function openDocs(anchor){
   var box = $("docs-body");
   if (!box) return;
-  /* v3.5.19: the modal shows the REAL full guide - the same /docs
+  /* v3.5.20: the modal shows the REAL full guide - the same /docs
      page the hub serves (screenshots included), loaded live in an
      iframe so the text can never go stale between releases. If the
      guide cannot load (hub busy / offline), docsHtml() below renders
@@ -16529,7 +16530,7 @@ def dashboard_html(query=""):
 def docs_html(slug=None):
     """v2.2: the full user guide, served by the hub itself at /docs so
     the documentation is ALWAYS inside the product (no website needed).
-    v3.5.19: every section also has its OWN address - docs_html(slug)
+    v3.5.20: every section also has its OWN address - docs_html(slug)
     injects the scroll+flash jump so /docs/<slug> (and the
     /content/<slug> alias) opens the guide scrolled to that section."""
     page = (DOCS_HTML
@@ -16546,7 +16547,7 @@ def docs_html(slug=None):
 
 
 def docs_404_html(slug, token=""):
-    """v3.5.19: a friendly "no such section" page for a mistyped
+    """v3.5.20: a friendly "no such section" page for a mistyped
     /docs/<slug> address - it lists every valid section address so the
     visitor is one click from the right walkthrough."""
     items = sorted(set(DOCS_SLUGS) - {"start"})
@@ -18234,7 +18235,7 @@ lock out the other windows - the hub never locks the loopback IP
 </div></body></html>
 """
 
-# v3.5.19 - EVERY guide section has its own address: /docs/<slug> (the
+# v3.5.20 - EVERY guide section has its own address: /docs/<slug> (the
 # /content/<slug> alias answers the same page). The map drives the
 # scroll+flash jump of the individual addresses AND the friendly 404
 # list when a slug is mistyped. The raw element ids (d-lan, tab-rules,
@@ -20353,31 +20354,103 @@ def _ipp_printer_group(queue_slug=None, queue_name=None, extra_uris=None):
     ]
     return _ipp_group(IPP_TAG_PRINTER, attrs)
 
+def _ipp_up_units(epoch=None):
+    """v3.5.20: epoch seconds -> PRINTER-UP-TIME units. RFC 8011
+    time-at-creation / time-at-processing / time-at-completed ride the
+    printer-up-time clock (seconds since the hub started, the same
+    base printer-up-time uses) - NEVER wall-clock epoch. A job row
+    created before this hub process started clamps to 0."""
+    if epoch is None:
+        epoch = time.time()
+    try:
+        return max(0, int(epoch) - int(START_TS))
+    except (TypeError, ValueError):
+        return int(time.time() - START_TS)
+
+def _ipp_row_epoch(row):
+    """db job created_at (ISO text) -> epoch seconds, best effort."""
+    try:
+        import datetime as _dt
+        return _dt.datetime.fromisoformat(
+            (row.get("created_at") or "").strip()).timestamp()
+    except Exception:
+        return None
+
+def _ipp_job_queue_slug(row_printer, q_slug=""):
+    """v3.5.20: the queue slug a JOB answer should echo. RFC 8011
+    4.3.2 job-printer-uri identifies the Printer object that ACCEPTED
+    the job, so: the request's own queue context wins; otherwise the
+    slug of the job's printer WHEN that printer is one of the hub's
+    own per-printer queues (a job routed by queue keeps that name, so
+    the slug matches the queue the sender submitted to - even when the
+    poll rides the generic path); a job that printed on the default
+    destination (whose resolved backend name is not one of the hub's
+    queues) answers the generic URI. Never answers the bare "printer"
+    fallback slug."""
+    if q_slug:
+        return q_slug
+    name = (row_printer or "").strip()
+    if name and _ipp_queue_match(name) == name:
+        return _ipp_queue_slug(name)
+    return ""
+
 def _ipp_job_group(job_id, state=IPP_JOB_PENDING, reasons=None,
                    name=None, user=None, created=None, size_kb=None,
-                   queue_slug=None):
+                   queue_slug=None, processing=None, completed=None):
     """job-attributes group with correctly typed job-id (integer),
     job-state (enum) and job-state-reasons (keyword).
     v3.2.9 BUG 1: job-uri echoes the per-printer queue path so clients
-    that remember the job see the SAME queue they printed to."""
+    that remember the job see the SAME queue they printed to.
+    v3.5.20 IPP JOB STATUS FIX (the owner: "When print through ipp
+    complete print by hub but sender device it not show complete
+    status it has simple bug for all Share Printing ipp related"):
+    every job group now carries the FULL RFC 8011 job description a
+    sender device needs to watch a shared print finish -
+    (a) job-printer-uri (REQUIRED by RFC 8011 4.3.2; the Microsoft
+        IPP Class Driver, Android's Default Print Service, iOS
+        PrintKit and CUPS correlate the polled job by printer uri -
+        with the attribute missing their strict status update was
+        rejected and the sender stayed on "pending/sent" forever
+        while the hub had already printed the page),
+    (b) time-at-creation / time-at-processing / time-at-completed in
+        printer-up-time units (the old code sent raw epoch seconds
+        for open sessions and never sent the processing/completion
+        stamps at all - a terminal job could not be finalised), so a
+        finished job reports time-at-completed and the device clears
+        its queue entry as COMPLETED,
+    (c) processing/completed stamps default sensibly: a job seen
+        processing (or terminal) that has no stored stamp gets "now"
+        (best effort), which is always >= creation."""
     ip, port = _ipp_uri_base()
     jbase = ("ipp://%s:%d/ipp/print/%s" % (ip, port, queue_slug)
              if queue_slug else "ipp://%s:%d/ipp/print" % (ip, port))
+    if state >= IPP_JOB_PROCESSING and processing is None:
+        processing = time.time()          # seen mid-flight or later
+    if state in (IPP_JOB_CANCELED, IPP_JOB_ABORTED,
+                 IPP_JOB_COMPLETED) and completed is None:
+        completed = time.time()           # terminal NOW - honest stamp
     attrs = [
         _ipp_int("job-id", int(job_id)),
         _ipp_attr(V_URI, "job-uri",
                   "%s/job/%d" % (jbase, int(job_id))),
+        _ipp_attr(V_URI, "job-printer-uri", jbase),
         _ipp_enum("job-state", state),
         _ipp_attr(V_KEYWORD, "job-state-reasons",
                   reasons or _ipp_job_state_reasons(state)),
     ]
+    if created is not None:
+        attrs.append(_ipp_int("time-at-creation", _ipp_up_units(created)))
+    if processing is not None:
+        attrs.append(_ipp_int("time-at-processing",
+                              _ipp_up_units(processing)))
+    if completed is not None:
+        attrs.append(_ipp_int("time-at-completed",
+                              _ipp_up_units(completed)))
     if name:
         attrs.append(_ipp_attr(V_NAME, "job-name", str(name)[:90]))
     if user:
         attrs.append(_ipp_attr(V_NAME, "job-originating-user-name",
                                str(user)[:60]))
-    if created is not None:
-        attrs.append(_ipp_int("time-at-creation", int(created)))
     if size_kb is not None:
         attrs.append(_ipp_int("job-k-octets", int(size_kb)))
     return _ipp_group(IPP_TAG_JOB, attrs)
@@ -20392,11 +20465,18 @@ def _ipp_job_state_reasons(state):
             }.get(state, "none")
 
 def _ipp_job_state_from_db(status):
-    """db job status -> (IPP job-state enum, reasons keyword)."""
+    """db job status -> (IPP job-state enum, reasons keyword).
+    v3.5.20: 'forwarded' now maps to COMPLETED (from the sender
+    device's point of view the job is DONE the moment the hub hands
+    it on - the old default left it pending forever), and 'held'
+    reports the RFC 8011 hold reason instead of a bare 'none'."""
     return {"queued": (IPP_JOB_PENDING, "none"),
+            "scheduled": (IPP_JOB_PENDING, "none"),
+            "held": (IPP_JOB_PENDING, "job-hold-until-specified"),
             "printing": (IPP_JOB_PROCESSING, "job-printing"),
             "printed": (IPP_JOB_COMPLETED, "job-completed-successfully"),
             "saved": (IPP_JOB_COMPLETED, "job-completed-successfully"),
+            "forwarded": (IPP_JOB_COMPLETED, "job-completed-successfully"),
             "failed": (IPP_JOB_ABORTED, "job-aborted-by-system"),
             "dead": (IPP_JOB_ABORTED, "job-aborted-by-system"),
             "canceled": (IPP_JOB_CANCELED, "job-canceled-by-user"),
@@ -20584,11 +20664,29 @@ def ipp_handle(data, ip, printer="", unknown_queue=""):
                  printer=(printer or dest_display()),
                  details="IPP Print-Job %s (%d KB)" % (fmt,
                                                        len(doc) // 1024))
+        # v3.5.20 IPP JOB STATUS FIX: the response carries the job's
+        # REAL state read back from the db (a queue-mode job says
+        # pending, an instant job may already be printing/printed) plus
+        # the REQUIRED job-printer-uri + time stamps - the sender
+        # device tracks the print from the very first response.
+        st, rs = IPP_JOB_PENDING, None
+        row = None
+        try:
+            row = db_get(job_id)
+        except Exception:
+            row = None
+        if row:
+            st, rs = _ipp_job_state_from_db(row["status"])
         return _ipp_response(ver, IPP_STATUS_OK, rid,
-                             [_ipp_job_group(job_id, name=title,
+                             [_ipp_job_group(job_id, st, rs,
+                                             name=title,
                                              user=user,
+                                             created=(_ipp_row_epoch(row)
+                                                      if row else None),
                                              size_kb=len(doc) // 1024,
-                                             queue_slug=q_slug)])
+                                             queue_slug=_ipp_job_queue_slug(
+                                                 row.get("printer") if row
+                                                 else "", q_slug))])
 
     if op == IPP_OP_PRINT_URI:                         # 0x0003
         url = (op_attrs.get("document-uri") or "").strip()
@@ -20618,9 +20716,23 @@ def ipp_handle(data, ip, printer="", unknown_queue=""):
         db_audit("print", job_id=job_id, ip=ip, site="lan",
                  printer=(printer or dest_display()),
                  details="IPP Print-URI (%s)" % url[:80])
+        # v3.5.20: real state + full job description (see Print-Job)
+        row = None
+        try:
+            row = db_get(job_id)
+        except Exception:
+            row = None
+        st, rs = (_ipp_job_state_from_db(row["status"])
+                  if row else (IPP_JOB_PENDING, None))
         return _ipp_response(ver, IPP_STATUS_OK, rid,
-                             [_ipp_job_group(job_id, name=title,
-                                             user=user, queue_slug=q_slug)])
+                             [_ipp_job_group(job_id, st, rs,
+                                             name=title,
+                                             user=user,
+                                             created=(_ipp_row_epoch(row)
+                                                      if row else None),
+                                             queue_slug=_ipp_job_queue_slug(
+                                                 row.get("printer") if row
+                                                 else "", q_slug))])
 
     if op == IPP_OP_CREATE_JOB:                        # 0x0005
         title = (op_attrs.get("job-name") or "IPP job")
@@ -20663,9 +20775,9 @@ def ipp_handle(data, ip, printer="", unknown_queue=""):
             return _ipp_response(ver, IPP_STATUS_OK, rid,
                                  [_ipp_job_group(jid, name=sess["title"],
                                                  user=sess["user"],
-                                                 queue_slug=q_slug or
-                                                 _ipp_queue_slug(
-                                                     sess.get("printer", "")))])
+                                                 queue_slug=_ipp_job_queue_slug(
+                                                     sess.get("printer", ""),
+                                                     q_slug))])
         with _IPP_JOBS_LOCK:
             payload = b"".join(sess["chunks"])
         sess["done"] = True
@@ -20692,13 +20804,26 @@ def ipp_handle(data, ip, printer="", unknown_queue=""):
                  printer=(printer or sess.get("printer", "") or dest_display()),
                  details="IPP Send-Document session #%d (%d KB)"
                          % (jid, len(payload) // 1024))
+        # v3.5.20: real state + full job description (see Print-Job)
+        row = None
+        try:
+            row = db_get(job_id)
+        except Exception:
+            row = None
+        st, rs = (_ipp_job_state_from_db(row["status"])
+                  if row else (IPP_JOB_PENDING, None))
         return _ipp_response(ver, IPP_STATUS_OK, rid,
-                             [_ipp_job_group(job_id, name=sess["title"],
+                             [_ipp_job_group(job_id, st, rs,
+                                             name=sess["title"],
                                              user=sess["user"],
+                                             created=(_ipp_row_epoch(row)
+                                                      if row else None),
                                              size_kb=len(payload) // 1024,
-                                             queue_slug=q_slug or
-                                             _ipp_queue_slug(
-                                                 sess.get("printer", "")))])
+                                             queue_slug=_ipp_job_queue_slug(
+                                                 (row.get("printer") if row
+                                                  else sess.get("printer",
+                                                                "")),
+                                                 q_slug))])
 
     if op == IPP_OP_CANCEL_JOB:                        # 0x0008
         # RFC 8011 §4.3.4: job-id is REQUIRED for Cancel-Job
@@ -20735,7 +20860,11 @@ def ipp_handle(data, ip, printer="", unknown_queue=""):
         log("[IPP] Cancel-Job: db job #%d canceled" % jid)
         return _ipp_response(ver, IPP_STATUS_OK, rid,
                              [_ipp_job_group(jid, IPP_JOB_CANCELED,
-                                             name=job["title"])])
+                                             name=job["title"],
+                                             created=_ipp_row_epoch(job),
+                                             queue_slug=_ipp_job_queue_slug(
+                                                 job.get("printer"),
+                                                 q_slug))])
 
     if op == IPP_OP_GET_JOB_ATTR:                      # 0x0009
         jid = _ipp_op_int(op_raw, "job-id", 0)
@@ -20761,8 +20890,12 @@ def ipp_handle(data, ip, printer="", unknown_queue=""):
                                              jid, st, rs,
                                              name=sess["title"],
                                              user=sess["user"],
+                                             created=_ipp_row_epoch(row),
                                              size_kb=sess["bytes"]
-                                             // 1024)])
+                                             // 1024,
+                                             queue_slug=_ipp_job_queue_slug(
+                                                 row.get("printer"),
+                                                 q_slug))])
             return _ipp_response(ver, IPP_STATUS_OK, rid,
                                  [_ipp_job_group(jid, name=sess["title"],
                                                  user=sess["user"],
@@ -20773,10 +20906,19 @@ def ipp_handle(data, ip, printer="", unknown_queue=""):
         if not job:
             return _ipp_response(ver, IPP_STATUS_NOT_FOUND, rid, [])
         st, rs = _ipp_job_state_from_db(job["status"])
+        # v3.5.20: the polled job answers with the FULL job description
+        # (job-printer-uri + the time-at-* stamps) so a strict sender
+        # device - Windows MS IPP Class Driver, Android Default Print
+        # Service, iOS PrintKit, CUPS - can correlate the job and
+        # finally SEE the completed state the hub already reached.
         return _ipp_response(ver, IPP_STATUS_OK, rid,
                              [_ipp_job_group(jid, st, rs,
                                              name=job["title"],
-                                             size_kb=_ipp_row_koctets(job))])
+                                             created=_ipp_row_epoch(job),
+                                             size_kb=_ipp_row_koctets(job),
+                                             queue_slug=_ipp_job_queue_slug(
+                                                 job.get("printer"),
+                                                 q_slug))])
 
     if op == IPP_OP_GET_JOBS:                          # 0x000A
         which = (op_attrs.get("which-jobs") or "not-completed").strip()
@@ -20809,7 +20951,10 @@ def ipp_handle(data, ip, printer="", unknown_queue=""):
             st, rs = _ipp_job_state_from_db(row["status"])
             groups.append(_ipp_job_group(row["id"], st, rs,
                                          name=row["title"],
-                                         size_kb=_ipp_row_koctets(row)))
+                                         created=_ipp_row_epoch(row),
+                                         size_kb=_ipp_row_koctets(row),
+                                         queue_slug=_ipp_job_queue_slug(
+                                             row.get("printer"), q_slug)))
         return _ipp_response(ver, IPP_STATUS_OK, rid, groups[:limit])
 
     # every other operation: not implemented
@@ -23521,7 +23666,7 @@ def cmd_help():
   serve                     Start the hub (default) - listens on port %d
   testprint [a4|thermal]    Send a test page to the default printer
   printers                  List installed printers (+ status;
-                            [hidden] marks hidden ones - v3.5.19)
+                            [hidden] marks hidden ones - v3.5.20)
   printer-hide NAME         v3.5.17 HIDE PRINTERS: hide a printer -
                             it leaves every picker (console, popup,
                             child PCs), its IPP queue and Bonjour;
