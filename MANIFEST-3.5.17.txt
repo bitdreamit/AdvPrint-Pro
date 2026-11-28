@@ -16,10 +16,10 @@ the IPP queue URL / Bonjour announce and their queue name stops
 resolving - and still print by exact name. Audited, stored in
 config.json (printers_hidden), capped at 64.
 
-Files: 373   Total bytes: 52617073
+Files: 374   Total bytes: 52652297
 
        112 .gitignore
-    198595 CHANGELOG.md
+    199468 CHANGELOG.md
       2807 INSTALL-FIX.txt
       1068 LICENSE
       2127 README-BUILDKIT.txt
@@ -123,7 +123,7 @@ Files: 373   Total bytes: 52617073
       8990 docs/RELEASE-NOTES-v3.5.12.md
       5608 docs/RELEASE-NOTES-v3.5.13.md
       6408 docs/RELEASE-NOTES-v3.5.16.md
-      5486 docs/RELEASE-NOTES-v3.5.17.md
+      6361 docs/RELEASE-NOTES-v3.5.17.md
       7976 docs/RELEASE-NOTES-v3.5.2.md
       6263 docs/RELEASE-NOTES-v3.5.3.md
       5020 docs/RELEASE-NOTES-v3.5.4.md
@@ -237,6 +237,7 @@ Files: 373   Total bytes: 52617073
       5625 scripts/patch_3513_console.py
      18831 scripts/patch_3513_hub.py
       5193 scripts/patch_v3517_fix1.py
+     20425 scripts/patch_v3517_fix2_noload.py
      36642 scripts/patch_v3517_hideprinters.py
      66112 scripts/popup-v334.png
      65984 scripts/popup-v346.png
@@ -257,7 +258,7 @@ Files: 373   Total bytes: 52617073
       8666 scripts/smoke_v3512.py
       9677 scripts/smoke_v3513.py
      10606 scripts/smoke_v3516.py
-     13919 scripts/smoke_v3517.py
+     14456 scripts/smoke_v3517.py
       4697 scripts/smoke_v354.py
       4697 scripts/smoke_v355.py
       4697 scripts/smoke_v356.py
@@ -309,7 +310,7 @@ Files: 373   Total bytes: 52617073
      11243 tests/test_v3512.py
      10643 tests/test_v3513.py
      14789 tests/test_v3516.py
-     24446 tests/test_v3517.py
+     30214 tests/test_v3517.py
      14865 tests/test_v352.py
       7382 tests/test_v353.py
       9216 tests/test_v354.py
@@ -324,7 +325,7 @@ Files: 373   Total bytes: 52617073
      10079 tool/unix/install-unix.sh
       2018 tool/unix/uninstall-unix.sh
      34810 tool/unix/hub/advprint.ico
-   1198738 tool/unix/hub/advprint.py
+   1202111 tool/unix/hub/advprint.py
     407400 tool/unix/hub/console.html
       8367 tool/unix/hub/gui_app.py
      10559 tool/unix/hub/service_main.py
@@ -335,7 +336,7 @@ Files: 373   Total bytes: 52617073
        414 tool/windows/portable/AdvPrint-Tool.bat
     411205 tool/windows/portable/unix-hub-sync-target
      34810 tool/windows/portable/hub/advprint.ico
-   1198738 tool/windows/portable/hub/advprint.py
+   1202111 tool/windows/portable/hub/advprint.py
     407400 tool/windows/portable/hub/console.html
       8367 tool/windows/portable/hub/gui_app.py
      10559 tool/windows/portable/hub/service_main.py

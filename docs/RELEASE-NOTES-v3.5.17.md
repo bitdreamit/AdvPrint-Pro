@@ -106,6 +106,27 @@ feature, done properly:
 - **v3.5.5 BUILD GATES** stay: complete-tree, twin-drift,
   NSIS-reference and manifest guards - all unchanged.
 
+### The owner's follow-up fix (same 3.5.17 build)
+
+> "no need try every time load call and load - no need load once
+> hide it manually unhide/enabled"
+
+**Hidden printers are NEVER loaded again.** Once hidden:
+
+- the status scan drops every hidden name (result AND standing
+  cache) - nothing in the hub sees, tracks or probes a hidden
+  printer's state; hide/show/preset flush the cached status map
+  the moment they run (no rescan, zero load);
+- GET /printers?all=1 answers hidden rows STATICALLY - status is
+  the literal `hidden`, no `ipp_queue`, no `ipp_path`; the grey
+  card is NAME-only and the console loads it once per visit,
+  never per poll;
+- a job naming a hidden printer still prints by exact name
+  (unknown printers never block) and the name self-heal never
+  "corrects" a hidden name;
+- the manual **Unhide** is the only thing that loads a printer
+  again.
+
 ### Version data in ALL files
 
 VERSION.txt, manifest.json, popup.html, api.js, i18n.js (en+bn),

@@ -27,6 +27,22 @@ one-click preset - full release).
   `printer-show NAME`; `printers` marks hidden ones with
   `[hidden]`.
 
+### Fixed (the owner's follow-up - same 3.5.17 build)
+
+- **Hidden printers are never loaded again**: "no need try every
+  time load call and load - no need load once hide it, manually
+  unhide/enabled". The status scan drops every hidden name (result
+  AND standing cache), so nothing in the hub ever sees, tracks or
+  probes a hidden printer's state; hide/show/preset flush the
+  cached status map the moment they run (no rescan, zero load).
+- GET /printers?all=1 answers hidden rows STATICALLY: status is the
+  literal `hidden`, no `ipp_queue`, no `ipp_path` - the grey card is
+  NAME-only and the console loads it once per visit, never per poll.
+- A job naming a hidden printer still prints by exact name (unknown
+  printers never block), and the v2.6.8 name self-heal never
+  "corrects" a hidden name. The manual Unhide is the only thing
+  that loads a printer again.
+
 ### Kept (the owner's "lists only" choice)
 
 - A rule, an API job, a reprint or a peer forward naming a

@@ -184,6 +184,16 @@ def main():
               ["Microsoft Print to PDF", "OneNote (Desktop)", "Fax",
                "Microsoft XPS Document Writer"])
           and d.get("hidden_max") == 64, repr(d.get("hidden_printers")))
+    _im = {p.get("name"): p for p in d["printers"]}
+    _hi = _im.get("Microsoft Print to PDF") or {}
+    _vi = _im.get("HP Laser 103 107 108") or {}
+    check("?all=1 hidden item answers STATICALLY (status hidden, no"
+          " ipp_queue/ipp_path - ZERO load calls)",
+          _hi.get("status") == "hidden" and "ipp_queue" not in _hi
+          and "ipp_path" not in _hi, repr(_hi))
+    check("?all=1 visible item keeps its live status + queue URL",
+          _vi.get("status") == "ready" and "ipp_queue" in _vi,
+          repr(_vi))
 
     # ---- hide / show endpoints (idempotent + readable) ----
     code, body = post(base, "/printers/hide", {"name": "Fax"}, tok=tok)
