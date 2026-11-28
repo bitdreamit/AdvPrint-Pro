@@ -763,7 +763,10 @@ def test_v22_docs_page_served(hub):
     body = (d.decode("utf-8", "replace") if isinstance(d, bytes)
             else d if isinstance(d, str) else json.dumps(d))
     assert "LAN sharing" in body and "POST /print" in body
-    assert advprint.VERSION in body
+    # v3.5.19: the fresh guide is VERSION-FREE - the served page does
+    # NOT carry the hub version any more (the owner: "no version
+    # related info needed fresh document ... more profetional")
+    assert advprint.VERSION not in body
 
 
 def test_v22_docs_wrong_token_json(hub):
@@ -2637,7 +2640,10 @@ def test_v302_multi_printer_doc_ships():
     assert "Zebra" in md
     guide = open(os.path.join(docs, "AdvPrint-Pro-Full-Guide.html"),
                  encoding="utf-8").read()
-    assert "6.6 Multiple printers on one PC" in guide
+    # v3.5.19: the modern guide documents one-queue-per-printer at
+    # its own address (the old "6.6" heading is gone with the fresh,
+    # version-free rebuild)
+    assert "One queue per printer" in guide
     assert "MULTI-PRINTER.md" in guide
 
 

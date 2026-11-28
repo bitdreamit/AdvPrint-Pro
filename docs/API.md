@@ -4,6 +4,16 @@ Base URL: `http://127.0.0.1:9235` (default)
 Auth: header `X-AdvPrint-Token: <token>` (fresh installs: a private random token - read it with `python advprint.py token`; legacy `X-PrintHub-Token` header accepted), or `?token=` query on GET navigation, or `"token"` JSON field.
 All responses are JSON with an `"ok"` field. The API is CORS-open; `Access-Control-Allow-Private-Network` is answered only to origins on the `allowed_origins` list (v2.9.1).
 
+**v3.5.19 - THE MODERN VERSION-FREE GUIDE:** `/docs` is the owner's
+modern design and a fresh document with NO version info (no version
+badge, no release-notes section - `/docs/release-notes` now answers
+the friendly no-such-section page). The setup finish page carries the
+install-complete flow: 1. Run AdvPrint Pro, 2. Open the full guide at
+`http://127.0.0.1:9235/docs` (both ticked by default). All endpoints
+(`/printers?all=1`, `/printers/hide`, `/printers/show`,
+`/printers/hide-preset`, `/docs/<slug>`, `/content/<slug>`) are
+unchanged.
+
 **v3.5.18 - THE GUIDE INSIDE THE PRODUCT:** `/docs` is rewritten
 A-to-Z (non-technical, every tab + every setting, real UI
 screenshots) and rebuilt with every release; the console Docs

@@ -176,6 +176,26 @@
 #          regenerated from the same content; the installer
 #          finish-page "Open the full setup guide" checkbox and the
 #          "Setup guide (A to Z)" Start-menu shortcut are GONE.
+#
+#  16. v3.5.19 MODERN VERSION-FREE GUIDE + INSTALL FINISH PAGE
+#      1-RUN 2-OPEN-THE-GUIDE (the owner: "ui doc like this modarn
+#      design ... or more beter", "no version related info needed
+#      fresh document (Hide - v3.5.17: no need like this) more
+#      profetional", "when install complate 1.run 2.open doc goes
+#      http://127.0.0.1:9235/docs"). (a) /docs is the owner's modern
+#      design (gradient hero + product illustration, glass top bar,
+#      start cards, About panel, collapsible address grid,
+#      window-framed screenshots, section rail, pager) and a FRESH
+#      version-free document: no version badge/title, no release
+#      talk, no "(v3.5.x)" annotations, NO release-notes section
+#      (TOC card + body + DOCS_SLUGS entry + icon-map entry removed).
+#      (b) The setup finish page carries BOTH steps ticked by
+#      default: 1. Run AdvPrint Pro, 2. Open the full guide at
+#      http://127.0.0.1:9235/docs (ExecShell after a 3 s hub-boot
+#      wait). (c) The console About panel loses the stale
+#      "Release notes" button and the offline fallback loses its
+#      version-notes section. Built by scripts/build_guide_3519.py
+#      from scripts/v3519_guide_template.html.
 # ============================================================
 import argparse
 import base64

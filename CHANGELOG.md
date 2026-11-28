@@ -1,6 +1,54 @@
 # Changelog - AdvPrint Pro (Advanced Printer)
 by Bit Dream IT - Innovative Healthcare Solutions
 
+## v3.5.19 - THE MODERN VERSION-FREE GUIDE + INSTALL FINISH PAGE 1-RUN 2-OPEN-THE-GUIDE (2026-11-28)
+
+The owner ordered: the guide should use the modern design ("ui doc
+like this modarn design ... or more beter"), be a FRESH document with
+no version info ("no version related info needed fresh document
+(Hide - v3.5.17: no need like this) more profetional"), the
+install-complete flow must be "1.run 2.open doc goes
+http://127.0.0.1:9235/docs", and "update 3.5.18 to 3.5.19".
+
+### Changed
+
+- **The in-app guide /docs is a fresh, version-free, modern
+  document.** The owner's modern design is now the real guide:
+  gradient hero with the product illustration, glass top bar
+  (breadcrumb + print + light/dark), start-here cards, the
+  About-this-guide panel, the collapsible share-one-section address
+  grid, window-framed screenshots, per-section copy-address chips,
+  the right-hand section rail and the prev/next pager. EVERY trace of
+  version history is gone from the document: no "Version 3.5.x" badge
+  or title, no "rebuilt with every release" talk, no "Hide -
+  v3.5.17" annotations, no "(v3.5.18)" parentheticals, and the
+  "11. Release notes" section is removed completely (TOC card,
+  section body, DOCS_SLUGS entry, sidebar icon-map entry) -
+  /docs/release-notes now answers the friendly no-such-section page.
+  10 sections, 18 real screenshots, a worked EXAMPLE box on every
+  section, its own /docs/&lt;slug&gt; address.
+- **The console matches the fresh guide**: the About panel lost the
+  stale "Release notes" button (Docs stays) and the offline
+  quick-start fallback lost its version-notes section.
+
+### Added
+
+- **The install-complete flow is 1-Run 2-Open-the-guide.** The setup
+  finish page now carries BOTH steps as checkboxes (both ticked by
+  default): "1. Run AdvPrint Pro (start the print hub)" launches the
+  hub; "2. Open the full guide - http://127.0.0.1:9235/docs" gives
+  the hub 3 seconds to bind the port and opens the guide the hub
+  itself serves (the SAME page Console > Docs shows). Still no extra
+  installed old-file link; silent /S installs keep starting the hub
+  only. The guide's Quick start step 1 documents the same flow.
+
+### Kept (everything from v3.5.18)
+
+- The no-blink Hidden-printers card, the compact locked ?view=1
+  preview, the per-section guide addresses (/docs/&lt;slug&gt; +
+  /content/&lt;slug&gt;) and the 3.5.17 HIDE PRINTERS engine +
+  never-loaded-again guarantees - all untouched.
+
 ## v3.5.18 - NO-BLINK HIDDEN CARD + COMPACT LOCKED PREVIEW + THE GUIDE REBUILT INSIDE THE PRODUCT (2026-11-28)
 
 ### Follow-up (same release): guide addresses + the connect walkthrough

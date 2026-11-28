@@ -213,9 +213,10 @@ def test_console_docs_modal_has_devapi_section():
     assert "Developer API" in CONSOLE
     assert "window.advprint" in CONSOLE
     assert "X-AdvPrint-Token" in CONSOLE
-    # release notes updated to the 3.2.7 story
-    assert "Developer API release" in CONSOLE
-    assert "FULL parity" in CONSOLE
+    # v3.5.19: the offline fallback lost its version-notes section
+    # (the fresh guide has no release notes) - the API strings remain
+    assert 'id="d-notes"' not in CONSOLE
+    assert "openDocs(" in CONSOLE
     # openDocs anchor wiring still intact
     assert 'function openDocs(anchor)' in CONSOLE
 

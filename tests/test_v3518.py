@@ -45,7 +45,10 @@ HUB_DIR = os.path.join(ROOT, "tool", "windows", "portable", "hub")
 UNIX_HUB = os.path.join(ROOT, "tool", "unix", "hub")
 EXT = os.path.join(ROOT, "extension")
 
-V = "3.5.18"
+# v3.5.19: the carried release test follows the CURRENT version
+# (read from VERSION.txt) - the feature locks below stay pinned.
+V = re.search(r"\d+\.\d+\.\d+", io.open(
+    os.path.join(ROOT, "VERSION.txt"), encoding="utf-8").read()).group(0)
 
 CONSOLE_PATHS = [os.path.join(HUB_DIR, "console.html"),
                  os.path.join(UNIX_HUB, "console.html")]
@@ -70,20 +73,20 @@ def console():
 def test_v3518_version_txt():
     vt = io.open(os.path.join(ROOT, "VERSION.txt"),
                  encoding="utf-8").read()
-    assert V == "3.5.18", V
-    assert "AdvPrint Pro (Advanced Printer) 3.5.18" in vt
+    assert V == re.search(r"\d+\.\d+\.\d+", vt).group(0), V
+    assert ("AdvPrint Pro (Advanced Printer) %s" % V) in vt
     assert "Bit Dream IT" in vt
 
 
 def test_v3518_hub_version_and_name():
     for p in ADV_PATHS:
         t = io.open(p, encoding="utf-8").read()
-        assert 'VERSION = "3.5.18"' in t
-        assert 'VERSION_NAME = ("v3.5.18 (CRX SIGNATURE VERIFIED' in t
-        # the release narrative names the three 3.5.18 fixes AND the
-        # carried 3.5.17 feature
-        assert "NO-BLINK HIDDEN CARD" in t
-        assert "COMPACT LOCKED PREVIEW" in t
+        assert 'VERSION = "%s"' % V in t
+        assert ('VERSION_NAME = ("v%s (CRX SIGNATURE VERIFIED' % V) in t
+        # v3.5.19: the narrative is rebuilt every release - these pins
+        # follow the CURRENT intro (the features stay locked below)
+        assert "THE MODERN VERSION-FREE GUIDE" in t
+        assert "INSTALL FINISH PAGE 1-RUN 2-OPEN-THE-GUIDE" in t
         assert "THE GUIDE REBUILT INSIDE THE PRODUCT" in t
         assert "HIDE PRINTERS" in t
         assert "HIDDEN PRINTERS ARE NEVER LOADED AGAIN" in t
@@ -95,38 +98,40 @@ def test_v3518_hub_version_and_name():
 def test_v3518_extension_surface():
     man = io.open(os.path.join(EXT, "manifest.json"),
                   encoding="utf-8").read()
-    assert '"version": "3.5.18"' in man
+    assert '"version": "%s"' % V in man
     pop = io.open(os.path.join(EXT, "popup.html"), encoding="utf-8").read()
-    assert '<span class="ver" id="ver">v3.5.18</span>' in pop
+    assert ('<span class="ver" id="ver">v%s</span>' % V) in pop
     api = io.open(os.path.join(EXT, "content", "api.js"),
                   encoding="utf-8").read()
-    assert 'var _apVerFallback = "3.5.18";' in api
+    assert 'var _apVerFallback = "%s";' % V in api
     i18n = io.open(os.path.join(EXT, "i18n.js"), encoding="utf-8").read()
-    assert 'brandLine: "Version 3.5.18 - AdvPrint Pro' in i18n
-    assert 'brandLine: "সংস্করণ 3.5.18 - AdvPrint Pro' in i18n
+    assert ('brandLine: "Version %s - AdvPrint Pro' % V) in i18n
+    assert ('brandLine: "সংস্করণ %s - AdvPrint Pro' % V) in i18n
     opts = io.open(os.path.join(EXT, "options.html"),
                    encoding="utf-8").read()
-    assert "· v3.5.18" in opts
+    assert ("· v%s" % V) in opts
 
 
 def test_v3518_console_surface():
     for p in CONSOLE_PATHS:
         t = io.open(p, encoding="utf-8").read()
-        assert '<div class="v">v3.5.18</div>' in t
-        assert t.count('(BOOT.version || "3.5.18")') == 3
-    assert '<div class="v">v3.5.18</div>' in adv()
-    assert '(BOOT.version || "3.5.18")' in adv()
+        assert ('<div class="v">v%s</div>' % V) in t
+        assert t.count('(BOOT.version || "%s")' % V) == 3
+    assert ('<div class="v">v%s</div>' % V) in adv()
+    assert ('(BOOT.version || "%s")' % V) in adv()
 
 
 def test_v3518_setup_nsi_and_deb_control():
     nsi = io.open(os.path.join(ROOT, "installer", "setup.nsi"),
                   encoding="utf-8").read()
-    assert nsi.count(V) >= 7
-    assert "3.5.17" not in nsi and "3.5.16" not in nsi
-    assert 'OutFile "../dist/AdvPrint-Pro-Setup-3.5.18.exe"' in nsi
+    assert nsi.count(V) >= 8
+    for old_v in ("3.5.18", "3.5.17", "3.5.16"):
+        if V != old_v:
+            assert old_v not in nsi
+    assert ('OutFile "../dist/AdvPrint-Pro-Setup-%s.exe"' % V) in nsi
     ctl = io.open(os.path.join(ROOT, "installer", "deb", "DEBIAN",
                                "control"), encoding="utf-8").read()
-    assert "Version: 3.5.18" in ctl
+    assert ("Version: %s" % V) in ctl
     assert "3.5.17" not in ctl
 
 
@@ -134,6 +139,7 @@ def test_v3518_build_all_header_step15():
     ba = io.open(os.path.join(ROOT, "scripts", "build-all.py"),
                  encoding="utf-8").read()
     assert "15. v3.5.18 NO-BLINK HIDDEN CARD" in ba
+    assert "16. v3.5.19 MODERN VERSION-FREE GUIDE" in ba  # v3.5.19
     assert "14. v3.5.17 HIDE PRINTERS" in ba        # older kept
     assert "13. v3.5.16 FRESH CLEAN 3.5.13 BASE" in ba
 
@@ -148,7 +154,7 @@ def test_v3518_hidden_card_change_only_render():
     assert "var _lastHiddenKey = null;" in c
     assert ("if (key === _lastHiddenKey && "
             'box.style.display !== "none") return;') in c
-    assert "v3.5.18 FIX" in c and "blink" in c
+    assert ("v%s FIX" % V) in c and "blink" in c
     # the poll path still refreshes the card (now a change-only no-op)
     assert "renderHiddenBox();" in c
     assert ("renderHiddenPrinters SKIPS the DOM write") in c
@@ -271,7 +277,7 @@ def test_v3518_view_lock_live_compact(hub, clean_queue):
 
 GUIDE_REQUIRED_IDS = ["d-quick", "d-install", "d-print", "d-lan",
                       "d-ipp", "d-send", "d-security", "d-trouble",
-                      "d-api", "d-notes"]
+                      "d-api"]
 
 
 def test_v3518_docs_rebuilt_with_screenshots():
@@ -281,9 +287,16 @@ def test_v3518_docs_rebuilt_with_screenshots():
     # the IPP QR dialog + 7 OS connect walkthroughs (v3.5.18 follow-up)
     assert docs.count("data:image/jpeg;base64,") == 18
     assert docs.count('<figure class="shot">') == 18
-    # the header says the guide lives inside the hub, rebuilt each time
+    # the guide lives inside the hub (the About-this-guide panel)
     assert "lives INSIDE your hub" in docs
-    assert "rebuilt with EVERY release" in docs
+    # v3.5.19: the guide is a FRESH, VERSION-FREE document - the
+    # owner: "no version related info needed fresh document ... more
+    # profetional". No version badge, no release talk, no version
+    # annotations, no release-notes section anywhere.
+    assert "Official guide" in docs                 # the hero badge
+    assert not re.search(r"3\.5\.\d", docs)
+    assert "EVERY release" not in docs
+    assert "release-notes" not in docs and "d-notes" not in docs
     # written for non-technical users: plain-words intro + quick start
     assert "plain words" in docs
     assert "Quick start" in docs
@@ -297,9 +310,10 @@ def test_v3518_docs_rebuilt_with_screenshots():
     # hide printers + the manual no-load mode are documented
     assert "Fully manual" in docs and "zero background load" in docs
     assert "Still printable by exact name" in docs
-    # the server-side tokens are still replaceable
-    assert "@@VERSION@@" in docs and "@@PORT@@" in docs
-    assert "@@CFGPATH@@" in docs
+    # the server-side tokens are still replaceable (the fresh guide
+    # carries NO version token at all)
+    assert "@@VERSION@@" not in docs
+    assert "@@PORT@@" in docs and "@@CFGPATH@@" in docs
 
 
 def test_v3518_docs_carried_sections():
@@ -327,9 +341,11 @@ def test_v3518_docs_served_live(hub):
     code, d = hub.get("/docs")
     assert code == 200
     body = (d.decode("utf-8", "replace") if isinstance(d, bytes) else d)
-    assert advprint.VERSION in body              # token replaced
+    # v3.5.19: the fresh guide is version-free - the served page
+    # must NOT carry the hub version any more
+    assert advprint.VERSION not in body
+    assert "<title>AdvPrint Pro - Full Guide</title>" in body
     assert "data:image/jpeg;base64," in body     # screenshots served
-    assert "Full Guide" in body
     code2, d2 = hub.get("/docs", token="wrong-token")
     assert code2 == 401 and d2.get("ok") is False
 
@@ -346,16 +362,23 @@ def test_v3518_console_docs_modal_shows_live_page():
     assert "the full guide (with screenshots)" in c
     # the deep links + carried devapi modal strings stay
     assert 'id="d-api"' in c and "Developer API" in c
-    assert "Developer API release" in c and "FULL parity" in c
+    # v3.5.19: the offline fallback lost its version-notes section
+    # (the fresh guide has no release notes) - pin the API strings
+    # that remain instead
+    assert "window.advprint" in c and "X-AdvPrint-Token" in c
+    assert ('Release notes</button>' not in c
+            and 'openDocs("d-notes")' not in c
+            and 'id="d-notes"' not in c)
     assert 'id="docsmodal"' in c and 'id="docs-lnk-old"' in c
 
 
 def test_v3518_repo_guide_file_regenerated():
     p = os.path.join(ROOT, "docs", "AdvPrint-Pro-Full-Guide.html")
     t = io.open(p, encoding="utf-8").read()
-    assert "3.5.18" in t
+    # v3.5.19: the fresh guide carries NO version anywhere
+    assert not re.search(r"3\.5\.\d", t)
     assert t.count("data:image/jpeg;base64,") == 18
-    assert "rebuilt with EVERY release" in docs_marker()
+    assert "<title>AdvPrint Pro - Full Guide</title>" in t
     assert "@@VERSION@@" not in t and "@@PORT@@" not in t
     assert 'href="#devapi"' in t
 
@@ -369,12 +392,21 @@ def docs_marker():
 # ============================================================
 
 def test_v3518_nsi_no_extra_guide_link():
+    # v3.5.19: the finish page IS the install-complete flow the owner
+    # ordered - "when install complate 1.run 2.open doc goes
+    # http://127.0.0.1:9235/docs" - two checkboxes, both ticked by
+    # default; still NO extra installed old-file link.
     nsi = io.open(os.path.join(ROOT, "installer", "setup.nsi"),
                   encoding="utf-8").read()
-    assert "MUI_FINISHPAGE_SHOWREADME" not in nsi
+    assert "!define MUI_FINISHPAGE_RUN" in nsi
+    assert 'MUI_FINISHPAGE_RUN_TEXT "1. Run AdvPrint Pro' in nsi
+    assert "!define MUI_FINISHPAGE_SHOWREADME" in nsi
+    assert ('MUI_FINISHPAGE_SHOWREADME_TEXT "2. Open the full guide - '
+            'http://127.0.0.1:9235/docs"') in nsi
+    assert '!define MUI_FINISHPAGE_SHOWREADME_FUNCTION "OpenGuide"' in nsi
+    assert "Function OpenGuide" in nsi
+    assert 'ExecShell "open" "http://127.0.0.1:9235/docs"' in nsi
     assert "guide (A to Z).lnk" not in nsi
-    # the v3.5.18 comment documents WHY, and the guide file still ships
-    assert "no need" in nsi and "127.0.0.1:9235" in nsi
     assert 'File "../docs/AdvPrint-Pro-Full-Guide.html"' in nsi
 
 
@@ -459,8 +491,10 @@ def test_v3518_docs_section_addresses_surface():
                  "ipp", "windows-11", "windows-10", "macos", "linux",
                  "android", "iphone", "per-printer-queues",
                  "send-portal", "security", "troubleshooting", "api",
-                 "files", "release-notes"):
+                 "files"):
         assert 'data-slug="%s"' % slug in docs, slug
+    # v3.5.19: the fresh guide has no release-notes section at all
+    assert 'data-slug="release-notes"' not in docs
     # the /content/<slug> alias is documented
     assert "/content/" in docs
     # the header announces the address idea with a real example
@@ -481,14 +515,14 @@ def test_v3518_connect_walkthrough_content():
     assert "Add manually" in docs
     assert "IPP Device" in docs
     assert "Microsoft IPP Class Driver" in docs
-    assert "http://192.168.1.10:9235/ipp/print" in docs
+    assert "http://192.168.1.10:@@PORT@@/ipp/print" in docs
     # 5.2 Windows 10
     assert 'id="ipp-win10"' in docs
     assert "The printer that I want isn't listed" in docs
     # 5.3 macOS
     assert 'id="ipp-mac"' in docs
     assert "Printers &amp; Scanners" in docs and "Protocol" in docs
-    assert "192.168.1.10:9235" in docs and "ipp/print" in docs
+    assert "192.168.1.10:@@PORT@@" in docs and "ipp/print" in docs
     # 5.4 Ubuntu / Linux (GNOME + CUPS web)
     assert 'id="ipp-linux"' in docs
     assert "Enter device URI" in docs

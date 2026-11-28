@@ -1,6 +1,23 @@
-AdvPrint Pro (Advanced Printer) v3.5.18 - START HERE
+AdvPrint Pro (Advanced Printer) v3.5.19 - START HERE
 ====================================================
 by Bit Dream IT - Innovative Healthcare Solutions
+
+QUICK NOTE ON v3.5.19 - THE MODERN VERSION-FREE GUIDE + 1-RUN 2-OPEN-THE-GUIDE
+----------------------------------------------------------------
+1. THE GUIDE IS FRESH AND MODERN: open http://127.0.0.1:9235/docs
+   (or Console > Docs) - the owner's modern design, written for
+   non-technical users, every tab and every setting, 18 real
+   screenshots, a worked example on every section, its own
+   /docs/<slug> address. The document carries NO version info any
+   more (no "Version 3.5.x" badge, no release notes section) - it is
+   one evergreen professional document.
+2. WHEN INSTALL COMPLETES: the finish page ticks both boxes for you -
+   1. Run AdvPrint Pro (starts the hub), 2. Open the full guide
+   (opens http://127.0.0.1:9235/docs in your browser).
+3. Everything else is the 3.5.18 code: the Hidden-printers card
+   renders change-only (no blink), the locked History preview is
+   compact, hidden printers stay gone from every picker, not shared,
+   printable by exact name, never loaded again until a manual Unhide.
 
 QUICK NOTE ON v3.5.18 - FIXES + THE GUIDE INSIDE THE PRODUCT
 ----------------------------------------------------------------

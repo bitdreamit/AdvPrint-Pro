@@ -216,12 +216,15 @@ def test_v326_in_ui_docs_modal():
     assert '"open-docs": function(){ openDocs(); }' in CONSOLE
     assert 'if (t === "Docs") b.onclick = function(){ openDocs(); };' \
         in CONSOLE
-    assert 'openDocs("d-notes")' in CONSOLE
+    # v3.5.19: the fresh version-free guide has no release-notes
+    # section - the About panel carries Docs only (the stale
+    # "Release notes" button is gone)
+    assert 'openDocs("d-notes")' not in CONSOLE
     assert 'id="docs-lnk-old"' in CONSOLE
     # the docs content covers the security model + the QR rule
     # (v3.5.6: the gate text follows the new admin-access model)
     assert "The console UI is gated" in CONSOLE
-    assert "d-notes" in CONSOLE and "d-ipp" in CONSOLE
+    assert "d-ipp" in CONSOLE and "d-send" in CONSOLE
 
 
 # ------------------------------------------------------------

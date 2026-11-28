@@ -13,6 +13,27 @@ Web page ──► Chrome extension ──► AdvPrint Pro hub (localhost:9235) 
 
 ---
 
+## What's new in v3.5.19 (the modern version-free guide + install finish 1-Run 2-Open-the-guide)
+
+Based on the 3.5.18 working code, exactly as ordered:
+
+1. **The in-app guide is modern AND version-free.** The owner's
+   modern design is now `/docs`: gradient hero with the product
+   illustration, glass top bar, start-here cards, About panel,
+   collapsible address grid, window-framed screenshots, section rail,
+   pager. The document itself carries NO version info any more - no
+   "Version 3.5.x" badge, no "rebuilt with every release" talk, no
+   "(v3.5.17)" annotations, no release-notes section. It is one
+   evergreen, professional document: 10 sections, 18 real
+   screenshots, a worked example on every section, its own
+   `/docs/<slug>` address.
+2. **When install completes: 1. Run, 2. Open the guide.** The setup
+   finish page has both steps ticked by default - Run starts the hub,
+   Open-the-guide opens `http://127.0.0.1:9235/docs` in your browser
+   (the same page Console > Docs shows).
+3. The console About panel lost the stale "Release notes" button and
+   the offline quick-start fallback lost its version notes.
+
 ## What's new in v3.5.18 (no-blink hidden card + compact preview + the guide inside the product)
 
 Based on the 3.5.17 working code, exactly as ordered:
