@@ -94,64 +94,72 @@ def _stub_printers(monkeypatch):
 # ============================================================
 
 def test_v3517_version_txt():
+    # v3.5.18: dynamic version (reads VERSION.txt) - the feature
+    # guarantees stay asserted, the version number itself must NOT
+    # be pinned or every later bump would break this file (same
+    # pattern as the de-pinned test_v3513).
     vt = io.open(os.path.join(ROOT, "VERSION.txt"),
                  encoding="utf-8").read()
-    assert V == "3.5.17", V
-    assert "AdvPrint Pro (Advanced Printer) 3.5.17" in vt
+    assert V == re.search(r"\d+\.\d+\.\d+", vt).group(0), V
+    assert ("AdvPrint Pro (Advanced Printer) %s" % V) in vt
     assert "Bit Dream IT" in vt
 
 
 def test_v3517_hub_version_and_name():
     for p in ADV_PATHS:
         t = io.open(p, encoding="utf-8").read()
-        assert 'VERSION = "3.5.17"' in t
-        assert 'VERSION_NAME = ("v3.5.17 (CRX SIGNATURE VERIFIED' in t
-        # the release narrative names the feature AND carries the base
-        assert "HIDE PRINTERS" in t
+        assert 'VERSION = "%s"' % V in t
+        assert ('VERSION_NAME = ("v%s (CRX SIGNATURE VERIFIED' % V) in t
+        # v3.5.18: the narrative is rebuilt every release - these
+        # pins follow the CURRENT intro (the features themselves stay
+        # locked below and by test_v3518.py)
+        assert "NO-BLINK HIDDEN CARD" in t
+        assert "COMPACT LOCKED PREVIEW" in t
+        assert "THE GUIDE REBUILT INSIDE THE PRODUCT" in t
+        assert "HIDE PRINTERS" in t          # v3.5.17 carried feature
+        assert "HIDDEN PRINTERS ARE NEVER LOADED AGAIN" in t
         assert "printer-hide NAME" in t
         assert "printers_hidden" in t
-        assert "STILL PRINTABLE BY NAME" in t
-        assert "FRESH CLEAN 3.5.13 BASE" in t          # v3.5.16 carried
-        assert "IP-LOCK FEATURES REMOVED" in t         # v3.5.16 carried
-        assert "FIX-MY-NETWORK DHCP REPAIR TOOL" in t  # v3.5.16 carried
         assert "HISTORY VIEW LOCK" in t                # v3.5.13 carried
 
 
 def test_v3517_extension_surface():
     man = io.open(os.path.join(EXT, "manifest.json"),
                   encoding="utf-8").read()
-    assert '"version": "3.5.17"' in man
+    assert '"version": "%s"' % V in man
     pop = io.open(os.path.join(EXT, "popup.html"), encoding="utf-8").read()
-    assert '<span class="ver" id="ver">v3.5.17</span>' in pop
+    assert ('<span class="ver" id="ver">v%s</span>' % V) in pop
     api = io.open(os.path.join(EXT, "content", "api.js"),
                   encoding="utf-8").read()
-    assert 'var _apVerFallback = "3.5.17";' in api
+    assert 'var _apVerFallback = "%s";' % V in api
     i18n = io.open(os.path.join(EXT, "i18n.js"), encoding="utf-8").read()
-    assert 'brandLine: "Version 3.5.17 - AdvPrint Pro' in i18n
-    assert 'brandLine: "সংস্করণ 3.5.17 - AdvPrint Pro' in i18n
+    assert ('brandLine: "Version %s - AdvPrint Pro' % V) in i18n
+    assert ('brandLine: "সংস্করণ %s - AdvPrint Pro' % V) in i18n
     opts = io.open(os.path.join(EXT, "options.html"),
                    encoding="utf-8").read()
-    assert "· v3.5.17" in opts
+    assert ("· v%s" % V) in opts
 
 
 def test_v3517_console_surface():
     for p in CONSOLE_PATHS:
         t = io.open(p, encoding="utf-8").read()
-        assert '<div class="v">v3.5.17</div>' in t
-        assert t.count('(BOOT.version || "3.5.17")') == 3
-    assert '<div class="v">v3.5.17</div>' in adv()
-    assert '(BOOT.version || "3.5.17")' in adv()
+        assert ('<div class="v">v%s</div>' % V) in t
+        assert t.count('(BOOT.version || "%s")' % V) == 3
+    assert ('<div class="v">v%s</div>' % V) in adv()
+    assert ('(BOOT.version || "%s")' % V) in adv()
 
 
 def test_v3517_setup_nsi_and_deb_control():
     nsi = io.open(os.path.join(ROOT, "installer", "setup.nsi"),
                   encoding="utf-8").read()
-    assert nsi.count("3.5.17") >= 7
-    assert "3.5.16" not in nsi and "3.5.13" not in nsi
-    assert 'OutFile "../dist/AdvPrint-Pro-Setup-3.5.17.exe"' in nsi
+    assert nsi.count(V) >= 7
+    for old_v in ("3.5.16", "3.5.13"):
+        if V != old_v:
+            assert old_v not in nsi
+    assert ('OutFile "../dist/AdvPrint-Pro-Setup-%s.exe"' % V) in nsi
     ctl = io.open(os.path.join(ROOT, "installer", "deb", "DEBIAN",
                                "control"), encoding="utf-8").read()
-    assert "Version: 3.5.17" in ctl
+    assert ("Version: %s" % V) in ctl
     assert "3.5.16" not in ctl
 
 
@@ -404,8 +412,9 @@ def test_peer_forward_probes_all():
     # peers ignore the unknown query parameter (graceful fallback).
     t = adv()
     assert 'url + "/printers?all=1"' in t
-    assert "a forward naming a printer the PEER" in t
-    assert "(graceful fallback)" in t
+    # v3.5.18: the narrative is rebuilt every release - pin the
+    # CURRENT carried wording (the ?all=1 code lock stays above)
+    assert "still printable by exact name" in t
 
 
 # ============================================================
@@ -456,7 +465,7 @@ def test_help_documents_the_commands():
     t = adv()
     assert "printer-hide NAME" in t
     assert "printer-show NAME" in t
-    assert "[hidden] marks hidden ones - v3.5.17" in t
+    assert ("[hidden] marks hidden ones - v%s" % V) in t
 
 
 # ============================================================

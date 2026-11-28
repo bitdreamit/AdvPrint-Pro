@@ -4,6 +4,17 @@ Base URL: `http://127.0.0.1:9235` (default)
 Auth: header `X-AdvPrint-Token: <token>` (fresh installs: a private random token - read it with `python advprint.py token`; legacy `X-PrintHub-Token` header accepted), or `?token=` query on GET navigation, or `"token"` JSON field.
 All responses are JSON with an `"ok"` field. The API is CORS-open; `Access-Control-Allow-Private-Network` is answered only to origins on the `allowed_origins` list (v2.9.1).
 
+**v3.5.18 - THE GUIDE INSIDE THE PRODUCT:** `/docs` is rewritten
+A-to-Z (non-technical, every tab + every setting, real UI
+screenshots) and rebuilt with every release; the console Docs
+modal loads this live page in an iframe; the installer finish-page
+and Start-menu old-guide links are removed. The grey Hidden
+printers card renders change-only (no more per-poll blink) and the
+locked `?view=1` preview is a single compact bar (details in the
+`<title>`, long title ellipsized with a tooltip). All v3.5.17
+endpoints (`/printers?all=1`, `/printers/hide`, `/printers/show`,
+`/printers/hide-preset`) are unchanged.
+
 **v3.5.17 - HIDE PRINTERS (printer-section disable option):**
 `GET /printers` no longer lists hidden printers - it feeds the
 console destination picker, the extension popup and the child-PC

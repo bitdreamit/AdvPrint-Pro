@@ -13,6 +13,26 @@ Web page ──► Chrome extension ──► AdvPrint Pro hub (localhost:9235) 
 
 ---
 
+## What's new in v3.5.18 (no-blink hidden card + compact preview + the guide inside the product)
+
+Based on the 3.5.17 working code, exactly as ordered:
+
+1. **The grey Hidden-printers card stopped blinking.** It renders
+   change-only now - unchanged rows never touch the DOM, so the
+   slide-in animation no longer replays on every poll. A real
+   hide / unhide still animates once.
+2. **The locked History preview is compact.** The job details live
+   in the browser `<title>` and one muted line in the lock bar
+   (long titles ellipsized + tooltip). The old meta strip is gone
+   - the PDF gets the whole page. The preview still never prints.
+3. **The full guide lives INSIDE the product.** Open
+   `http://127.0.0.1:9235/docs?token=...` (or Console > Docs):
+   every tab explained with real screenshots, plain words, every
+   setting - updated with every release. The console Docs modal
+   shows this same live page, and the installer no longer adds an
+   extra old-guide link (no finish-page checkbox, no Start-menu
+   shortcut).
+
 ## What's new in v3.5.17 (HIDE PRINTERS - the printer-section disable option)
 
 Based on the clean 3.5.16 working code, exactly as ordered:

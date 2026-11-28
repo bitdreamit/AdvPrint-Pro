@@ -1,7 +1,7 @@
-AdvPrint Pro (Advanced Printer) v3.5.17 - COMPLETE SOURCE MANIFEST
+AdvPrint Pro (Advanced Printer) v3.5.18 - COMPLETE SOURCE MANIFEST
 by Bit Dream IT - Innovative Healthcare Solutions
 
-This file lists EVERY file in the v3.5.17 source tree (the manifest
+This file lists EVERY file in the v3.5.18 source tree (the manifest
 file itself ships in the zip on top of this count). After extracting
 the source zip you can compare: the number of files and the total
 size must match. If anything on this list is missing from your local
@@ -9,29 +9,31 @@ tree, the build will tell you its exact name - re-extract the full
 source zip. (Build intermediates - dist/, installer/stage/, caches -
 are excluded: build-all.py regenerates them.)
 
-v3.5.17 - HIDE PRINTERS: the printer-section disable option on the
-clean v3.5.16 base (lists only - card + hidden row - one-click
-preset - full release). Hidden printers leave GET /printers, lose
-the IPP queue URL / Bonjour announce and their queue name stops
-resolving - and still print by exact name. Audited, stored in
-config.json (printers_hidden), capped at 64.
+v3.5.18 - NO-BLINK HIDDEN CARD + COMPACT LOCKED PREVIEW + THE GUIDE
+REBUILT INSIDE THE PRODUCT, on the clean 3.5.17 HIDE PRINTERS base.
+The grey Hidden-printers card renders change-only (no per-poll
+blink); the locked ?view=1 preview is ONE compact bar (details in
+the <title>, long title ellipsized + tooltip); /docs is the new
+A-to-Z guide with 9 real screenshots served by the hub and rebuilt
+with every release; the installer finish-page + Start-menu
+old-guide links are removed.
 
-Files: 374   Total bytes: 52652297
+Files: 421   Total bytes: 76747321
 
        112 .gitignore
-    199468 CHANGELOG.md
+    201872 CHANGELOG.md
       2807 INSTALL-FIX.txt
       1068 LICENSE
       2127 README-BUILDKIT.txt
-     90564 README.md
-     19646 START-HERE.txt
+     91599 README.md
+     20711 START-HERE.txt
        108 VERSION.txt
       1464 build.cmd
-     27900 docs/API.md
+     28513 docs/API.md
     260046 docs/AdvPrint-Pro-3.1.2-BUILD-and-DEPLOY-Guide.pdf
     152449 docs/AdvPrint-Pro-AllInOne-UI-Design-v3.1.3.html
     394096 docs/AdvPrint-Pro-Console-UI-Template-v3.5.1-ProTheme.html
-     67397 docs/AdvPrint-Pro-Full-Guide.html
+    757075 docs/AdvPrint-Pro-Full-Guide.html
     361167 docs/AdvPrint-Pro-Full-Guide.pdf
      11786 docs/AdvPrint-Pro-v3.2.0-A-to-Z-DEV-GUIDE.md
    1057982 docs/AdvPrint-Pro-v3.2.0-ONE-UI-preview.png
@@ -124,6 +126,7 @@ Files: 374   Total bytes: 52652297
       5608 docs/RELEASE-NOTES-v3.5.13.md
       6408 docs/RELEASE-NOTES-v3.5.16.md
       6361 docs/RELEASE-NOTES-v3.5.17.md
+      6778 docs/RELEASE-NOTES-v3.5.18.md
       7976 docs/RELEASE-NOTES-v3.5.2.md
       6263 docs/RELEASE-NOTES-v3.5.3.md
       5020 docs/RELEASE-NOTES-v3.5.4.md
@@ -196,7 +199,7 @@ Files: 374   Total bytes: 52652297
       1704 extension-signing/advprint-printer.pem
       1068 installer/LICENSE
      34810 installer/installer.ico
-     29576 installer/setup.nsi
+     29679 installer/setup.nsi
        371 installer/deb/DEBIAN/control
        709 installer/deb/DEBIAN/postinst
        477 installer/deb/DEBIAN/prerm
@@ -207,15 +210,18 @@ Files: 374   Total bytes: 52652297
      73640 prebuilt/AdvPrint-Pro-Crx-3.5.4.zip
      74453 prebuilt/AdvPrint-Pro-Extension-3.5.4.zip
   10178097 prebuilt/AdvPrint-Pro-Setup-3.5.4.exe
-     79923 prebuilt/AdvPrint-Pro.crx
+     79922 prebuilt/AdvPrint-Pro.crx
     363500 prebuilt/advprint-pro_3.5.4_all.deb
      15513 scripts/_popup_harness.html
-     89229 scripts/build-all.py
+      3134 scripts/blink_debug.py
+     90726 scripts/build-all.py
       8705 scripts/build-all.sh
+      8650 scripts/build_guide_3518.py
      15359 scripts/bump_3510.py
      16220 scripts/bump_3513.py
      29614 scripts/bump_3516.py
      31897 scripts/bump_3517.py
+     35049 scripts/bump_3518.py
      10097 scripts/bump_356.py
       9307 scripts/bump_357.py
      11282 scripts/bump_358.py
@@ -230,6 +236,7 @@ Files: 374   Total bytes: 52652297
       9271 scripts/package_3513.py
      12379 scripts/package_3516.py
      14339 scripts/package_3517.py
+     15340 scripts/package_3518.py
       4406 scripts/package_356.py
       5822 scripts/package_357.py
       5822 scripts/package_358.py
@@ -239,15 +246,18 @@ Files: 374   Total bytes: 52652297
       5193 scripts/patch_v3517_fix1.py
      20425 scripts/patch_v3517_fix2_noload.py
      36642 scripts/patch_v3517_hideprinters.py
+     11481 scripts/patch_v3518_a.py
      66112 scripts/popup-v334.png
      65984 scripts/popup-v346.png
       6972 scripts/popup_check_v334.py
       9096 scripts/popup_check_v346.py
+      2096 scripts/preview_view3518.py
       3017 scripts/probe_358_dashboard.py
     225290 scripts/repro348-rules-table.png
      50821 scripts/repro348-table-only.png
       4663 scripts/repro_348_table.py
       3978 scripts/shoot_v3513.py
+      7980 scripts/shoot_v3518.py
       4271 scripts/shoot_v356.py
       3805 scripts/smoke_v328.py
       7041 scripts/smoke_v329.py
@@ -259,6 +269,7 @@ Files: 374   Total bytes: 52652297
       9677 scripts/smoke_v3513.py
      10606 scripts/smoke_v3516.py
      14456 scripts/smoke_v3517.py
+     10322 scripts/smoke_v3518.py
       4697 scripts/smoke_v354.py
       4697 scripts/smoke_v355.py
       4697 scripts/smoke_v356.py
@@ -276,6 +287,8 @@ Files: 374   Total bytes: 52652297
       5689 scripts/ui_check_v346.py
      10331 scripts/ui_check_v347.py
       8128 scripts/ui_check_v348.py
+     39195 scripts/v3518_guide_template.html
+      9000 scripts/verify_v3518.py
       6207 tests/conftest.py
       9024 tests/ext_sync_sim.js
      14009 tests/test_audit_fixes.py
@@ -310,7 +323,8 @@ Files: 374   Total bytes: 52652297
      11243 tests/test_v3512.py
      10643 tests/test_v3513.py
      14789 tests/test_v3516.py
-     30214 tests/test_v3517.py
+     30719 tests/test_v3517.py
+     17377 tests/test_v3518.py
      14865 tests/test_v352.py
       7382 tests/test_v353.py
       9216 tests/test_v354.py
@@ -325,24 +339,24 @@ Files: 374   Total bytes: 52652297
      10079 tool/unix/install-unix.sh
       2018 tool/unix/uninstall-unix.sh
      34810 tool/unix/hub/advprint.ico
-   1202111 tool/unix/hub/advprint.py
-    407400 tool/unix/hub/console.html
+   1932113 tool/unix/hub/advprint.py
+    409971 tool/unix/hub/console.html
       8367 tool/unix/hub/gui_app.py
      10559 tool/unix/hub/service_main.py
      29141 tool/unix/hub/tool.py
      36990 tool/unix/hub/tray_windows.py
-     79923 tool/unix/hub/extension/AdvPrint-Pro.crx
+     79922 tool/unix/hub/extension/AdvPrint-Pro.crx
       7433 tool/unix/hub/service/AdvPrintProService.cs
        414 tool/windows/portable/AdvPrint-Tool.bat
     411205 tool/windows/portable/unix-hub-sync-target
      34810 tool/windows/portable/hub/advprint.ico
-   1202111 tool/windows/portable/hub/advprint.py
-    407400 tool/windows/portable/hub/console.html
+   1932113 tool/windows/portable/hub/advprint.py
+    409971 tool/windows/portable/hub/console.html
       8367 tool/windows/portable/hub/gui_app.py
      10559 tool/windows/portable/hub/service_main.py
      29141 tool/windows/portable/hub/tool.py
      36990 tool/windows/portable/hub/tray_windows.py
-     79923 tool/windows/portable/hub/extension/AdvPrint-Pro.crx
+     79922 tool/windows/portable/hub/extension/AdvPrint-Pro.crx
       7433 tool/windows/portable/hub/service/AdvPrintProService.cs
       1028 tool/windows/portable/install/ADVPRINT-LIVETEST.bat
       1923 tool/windows/portable/install/FIX-MY-NETWORK-DHCP.bat
@@ -357,6 +371,41 @@ Files: 374   Total bytes: 52652297
       1237 tool/windows/portable/install/service-install.ps1
       2622 tool/windows/portable/install/service-remove.ps1
       1418 tool/windows/portable/install/uninstall-unix.sh
+    101656 tool/windows/portable/installer/AdvPrintPro.exe
+     36235 tool/windows/portable/installer/LICENSE.txt
+     65304 tool/windows/portable/installer/_asyncio.pyd
+     84760 tool/windows/portable/installer/_bz2.pyd
+    124696 tool/windows/portable/installer/_ctypes.pyd
+    255768 tool/windows/portable/installer/_decimal.pyd
+    128792 tool/windows/portable/installer/_elementtree.pyd
+     65304 tool/windows/portable/installer/_hashlib.pyd
+    159512 tool/windows/portable/installer/_lzma.pyd
+     44824 tool/windows/portable/installer/_msi.pyd
+     34584 tool/windows/portable/installer/_multiprocessing.pyd
+     51480 tool/windows/portable/installer/_overlapped.pyd
+     32024 tool/windows/portable/installer/_queue.pyd
+     79640 tool/windows/portable/installer/_socket.pyd
+    120600 tool/windows/portable/installer/_sqlite3.pyd
+    178456 tool/windows/portable/installer/_ssl.pyd
+     25368 tool/windows/portable/installer/_uuid.pyd
+     45848 tool/windows/portable/installer/_zoneinfo.pyd
+   5191960 tool/windows/portable/installer/libcrypto-3.dll
+     39696 tool/windows/portable/installer/libffi-8.dll
+    787224 tool/windows/portable/installer/libssl-3.dll
+    199448 tool/windows/portable/installer/pyexpat.pyd
+    643161 tool/windows/portable/installer/python.cat
+    103192 tool/windows/portable/installer/python.exe
+     67352 tool/windows/portable/installer/python3.dll
+        75 tool/windows/portable/installer/python311._pth
+   5800216 tool/windows/portable/installer/python311.dll
+   4285636 tool/windows/portable/installer/python311.zip
+    101656 tool/windows/portable/installer/pythonw.exe
+     30488 tool/windows/portable/installer/select.pyd
+   1540888 tool/windows/portable/installer/sqlite3.dll
+   1140504 tool/windows/portable/installer/unicodedata.pyd
+    119192 tool/windows/portable/installer/vcruntime140.dll
+     49528 tool/windows/portable/installer/vcruntime140_1.dll
+     31512 tool/windows/portable/installer/winsound.pyd
     101656 tool/windows/portable/installer/runtime/AdvPrintPro.exe
      36235 tool/windows/portable/installer/runtime/LICENSE.txt
      65304 tool/windows/portable/installer/runtime/_asyncio.pyd

@@ -1,6 +1,56 @@
 # Changelog - AdvPrint Pro (Advanced Printer)
 by Bit Dream IT - Innovative Healthcare Solutions
 
+## v3.5.18 - NO-BLINK HIDDEN CARD + COMPACT LOCKED PREVIEW + THE GUIDE REBUILT INSIDE THE PRODUCT (2026-11-28)
+
+The owner ordered: the grey Hidden-printers card "blink every time,
+it bad no need this"; the locked History preview should "reduce it
+direct info show on title ... so reduce area"; the old
+docs/AdvPrint-Pro-Full-Guide.html "very old - update every time
+when update", "no need extra link this when install, it open doc
+inside http://127.0.0.1:9235/".
+
+### Fixed
+
+- **The Hidden-printers card no longer blinks.** It renders
+  CHANGE-ONLY: the computed rows are diffed against the last
+  render and the DOM write is SKIPPED when nothing changed - the
+  poll loop used to rebuild the same rows every cycle and replay
+  the slide-in animation on EVERY poll. A real hide / unhide still
+  animates exactly once.
+- **The locked History preview shrinks to one bar.** The job
+  details moved into the `<title>` (Job #ID - short title
+  (printer, status)) and ONE muted line inside the lock bar - long
+  titles are ellipsized with the full title in the tooltip, the
+  old second meta strip is gone, the PDF gets the whole page. The
+  v3.5.13 lock itself is untouched.
+
+### Added
+
+- **The full guide rebuilt INSIDE the product.** `/docs` is a
+  brand-new A-to-Z guide for non-technical users: what the product
+  is, quick start, EVERY console tab explained with a real
+  screenshot and every setting in plain words, Hide Printers,
+  printing from other PCs and phones, the Developer API (9a-9e),
+  troubleshooting, files & privacy, release notes. It is served by
+  YOUR hub at `http://127.0.0.1:9235/docs?token=...` and rebuilt
+  with every release - it can never go stale again.
+- The console **Docs menu / modal** shows this live page (iframe,
+  deep links intact, offline quick-start fallback) instead of a
+  second aging copy; `docs/AdvPrint-Pro-Full-Guide.html` is
+  regenerated from the same content.
+- **No extra old-guide link at install**: the installer
+  finish-page "Open the full setup guide" checkbox and the
+  "Setup guide (A to Z)" Start-menu shortcut are removed - the
+  guide opens inside the console.
+
+### Kept (everything from v3.5.17)
+
+- The full HIDE PRINTERS engine + the follow-up "HIDDEN PRINTERS
+  ARE NEVER LOADED AGAIN" - hidden printers stay gone from every
+  picker, not shared, printable by exact name, and are never
+  loaded/probed/refreshed again until a manual Unhide.
+
 ## v3.5.17 - HIDE PRINTERS - THE PRINTER-SECTION DISABLE OPTION (2026-11-27)
 
 The owner ordered: "update 3.5.16 to 3.5.17 continue update base

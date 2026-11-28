@@ -1,6 +1,25 @@
-AdvPrint Pro (Advanced Printer) v3.5.17 - START HERE
+AdvPrint Pro (Advanced Printer) v3.5.18 - START HERE
 ====================================================
 by Bit Dream IT - Innovative Healthcare Solutions
+
+QUICK NOTE ON v3.5.18 - FIXES + THE GUIDE INSIDE THE PRODUCT
+----------------------------------------------------------------
+1. The grey Hidden-printers card no longer blinks on every poll -
+   it re-renders only when the hidden list really changes.
+2. The locked History preview (History tab > View) is compact now:
+   the details moved into the browser title and one muted bar
+   line; the PDF gets the whole page. It still NEVER prints -
+   reprint stays the only way to print again.
+3. THE GUIDE IS INSIDE THE PRODUCT: open
+   http://127.0.0.1:9235/docs?token=YOUR-TOKEN (or Console > Docs)
+   - the full A-to-Z guide with real screenshots, written for
+   non-technical users, covering every tab and every setting -
+   rebuilt with every release. The installer no longer creates an
+   extra "Setup guide" link; the old Full-Guide.html file was
+   regenerated from the same content.
+4. Everything else is the 3.5.17 code: hidden printers stay gone
+   from every picker, not shared, printable by exact name, and
+   are never loaded again until a manual Unhide.
 
 QUICK NOTE ON v3.5.17 - HIDE PRINTERS
 ----------------------------------------------------------------

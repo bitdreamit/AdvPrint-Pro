@@ -959,7 +959,7 @@ html[data-frame="flush"] .window{max-width:none;border-radius:0;border:none;box-
             <div class="stat g"><div class="d">7d 17 ok / 1 fail</div><div class="v">94.7%</div><div class="l">Success Rate</div></div>
             <div class="stat w"><div class="d">live</div><div class="v">4</div><div class="l">In Queue</div></div>
             <div class="stat r"><div class="d">1 offline</div><div class="v">3/4</div><div class="l">Printers Ready</div></div>
-            <div class="stat"><div class="d">hub</div><div class="v">v3.5.17</div><div class="l">Version</div></div>
+            <div class="stat"><div class="d">hub</div><div class="v">v3.5.18</div><div class="l">Version</div></div>
           </div>
 
           <!-- v3.2.3: the Quick-actions card is GONE - all six of its
@@ -2044,11 +2044,15 @@ https://reports.example.com/*</textarea>
 </div>
 
 <!-- ================= IN-UI DOCS MODAL (v3.2.6 BUG FIX 6) =================
-     The full guide opens INSIDE THE ONE UI - no extra old-UI tab. -->
+     The full guide opens INSIDE THE ONE UI - no extra old-UI tab.
+     v3.5.18: the modal renders the LIVE /docs page in an iframe - the
+     FULL guide (every section + real screenshots) that the hub serves
+     at http://127.0.0.1:9235/docs, updated with every release. ONE
+     source of truth: the modal can never drift from the guide again. -->
 <div class="modal-back" id="docsmodal">
-  <div class="modal wide" style="width:min(860px,94vw)">
-    <div class="m-h"><span id="docs-title">Docs &#8212; quick start &amp; how-to</span><button class="x" data-close>&#x2715;</button></div>
-    <div class="m-b docs-body" id="docs-body" style="max-height:70vh;overflow-y:auto;text-align:left;padding:16px 20px"></div>
+  <div class="modal wide" style="width:min(960px,96vw)">
+    <div class="m-h"><span id="docs-title">Docs &#8212; the full guide (with screenshots)</span><button class="x" data-close>&#x2715;</button></div>
+    <div class="m-b docs-body" id="docs-body" style="max-height:76vh;overflow-y:auto;text-align:left;padding:0"></div>
     <div style="display:flex;gap:8px;justify-content:flex-end;padding:10px 16px;border-top:1px solid #e2e8f0;background:#f8fafc">
       <button class="btn small" id="docs-lnk-old">Full guide page</button>
       <button class="btn blue" data-close>Close</button>
@@ -3467,9 +3471,10 @@ function renderPrinters(list){
     chipOff.innerHTML = '<span class="d"></span>' + esc(off[0].name + " " + off[0].status) +
       (off.length > 1 ? " \u00b7 +" + (off.length - 1) + " more" : "");
   } else if (chipOff) chipOff.style.display = "none";
-  /* v3.5.17 HIDE PRINTERS: the grey card re-renders from the cached
-     hidden names on every poll so it never goes stale between the
-     ?all=1 refreshes. */
+  /* v3.5.17 HIDE PRINTERS: the grey card refreshes from the cached
+     hidden names so it never goes stale between the ?all=1 refreshes.
+     v3.5.18: renderHiddenPrinters SKIPS the DOM write when nothing
+     changed - the card no longer blinks on every poll. */
   renderHiddenBox();
 }
 
@@ -3479,8 +3484,12 @@ function renderPrinters(list){
    (PDF / XPS / OneNote / Fax)" preset. The hidden NAMES come from
    GET /printers?all=1 (hidden_printers field) - the plain list the
    poll renders stays filtered, exactly like the extension popup
-   and the child-PC picker. */
+   and the child-PC picker. v3.5.18: rendering is CHANGE-ONLY -
+   unchanged names never touch the DOM again (no more per-poll
+   blink; the card animates once on a real hide / unhide). */
 var hiddenPrintersCache = [];
+/* v3.5.18: loadPrintersAll + renderHiddenPrinters below are
+   CHANGE-ONLY - see the renderHiddenPrinters diff guard. */
 async function loadPrintersAll(){
   try {
     var r = await api("/printers?all=1");
@@ -3491,19 +3500,31 @@ async function loadPrintersAll(){
 function renderHiddenBox(){
   renderHiddenPrinters(hiddenPrintersCache);
 }
+var _lastHiddenKey = null;   /* null = never rendered (v3.5.18) */
 function renderHiddenPrinters(list){
   var box = document.getElementById("hiddenPrintersBox");
   if (!box) return;
   list = (list || []).map(function(x){
     return (typeof x === "string") ? { name: x } : x;
   }).filter(function(p){ return p && p.name; });
-  if (!list.length) { box.style.display = "none"; box.innerHTML = ""; return; }
-  box.innerHTML = list.map(function(p){
+  var html = list.map(function(p){
     return '<div class="hrow"><span class="hnm">' + esc(p.name) + '</span>' +
       '<span class="htag">still printable by name</span>' +
       '<button class="btn small" data-unhide="' + esc(p.name) +
       '">Unhide</button></div>';
   }).join("");
+  /* v3.5.18 FIX (owner: the grey card "blink every time, it bad no
+     need this"): write the DOM ONLY when the hidden list REALLY
+     changed. The poll re-renders the card from the same cached names,
+     and rebuilding the same rows replayed the slide-in animation on
+     EVERY poll - the card blinked forever. Now: same rows = the DOM
+     is left untouched (zero repaint, zero animation); a real hide /
+     unhide still animates once, exactly as designed. */
+  var key = list.length + "|" + html;
+  if (key === _lastHiddenKey && box.style.display !== "none") return;
+  _lastHiddenKey = key;
+  if (!list.length) { box.style.display = "none"; box.innerHTML = ""; return; }
+  box.innerHTML = html;
   box.style.display = "";
 }
 
@@ -4452,7 +4473,7 @@ function renderExt(audit){
     rows.slice(0, 6).forEach(function(r2){
       var tr = tmpl.cloneNode(true), td = tr.querySelectorAll("td");
       td[0].innerHTML = "<b>" + esc(r2.who) + "</b>";
-      td[1].textContent = "v" + (BOOT.version || "3.5.17");
+      td[1].textContent = "v" + (BOOT.version || "3.5.18");
       td[2].textContent = r2.at ? r2.at.slice(11, 19) : "\u2014";
       td[3].innerHTML = '<span class="chip ok"><span class="d"></span>PAIRED</span>';
       tbl.appendChild(tr);
@@ -4474,7 +4495,7 @@ function renderExt(audit){
       m2.textContent = BASE + "/extension/updates.xml";
   });
   var crxChip = document.querySelector("#p-extension .frow .chip.ok");
-  if (crxChip) crxChip.innerHTML = '<span class="d"></span>CRX v' + (BOOT.version || "3.5.17") + " READY";
+  if (crxChip) crxChip.innerHTML = '<span class="d"></span>CRX v' + (BOOT.version || "3.5.18") + " READY";
   /* v3.2.8 STALE-CRX GUARD: ask the hub which package it really
    * serves (/extension/info is open, no token). Older than the hub
    * itself -> Chrome never updates -> browsers keep the old bugs.
@@ -4681,9 +4702,12 @@ async function renderUpdate(res){
    The old Docs buttons opened /docs in a new tab (the "old UI view").
    openDocs() renders the guide in a modal right here instead; the
    full-page /docs stays available via the "Full guide page" button.
+   v3.5.18: openDocs() loads the LIVE /docs page (iframe - the full
+   guide with screenshots, updated every release); THIS quick-start
+   builder stays as the fallback when the guide cannot load.
    ============================================================ */
 function docsHtml(){
-  var v = esc(BOOT.version || "3.5.17");
+  var v = esc(BOOT.version || "3.5.18");
   var ip = esc(BOOT.lan_ip || location.hostname || "127.0.0.1");
   var port = esc(String(BOOT.port || location.port || "9235"));
   var base = "http://" + ip + ":" + port;
@@ -4768,14 +4792,32 @@ function docsHtml(){
 function openDocs(anchor){
   var box = $("docs-body");
   if (!box) return;
-  box.innerHTML = docsHtml();
+  /* v3.5.18: the modal shows the REAL full guide - the same /docs
+     page the hub serves (screenshots included), loaded live in an
+     iframe so the text can never go stale between releases. If the
+     guide cannot load (hub busy / offline), docsHtml() below renders
+     the offline quick-start so the user is never left with a blank
+     modal. openDocs(anchor) still deep-links: the anchor travels in
+     the iframe URL and the guide scrolls itself to that section. */
+  var loaded = false;
+  var src = BASE + "/docs?token=" + encodeURIComponent(TOKEN) +
+    (anchor ? "#" + anchor : "");
+  box.innerHTML = '<iframe id="docs-frame" src="' + src +
+    '" title="AdvPrint Pro guide" style="display:block;width:100%;' +
+    'height:74vh;border:0;background:#fff"></iframe>';
   openModal("docsmodal");
-  if (anchor) {
-    var el = box.querySelector("#" + anchor);
-    if (el) box.scrollTop = el.offsetTop - 8;
-  } else {
-    box.scrollTop = 0;
-  }
+  var fr = document.getElementById("docs-frame");
+  if (fr) fr.addEventListener("load", function(){ loaded = true; });
+  setTimeout(function(){
+    if (!loaded && box.querySelector("#docs-frame")) {
+      box.innerHTML = docsHtml();
+      box.style.padding = "16px 20px";
+      if (anchor) {
+        var el = box.querySelector("#" + anchor);
+        if (el) box.scrollTop = el.offsetTop - 8;
+      }
+    }
+  }, 5000);
 }
 
 var ACTIONS = {

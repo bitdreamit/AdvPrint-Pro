@@ -11,7 +11,7 @@
 ;    REAL administrator rights: the exe requests admin via its
 ;    manifest, so Windows shows the UAC prompt by itself
 ;    ("auto permission to install" - nothing is half-installed).
-;    Silent install:  AdvPrint-Pro-Setup-3.5.17.exe /S
+;    Silent install:  AdvPrint-Pro-Setup-3.5.18.exe /S
 ;    (elevation still applies - Windows shows UAC once.)
 ;  - v2.8 UPGRADE / UNINSTALL FIX (the v2.7.x pain "service not
 ;    uninstalled, some files abort install"): BEFORE any file is
@@ -43,7 +43,7 @@ Name "AdvPrint Pro (Advanced Printer)"
 ; not resolve stage/... without this line).
 !cd "${__FILEDIR__}"
 
-OutFile "../dist/AdvPrint-Pro-Setup-3.5.17.exe"
+OutFile "../dist/AdvPrint-Pro-Setup-3.5.18.exe"
 InstallDir "$PROGRAMFILES64\AdvPrintPro"
 InstallDirRegKey HKLM "Software\AdvPrintPro" "InstallDir"
 ; full admin rights - the Windows UAC prompt appears by itself when
@@ -57,10 +57,10 @@ ShowInstDetails show
 ShowUnInstDetails show
 ManifestDPIAware true
 
-VIProductVersion "3.5.17.0"
+VIProductVersion "3.5.18.0"
 VIAddVersionKey ProductName "AdvPrint Pro (Advanced Printer)"
-VIAddVersionKey FileVersion "3.5.17.0"
-VIAddVersionKey ProductVersion "3.5.17.0"
+VIAddVersionKey FileVersion "3.5.18.0"
+VIAddVersionKey ProductVersion "3.5.18.0"
 VIAddVersionKey CompanyName "Bit Dream IT - Innovative Healthcare Solutions"
 VIAddVersionKey LegalCopyright "MIT License"
 VIAddVersionKey FileDescription "AdvPrint Pro - silent printing for any web page, PDF or application (setup)"
@@ -79,9 +79,10 @@ VIAddVersionKey FileDescription "AdvPrint Pro - silent printing for any web page
 !insertmacro MUI_PAGE_INSTFILES
 !define MUI_FINISHPAGE_RUN
 !define MUI_FINISHPAGE_RUN_FUNCTION "LaunchHub"
-!define MUI_FINISHPAGE_SHOWREADME "$INSTDIR\docs\AdvPrint-Pro-Full-Guide.html"
-!define MUI_FINISHPAGE_SHOWREADME_TEXT "Open the full setup guide (A to Z)"
-!define MUI_FINISHPAGE_SHOWREADME_NOTCHECKED
+; v3.5.18: NO extra old-guide link at install (the owner: "no need
+; extra link this when install, it open doc inside
+; http://127.0.0.1:9235/") - the full guide lives INSIDE the product:
+; Console > Docs menu, or http://127.0.0.1:9235/docs?token=...
 !insertmacro MUI_PAGE_FINISH
 !insertmacro MUI_UNPAGE_INSTFILES
 !insertmacro MUI_LANGUAGE "English"
@@ -316,7 +317,7 @@ Section "AdvPrint Pro hub (required)" SEC_MAIN
     DetailPrint "No usable pythonw.exe (bundled runtime missing + no system Python)."
     ${IfNot} ${Silent}
       MessageBox MB_ICONEXCLAMATION|MB_OK \
-        "Setup could not prepare the bundled Python runtime and found no system Python.$\n$\nPlease re-download AdvPrint-Pro-Setup-3.5.17.exe (the file may be damaged in transit) and run it again."
+        "Setup could not prepare the bundled Python runtime and found no system Python.$\n$\nPlease re-download AdvPrint-Pro-Setup-3.5.18.exe (the file may be damaged in transit) and run it again."
     ${EndIf}
   ${EndIf}
 
@@ -329,14 +330,15 @@ Section "AdvPrint Pro hub (required)" SEC_MAIN
     CreateShortcut "$SMPROGRAMS\AdvPrint Pro\AdvPrint Console.lnk" \
       "$INSTDIR\runtime\python.exe" '"$INSTDIR\hub\tool.py"' "$INSTDIR\advprint.ico" 0
   ${EndIf}
-  CreateShortcut "$SMPROGRAMS\AdvPrint Pro\Setup guide (A to Z).lnk" \
-    "$INSTDIR\docs\AdvPrint-Pro-Full-Guide.html"
+  ; v3.5.18: the "Setup guide (A to Z)" shortcut is gone - the guide
+  ; opens INSIDE the console (Docs menu / the in-UI modal), never as
+  ; an extra installed file link.
   CreateShortcut "$SMPROGRAMS\AdvPrint Pro\Uninstall AdvPrint Pro.lnk" "$INSTDIR\uninstall.exe"
   WriteUninstaller "$INSTDIR\uninstall.exe"
   WriteRegStr HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\AdvPrintPro" \
     "DisplayName" "AdvPrint Pro (Advanced Printer) by Bit Dream IT"
   WriteRegStr HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\AdvPrintPro" \
-    "DisplayVersion" "3.5.17"
+    "DisplayVersion" "3.5.18"
   WriteRegStr HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\AdvPrintPro" \
     "Publisher" "Bit Dream IT - Innovative Healthcare Solutions"
   WriteRegStr HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\AdvPrintPro" \

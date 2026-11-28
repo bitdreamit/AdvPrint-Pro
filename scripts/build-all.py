@@ -152,6 +152,30 @@
 #      config.json as printers_hidden, HARD cap 64. Installed
 #      by scripts/patch_v3517_hideprinters.py - no gate-chain
 #      change, this note documents the release.
+#
+#  15. v3.5.18 NO-BLINK HIDDEN CARD + COMPACT LOCKED PREVIEW +
+#      THE GUIDE REBUILT INSIDE THE PRODUCT (the owner: the grey
+#      card "blink every time, it bad no need this"; the History
+#      preview should "reduce it direct info show on title ... so
+#      reduce area"; the old Full-Guide.html "very old" and the
+#      guide must live INSIDE 127.0.0.1:9235 "updated every time
+#      when update", "no need extra link this when install").
+#      (a) The Hidden-printers card renders CHANGE-ONLY: unchanged
+#          rows never touch the DOM, so the slide-in animation stops
+#          replaying on every poll (a real hide / unhide still
+#          animates once). (b) The locked History preview (?view=1)
+#          shrinks to ONE bar: details in the <title> + one muted
+#          line (long titles ellipsized with a tooltip) - the old
+#          meta strip is gone and the PDF gets the whole page; the
+#          lock itself is untouched. (c) The in-app guide /docs is
+#          REWRITTEN A-to-Z for non-technical users - every tab,
+#          every setting, real UI screenshots - served by the hub
+#          at http://127.0.0.1:9235/docs and updated with every
+#          release; the console Docs modal shows this live page
+#          (iframe) and docs/AdvPrint-Pro-Full-Guide.html is
+#          regenerated from the same content; the installer
+#          finish-page "Open the full setup guide" checkbox and the
+#          "Setup guide (A to Z)" Start-menu shortcut are GONE.
 # ============================================================
 import argparse
 import base64

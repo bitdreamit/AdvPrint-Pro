@@ -1,0 +1,722 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AdvPrint Pro @@VERSION@@ - Full Guide (with screenshots)</title>
+<style>
+ :root{--blue:#1d4ed8;--ink:#0f172a;--mut:#64748b;--ok:#16a34a;
+       --bad:#dc2626;--line:#e2e8f0}
+ *{box-sizing:border-box;margin:0;padding:0}
+ body{font:14px/1.6 "Segoe UI",system-ui,sans-serif;color:var(--ink);
+      background:#f5f8fc;padding-bottom:60px}
+ header{background:linear-gradient(135deg,#1e3a8a,#1d4ed8);color:#fff;
+        padding:24px 32px}
+ header h1{font-size:21px}
+ header p{font-size:12.5px;opacity:.92;margin-top:5px;max-width:900px}
+ main{max-width:980px;margin:0 auto;padding:18px 20px}
+ nav.toc{background:#fff;border:1px solid var(--line);border-radius:12px;
+         padding:14px 18px;margin-bottom:18px;font-size:13.5px}
+ nav.toc a{color:var(--blue);text-decoration:none;margin-right:14px;
+           white-space:nowrap;line-height:2}
+ nav.toc a:hover{text-decoration:underline}
+ h2{font-size:18px;margin:30px 0 10px;color:#1e3a8a;
+    padding-bottom:6px;border-bottom:2px solid #dbeafe}
+ h3{font-size:14.5px;margin:20px 0 8px;color:#1e3a8a}
+ h4{font-size:13.5px;margin:14px 0 6px;color:#334155}
+ p{margin:8px 0}
+ .box{background:#fff;border:1px solid var(--line);border-radius:12px;
+      padding:16px 18px;margin:10px 0}
+ .tip{background:#eff6ff;border:1px solid #bfdbfe;color:#1e40af;
+      border-radius:10px;padding:10px 13px;font-size:13px;margin:10px 0}
+ .warn{background:#fef3c7;border:1px solid #fcd34d;color:#92400e;
+      border-radius:10px;padding:10px 13px;font-size:13px;margin:10px 0}
+ .ok-box{background:#f0fdf4;border:1px solid #bbf7d0;color:#166534;
+      border-radius:10px;padding:10px 13px;font-size:13px;margin:10px 0}
+ figure.shot{background:#fff;border:1px solid var(--line);
+             border-radius:12px;padding:10px 10px 8px;margin:14px 0}
+ figure.shot img{width:100%;display:block;border-radius:8px;
+                 border:1px solid var(--line)}
+ figure.shot figcaption{font-size:12px;color:var(--mut);
+                        padding:8px 6px 2px;text-align:center}
+ table{width:100%;border-collapse:collapse;font-size:13px;background:#fff;
+       border:1px solid var(--line);border-radius:10px;overflow:hidden}
+ th{background:#f1f5f9;text-align:left;padding:8px 10px;font-size:11.5px;
+    text-transform:uppercase;letter-spacing:.05em;color:var(--mut)}
+ td{padding:8px 10px;border-top:1px solid #f1f5f9;vertical-align:top}
+ code,.mono{font:12.5px/1.6 Consolas,"Courier New",monospace;
+            background:#f1f5f9;border:1px solid var(--line);
+            border-radius:5px;padding:1px 6px;word-break:break-all}
+ pre{background:#0f172a;color:#e2e8f0;border-radius:10px;padding:14px 16px;
+     font:12.5px/1.65 Consolas,monospace;overflow-x:auto;margin:10px 0}
+ pre b{color:#93c5fd;font-weight:600}
+ ol,ul{padding-left:22px;margin:8px 0}
+ li{margin:5px 0}
+ .ok{color:var(--ok);font-weight:700}
+ .no{color:var(--bad);font-weight:700}
+ .step{display:flex;gap:10px;align-items:flex-start;margin:10px 0}
+ .step .n{flex-shrink:0;width:26px;height:26px;border-radius:999px;
+          background:#1d4ed8;color:#fff;font-weight:700;font-size:13px;
+          display:flex;align-items:center;justify-content:center}
+ footer{color:var(--mut);font-size:12px;text-align:center;margin-top:34px}
+</style></head><body>
+<header>
+ <h1>AdvPrint Pro @@VERSION@@ &#8212; The Full Guide (with screenshots)</h1>
+ <p>This guide lives INSIDE your hub &#8212; you are reading it from
+    <code style="background:rgba(255,255,255,.15);border-color:transparent;color:#fff">http://127.0.0.1:@@PORT@@/docs</code>.
+    It is rebuilt with EVERY release, so it always matches your exact
+    version. Written for everyone &#8212; no technical knowledge needed:
+    every tab, every button and every setting is explained in plain
+    words with real screenshots. Print it, share it, learn it.</p>
+</header>
+<main>
+<nav class="toc">
+ <a href="#start">What is AdvPrint Pro?</a>
+ <a href="#d-quick">Quick start</a>
+ <a href="#d-console">Every tab explained</a>
+ <a href="#d-hide">Hide printers</a>
+ <a href="#d-print">How printing works</a>
+ <a href="#d-ipp">Other PCs &amp; phones (IPP)</a>
+ <a href="#d-send">Print from a phone</a>
+ <a href="#d-lan">LAN sharing</a>
+ <a href="#d-security">Tokens &amp; privacy</a>
+ <a href="#d-trouble">Troubleshooting</a>
+ <a href="#devapi"><b>Developer API</b></a>
+ <a href="#files">Files &amp; endpoints</a>
+ <a href="#d-notes">Release notes</a>
+</nav>
+
+<!-- ============================================================ -->
+<h2 id="start">1. What is AdvPrint Pro? (plain words)</h2>
+<div class="box">
+ <p>AdvPrint Pro is a <b>private printing hub</b> that runs on YOUR PC.
+    It sits between the things you print from (the Chrome/Edge browser,
+    other PCs, phones, your own programs) and the printers you already
+    own. When you print, the job goes to the hub first, the hub checks
+    your rules, then it feeds the right printer &#8212; quietly, without
+    opening any print dialog, and <b>100% locally</b>: nothing ever
+    leaves your network, there is no cloud, no account and no tracking.</p>
+ <p>Three parts work together (all installed by one setup):</p>
+ <ol>
+  <li><b>The extension</b> (Chrome / Edge / Brave) &#8212; catches every
+      print from the browser and hands the PDF to the hub silently.
+      After the one-time setup you never see a print dialog again.</li>
+  <li><b>The hub</b> (the small icon near the clock) &#8212; the little
+      print server on this PC. It keeps the queue, the history, the
+      rules and the security. It starts with Windows automatically.</li>
+  <li><b>The console</b> (this window) &#8212; your control panel, opened
+      at <code>http://127.0.0.1:@@PORT@@/ui</code>. Every tab is
+      explained in section 3 below.</li>
+ </ol>
+ <p><b>How a job travels (the whole story in one line):</b></p>
+ <p class="mono" style="font-size:12.5px">you press print &#8594; the extension
+    captures the PDF &#8594; the hub receives it &#8594; your rules pick the
+    printer &#8594; the queue prints it &#8594; History remembers it (you can
+    reprint any job in one click)</p>
+ <div class="ok-box"><b>What it is used for:</b> silent printing of
+  invoices, lab reports, receipts, labels and certificates straight
+  from web pages and programs; one shop PC printing receipts on a
+  thermal roll and invoices on a laser at the same time; letting the
+  whole family / office / ward print to one good printer from any
+  phone or laptop &#8212; without installing anything on their devices.</div>
+</div>
+
+<!-- ============================================================ -->
+<h2 id="d-quick">2. Quick start &#8212; your first silent print in 5 steps</h2>
+<div class="box">
+ <div class="step"><div class="n">1</div><div>Let the hub run. It starts
+   with Windows (tray icon near the clock) and listens on
+   <code>http://127.0.0.1:@@PORT@@</code>. The Dashboard tab shows
+   <b>Running + HEALTHY</b> when everything is fine.</div></div>
+ <div class="step"><div class="n">2</div><div>Install the browser
+   extension in one click: Console &#8594; <b>Extension</b> tab &#8594;
+   <b>Install by policy</b>. Chrome, Edge and Brave get it silently
+   (details in section 3.8).</div></div>
+ <div class="step"><div class="n">3</div><div>Press <b>Test Page</b>
+   (top bar) or <code>Ctrl+T</code> &#8212; a test page prints on your
+   default printer. The Queue tab shows the job; the History tab
+   remembers it.</div></div>
+ <div class="step"><div class="n">4</div><div>Pick where jobs go:
+   Printers tab &#8594; <b>Print destination</b> &#8594; Default printer /
+   Selected printer / IP printer. Every installed printer has a card
+   with Test Page / Set Default / Details / Hide buttons.</div></div>
+ <div class="step"><div class="n">5</div><div>Print anything from Chrome
+   as usual &#8212; it lands in the queue and prints without any dialog.
+   That is the whole idea. <b>Optional:</b> Rules (section 3.5) decide
+   the printer automatically per web page.</div></div>
+@@SHOT:dashboard@@
+ <div class="tip"><b>Reading the Dashboard:</b> Jobs Today / Success
+  Rate / In Queue / Printers Ready are the four vital signs; the
+  <b>Print Hub Status</b> card shows the service state, the addresses
+  other devices can use, and whether LAN sharing / IPP printer /
+  DropZone / RAW port are on; the <b>Default Printer</b> card is where
+  jobs go when nothing else is chosen.</div>
+</div>
+
+<!-- ============================================================ -->
+<h2 id="d-console">3. The console &#8212; every tab, every setting</h2>
+<div class="box">
+ <p>Open the console at <code>http://127.0.0.1:@@PORT@@/ui</code> (the
+    tray icon &#8594; Open dashboard does it too). The left side is the
+    menu: the <b>Overview</b> group (Dashboard, Queue, History), the
+    <b>Devices</b> group (Printers, LAN Sharing, DropZone), the
+    <b>Network</b> group (Connections, Hub), <b>Automation</b> (Rules,
+    Power Switches, Browser) and the <b>Extension</b> group. The top bar
+    has the everyday buttons: <b>New Job</b>, <b>Pause / Resume Queue</b>,
+    <b>Release ALL</b>, <b>Test Page</b>, plus the LAN and IPP chips.
+    The <b>File</b> menu carries New job / DropZone / Export; the
+    <b>Tools</b> menu carries the live self-test, the firewall test and
+    the docs (this guide); the <b>Theme</b> menu switches the colors.</p>
+
+ <h3 id="tab-dashboard">3.1 Dashboard &#8212; the health page</h3>
+ <p>The one-glance page: the four vital-sign cards, the Print Hub Status
+    card (service, listen address, LAN / IPP / RAW / DropZone chips,
+    connections, the hub token chip), the Default Printer card and the
+    Recent Jobs list. The <b>&#8632; Refresh</b> button re-reads
+    everything; the page also refreshes itself every few seconds.</p>
+
+ <h3 id="tab-queue">3.2 Live Queue &#8212; what is printing right now</h3>
+ <p>Every job passes through here. The four counters on top are live:
+    <b>Printing</b>, <b>Queued</b>, <b>Held</b> (waiting because the
+    printer reports offline &#8212; they resume by themselves when the
+    printer is back, or press &#9889; <b>Release ALL</b> / the row's
+    Release button) and <b>Done Today</b>. The chips under the counters
+    filter the table: All / Printing / Queued / Held / Completed /
+    Saved / Failed.</p>
+ <ul>
+  <li><b>Queue mode ON</b> (Pause button in the top bar): jobs wait in
+      order and print one-by-one &#8212; the safe mode for shared
+      printers.</li>
+  <li><b>Queue mode OFF</b> = <b>instant</b> printing: every job prints
+      immediately in its own thread; if the printer is offline the job
+      is <b>auto-queued</b> (held with a reason) instead of being
+      lost.</li>
+  <li><b>Cancel</b> stops a waiting job; ticking rows enables
+      <b>Cancel selected</b> / <b>Clear selected</b>;
+      <b>&#128092; Clear queue</b> cancels everything waiting AND
+      removes finished records (History comes back clean).</li>
+  <li>Saved rows are virtual-printer archives (destination
+      <code>file</code>) &#8212; the PDF is kept on disk and stays
+      printable from History &#8594; Reprint.</li>
+ </ul>
+@@SHOT:queue@@
+
+ <h3 id="tab-printers">3.3 Printers &#8212; destinations &amp; defaults</h3>
+ <p>The <b>Print destination</b> card decides where jobs go when no rule
+    and no per-job printer says otherwise:</p>
+ <ul>
+  <li><b>Default printer</b> &#8212; the OS default (the dropdown next to
+      it, with &#8632; Reload list).</li>
+  <li><b>Selected printer</b> &#8212; one fixed printer for
+      everything.</li>
+  <li><b>IP printer (IPP)</b> &#8212; a printer on another device
+      (its ipp:// URL), useful when this PC has no driver for it.</li>
+ </ul>
+ <p>Every installed printer gets a card with its live state, the jobs
+    counter, its <b>own queue URL on the hub port</b>
+    (<code>ipp://&lt;ip&gt;:@@PORT@@/ipp/print/&lt;printer&gt;</code> &#8212;
+    other PCs add exactly THIS url as a network printer) and four
+    buttons:</p>
+ <ul>
+  <li><b>Test Page</b> &#8212; prints a test page on that printer.</li>
+  <li><b>Set Default</b> &#8212; makes it the OS default (Windows
+      dialog-free default set).</li>
+  <li><b>Details</b> &#8212; opens the per-printer panel: driver, state,
+      capabilities (quality presets, DPI, duplex, paper), and the IPP
+      add-printer guide for Windows / macOS / Android.</li>
+  <li><b>Hide</b> &#8212; v3.5.17: removes the noise printers from every
+      list &#8212; explained in the next section.</li>
+ </ul>
+ <p><b>Other PCs &amp; devices from a different IP</b> (the switch on
+    top) adds the printers of a PAIRED LAN PC as extra cards (badge
+    <b>LAN PC &#183; IPP</b>). It is manual-by-design: flip it on, press
+    <b>&#8632; Re-scan</b> &#8212; nothing is probed in the background.</p>
+@@SHOT:printers@@
+
+ <h3 id="d-hide">3.4 Hide printers &#8212; clean every list in one click
+   <span class="chip info" style="font-size:10px;vertical-align:2px">v3.5.17</span></h3>
+ <p>Windows ships virtual printers almost nobody prints on &#8212;
+    OneNote, Fax, XPS Document Writer... They used to fill every
+    picker. Press <b>Hide</b> on any printer card and it disappears:</p>
+ <ul>
+  <li><b>Gone from every picker</b> &#8212; the console destination
+      dropdown, the extension popup, child PCs' pickers &#8212; all fed
+      by the same endpoint, so the noise vanishes everywhere at
+      once.</li>
+  <li><b>Not shared</b> &#8212; a hidden printer gets no IPP queue URL,
+      no Bonjour/mDNS announcement, and its queue name stops
+      resolving.</li>
+  <li><b>Fully manual &#8212; zero background load.</b> The hub does not
+      probe, track, refresh or call a hidden printer at all. There is
+      nothing to check, so nothing blinks or loads &#8212; until YOU
+      press <b>Unhide</b> (or run
+      <code>printer-show NAME</code>), which is the only thing that
+      brings it back.</li>
+  <li><b>Still printable by exact name.</b> A rule, an API job, a
+      reprint or a peer forward that names a hidden printer still
+      prints &#8212; nothing breaks; the old "lists only" choice.</li>
+ </ul>
+ <p>The <b>Hidden printers</b> card (below the grid) lists every hidden
+    printer with its <b>Unhide</b> button, and the one-click
+    <b>&#128683; Hide common virtuals (PDF / XPS / OneNote / Fax)</b>
+    preset cleans the usual suspects in a single press. Up to 64 names
+    are kept in <code>config.json</code> (<code>printers_hidden</code>)
+    and every hide / unhide is written to the audit trail
+    (<code>printers.hidden</code> / <code>printers.shown</code>).</p>
+@@SHOT:hidden@@
+ <div class="tip"><b>CLI:</b> <code>python advprint.py printer-hide "OneNote (Desktop)"</code>
+  and <code>python advprint.py printer-show "OneNote (Desktop)"</code>;
+  the <code>printers</code> command marks hidden ones. The card re-renders
+  only when the list really changes (v3.5.18) &#8212; no blinking while
+  the console refreshes.</div>
+
+ <h3 id="tab-rules">3.5 Rules &#8212; print automation, no code</h3>
+ <p>A rule says: <b>when a job from THIS kind of page arrives, print it
+    on THAT printer with those options</b>. The editor dialog has three
+    steps: <b>1. Match by</b> (URL pattern &#8212; glob like
+    <code>*://www.example.com/lab/*</code>, regex, or plain "contains" &#8212;
+    plus an optional "page content must contain" text, e.g. <code>e.g.</code>,
+    <code>zpl</code> or <code>Patient Report</code>) &#8594;
+    <b>2. Then print</b> (printer, pages, copies, paper) &#8594;
+    <b>3. When</b> (On + Auto = silently, or a schedule). Rules run top
+    to bottom &#8212; <b>first match wins</b> &#8212; and drag-and-drop
+    re-orders them. Every firing is logged in the activity log below the
+    table, and <b>Learned from History</b> suggests patterns from the
+    sites you actually print from. The <b>URL test box</b> (right) checks
+    which rule wins for a given address before you trust it.</p>
+@@SHOT:rules@@
+
+ <h3 id="tab-history">3.6 History &#8212; everything ever printed</h3>
+ <p>Every job is remembered in the hub's database: time, title, printer,
+    kind, status. The search box matches title / printer / #id; the two
+    date boxes filter a range; <b>load last 100</b> pages through older
+    records. Select rows (or press the top buttons) to
+    <b>&#8632; Reprint selected</b> / <b>Reprint non-printed</b> &#8212;
+    reprint feeds the stored file to the printer again (reprint exists
+    exactly for this, it is the one deliberate way to print from
+    History). <b>Clear ALL history</b> removes finished records only
+    &#8212; waiting jobs are never touched. <b>Export CSV</b> saves the
+    current view.</p>
+ <p>The <b>&#128065; View</b> button opens the <b>locked preview</b>: a
+    compact page (v3.5.18) that shows the stored PDF and <b>never
+    prints</b> &#8212; every print attempt (even Ctrl+P) gets the readable
+    "view is locked" message. The details live in the browser title and
+    one small bar, so the PDF gets the whole page. To print again: tick
+    the row &#8594; Reprint.</p>
+@@SHOT:history@@
+
+ <h3 id="d-lan">3.7 LAN Sharing &#8212; let other PCs and phones print</h3>
+ <p>Flip <b>LAN sharing ON</b> and this PC becomes the print server of
+    your network. The LAN tab is one tidy list:</p>
+ <ul>
+  <li><b>LAN sharing</b> &#8594; the share URL
+      (<code>http://&lt;this-pc-ip&gt;:@@PORT@@</code>) &#8212; Copy URL
+      sends it to the other PC.</li>
+  <li><b>Send portal (phones)</b> &#8594; the phone upload page
+      (<code>/send?token=...</code>) + QR code &#8212; section 6.</li>
+  <li><b>Connect another PC</b> &#8594; the one-click invite link: open
+      it on the other PC's browser and it connects itself (the child PC
+      gets this hub in its pickers). Fixed peers can also be listed in
+      <code>peer_hubs</code>.</li>
+  <li><b>IP Printer mode / Network printer (IPP)</b> &#8594; other
+      devices add this PC as a NORMAL network printer (section 5) &#8212;
+      the built-in IPP Class Driver does everything, no tools.</li>
+  <li><b>AirPrint / mDNS discovery</b> &#8594; the printer appears BY
+      ITSELF in iPhone / Mac / Android printer lists while ON.</li>
+  <li><b>Allowed IPs</b> &#8594; who may reach the hub: <code>*</code> =
+      the whole network, or a list like <code>10.26.94.100</code>,
+      <code>10.26.94.0/24</code>, <code>10.26.*</code>. This PC is
+      always allowed. <b>Test LAN</b> checks the Windows firewall rule
+      and the port from the outside.</li>
+ </ul>
+ <p><b>Console admin access:</b> the console itself opens on this PC and,
+    by default (<code>ui_admin_mode: lan</code>), on devices of this PC's
+    own network; trusted devices from other networks can be added in
+    <b>admin_ips</b>. Everything outside that set sees a friendly gated
+    page &#8212; they can still PRINT (send portal / IPP / API, per
+    Allowed-IPs), they just cannot change settings. Every remote console
+    session lands in the audit trail (<code>ui.remote_admin</code>).</p>
+@@SHOT:lan@@
+
+ <h3 id="d-install">3.8 Extension &#8212; the silent browser print</h3>
+ <p>The extension is what makes browser printing silent. Two ways to
+    install:</p>
+ <ul>
+  <li><b>One click &#8212; Install by policy</b> (the big button in this
+      tab): <b>Chrome/Edge/Brave install the extension BY POLICY</b>
+      &#8212; no chrome://extensions, no Developer mode, nothing to
+      explain to staff. Verify at <code>chrome://policy</code> &#8594;
+      Reload policy; the extension appears within a minute and updates
+      itself from the hub afterwards.</li>
+  <li><b>Manual:</b> <code>chrome://extensions</code> &#8594; enable
+      <i>Developer mode</i> &#8594; <b>Load unpacked</b> &#8594; pick the
+      installed <code>extension</code> folder
+      (<code>C:\Program Files\AdvPrint Pro\extension</code>).</li>
+ </ul>
+ <p>After a token change, open the extension <b>Options</b> and paste the
+    new token &#8212; or press the popup's <b>Fix token</b> banner (it
+    fills itself). The popup (puzzle icon &#8594; AdvPrint Pro) shows the
+    connection state, the master switch, queue mode and the last jobs;
+    its switches and the console switches are THE SAME switch. The
+    extension auto-updates from the hub (the <b>Automatic extension
+    updates</b> switch in this tab, ON by default).</p>
+@@SHOT:extension@@
+
+ <h3 id="d-power">3.9 Power Switches, Browser, Debug, Audit, Hub &amp;
+   Settings</h3>
+ <ul>
+  <li><b>Power Switches</b> &#8212; the safety limits of silent printing:
+      the page-triggered print rate limit (max jobs per tab per window),
+      the headless-render limit, offline hold behavior, dedupe minutes
+      (identical repeats within the window are merged). Defaults are
+      sensible &#8212; change them only if you print very heavy
+      batches.</li>
+  <li><b>Browser</b> &#8212; sends any URL through the hub's headless
+      browser: it opens the page, prints it to PDF and feeds the printer
+      (used by "page print" rules and the New Job &#8594; URL field).</li>
+  <li><b>Debug</b> &#8212; <b>Debug mode</b> toggles extra logging; the
+      live log shows every step of every job; <code>/debug</code> and
+      <code>/debug/report</code> (Tools menu) bundle the state for a
+      support question.</li>
+  <li><b>Audit</b> &#8212; the security diary: who printed, who changed
+      what, which IP, when (<code>printers.hidden</code>,
+      <code>ui.remote_admin</code>, <code>print.completed</code>...).</li>
+  <li><b>Hub</b> &#8212; the server controls: rotate the token, restart
+      the hub, the port, and the LIVE TEST (an A-to-Z self-check that
+      exercises queue, printers, IPP, history and reports pass/fail).</li>
+  <li><b>Settings</b> &#8212; appearance (theme, density), language of
+      the receipts engine, and the maintenance actions (export /
+      import config, factory reset).</li>
+ </ul>
+</div>
+
+<!-- ============================================================ -->
+<h2 id="d-print">4. How printing works &#8212; queue modes and every
+  option</h2>
+<div class="box">
+ <h3>4.1 The two queue modes</h3>
+ <ul>
+  <li><b>Queue mode ON</b> &#8212; jobs wait in order (FIFO), priority
+      jobs (<code>priority: 1</code>) jump the line, and a job whose
+      printer is offline is <b>held</b> with a readable reason and
+      released automatically when the printer is back.</li>
+  <li><b>Queue mode OFF</b> &#8212; <b>instant</b> printing: every job
+      prints immediately in its own thread (receipt on the thermal roll
+      + invoice on the laser at the same moment). If the printer is
+      offline the job is <b>auto-queued</b> (held with a reason) instead
+      of being lost &#8212; nothing prints twice, the dedupe window
+      merges identical repeats.</li>
+ </ul>
+ <h3 id="options">4.2 Every print option (API and rules send the same
+   fields)</h3>
+ <table>
+  <tr><th>Option</th><th>Values</th><th>What it does</th></tr>
+  <tr><td><code>printer</code></td><td>"" / exact name / group name</td>
+      <td>"" = the Print destination; a group prints on its first ready
+          member; a hidden printer still prints by exact name.</td></tr>
+  <tr><td><code>copies</code></td><td>1-99</td><td>copy count</td></tr>
+  <tr><td><code>pages</code></td><td>"1-3,5" / "odd" / "even"</td>
+      <td>print a page range or sides only</td></tr>
+  <tr><td><code>per_sheet</code></td><td>2 / 4 / 6 / 9 / 16</td>
+      <td>n-up: many pages on one sheet</td></tr>
+  <tr><td><code>quality</code></td><td>draft / normal / high /
+      <code>"600dpi"</code></td><td>presets AND raw DPI (1200 clamps to
+      the driver max)</td></tr>
+  <tr><td><code>scale_pct</code></td><td>1-400</td><td>zoom before
+      printing</td></tr>
+  <tr><td><code>margins_mm</code></td><td>number(s)</td><td>page
+      margins</td></tr>
+  <tr><td><code>duplex</code></td><td>"long" / "short" / "one"</td>
+      <td>two-sided printing (long/short edge)</td></tr>
+  <tr><td><code>paper_size</code></td><td>A4 / Letter / A5 /
+      ...</td><td>paper</td></tr>
+  <tr><td><code>orientation</code></td><td>portrait / landscape</td>
+      <td>page orientation</td></tr>
+  <tr><td><code>profile</code></td><td>saved profile name</td>
+      <td>apply a saved option bundle (Settings &#8594; profiles)</td></tr>
+  <tr><td><code>priority</code></td><td>1 = highest</td><td>queue
+      order</td></tr>
+  <tr><td><code>run_at</code></td><td>"+5m" / ISO datetime</td>
+      <td>schedule the job</td></tr>
+  <tr><td><code>dedupe</code></td><td>true/false</td><td>merge identical
+      repeats (5 min window by default)</td></tr>
+  <tr><td><code>destination</code></td><td>"file"</td><td>archive to PDF
+      instead of paper (shows as SAVED)</td></tr>
+  <tr><td><code>watermark_text</code></td><td>text</td><td>stamp every
+      page (reprints can force it)</td></tr>
+  <tr><td><code>queue</code></td><td>true/false</td><td>false = instant
+      (own thread)</td></tr>
+ </table>
+ <h3 id="quality">4.3 Quality presets &amp; DPI</h3>
+ <p><b>draft</b> saves toner, <b>normal</b> is the everyday mode,
+    <b>high</b> is best quality; a raw DPI string
+    (<code>"300dpi"</code>, <code>"600"</code>, <code>"1200 dpi"</code>)
+    is passed to the driver when it supports it (the printer Details
+    panel lists what your driver allows). The extension Options page
+    stores <b>default print options</b> (copies, pages, n-up, quality
+    and DPI, scale, margins, duplex, paper, orientation) that ride with
+    EVERY job from that browser.</p>
+ <h3>6.6 Multiple printers on one PC</h3>
+ <p>One PC serves EVERY printer at once: each installed printer keeps
+    its own queue URL on the hub port (Printers tab &#8594; COPY
+    button), rules route each kind of page to its printer, a job can
+    name its printer directly, and <code>"queue": false</code> prints
+    on two printers at the SAME moment (section 9c has the code
+    recipes). The full lab walkthrough ships with the product in
+    <code>docs/MULTI-PRINTER.md</code>: the per-job-printer-wins rule,
+    the payload sniffing table (ZPL / ESC-POS / PostScript / PCL raw
+    passthrough) and the raw-mode field names
+    (<code>lang=zpl</code> + <code>text</code> /
+    <code>raw_base64</code>).</p>
+</div>
+
+<!-- ============================================================ -->
+<h2 id="d-ipp">5. Other PCs &amp; phones &#8212; add this PC as a network
+  printer (IPP)</h2>
+<div class="box">
+ <p>Any device on the network can add this PC as a NORMAL printer &#8212;
+    with the built-in IPP support of the OS, no tools, no drivers from
+    us. Flip LAN sharing ON (or IP Printer mode), then:</p>
+ <ul>
+  <li><b>Windows 10 / 11:</b> Settings &#8594; Bluetooth &amp; devices
+      &#8594; Printers &#8594; Add device &#8212; the hub appears by
+      itself (AirPrint-style). Or "Add manually" &#8594; "Add a printer
+      using an IP address or hostname" &#8594; Device type <b>IPP
+      Device</b> &#8594; paste
+      <code>http://&lt;ip&gt;:@@PORT@@/ipp/print</code> &#8594; Next
+      &#8212; Windows installs it with the built-in <b>IPP Class
+      Driver</b>.</li>
+  <li><b>macOS:</b> System Settings &#8594; Printers &#8212; appears in
+      the Bonjour list while mDNS is on.</li>
+  <li><b>iPhone / iPad:</b> Share &#8594; Print &#8212; the printer
+      appears while on the same Wi-Fi (AirPrint).</li>
+  <li><b>Android:</b> the Default Print Service finds it automatically;
+      manual add accepts the standard-port mirror
+      <code>ipp://&lt;ip&gt;:631/ipp/print</code> (or paste the
+      <code>ipp://</code> URI from the QR dialog).</li>
+ </ul>
+ <p><b>One queue per printer:</b> the base URL
+    (<code>ipp://&lt;ip&gt;:@@PORT@@/ipp/print</code>) prints to the
+    Print destination; add the printer slug to target one printer
+    directly &#8212; e.g.
+    <code>ipp://&lt;ip&gt;:@@PORT@@/ipp/print/hp-laser-103-107-108</code>.
+    The exact URL for each printer sits on its card (COPY button) in the
+    Printers tab. <b>Hidden printers are not advertised</b>: they get no
+    Bonjour announcement, no queue URL in any list, and their queue name
+    stops resolving &#8212; only the exact-name API path still reaches
+    them. RAW / JetDirect fans: add a <b>Standard TCP/IP port</b>, IP
+    <code>&lt;ip&gt;</code>, port <code>9100</code>, device type
+    <b>Generic Network Card</b> &#8212; RAW printing lands on the same
+    destination.</p>
+</div>
+
+<!-- ============================================================ -->
+<h2 id="d-send">6. Print from any phone &#8212; the send portal</h2>
+<div class="box">
+ <p>No app, no account: LAN tab &#8594; <b>Copy send URL</b> (or scan the
+    QR) &#8594; open it on the phone &#8594; choose a PDF / image &#8594;
+    <b>Print it</b>. The file uploads to THIS PC over your own Wi-Fi and
+    prints immediately on the Print destination. The link already
+    carries the token, so the phone needs nothing else. 100% local
+    &#8212; the file never leaves your network.</p>
+@@SHOT:send@@
+</div>
+
+<!-- ============================================================ -->
+<h2 id="d-security">7. Tokens, Allowed IPs &amp; privacy</h2>
+<div class="box">
+ <ul>
+  <li><b>The hub token</b> protects every print call
+      (<code>?token=</code> or the <code>X-AdvPrint-Token</code>
+      header). It is generated at first start and lives in
+      <code>@@CFGPATH@@</code> (file mode 0600). Rotate it in the Hub
+      tab &#8594; then update it once in the extension Options (or press
+      Fix token in the popup).</li>
+  <li><b>Allowed IPs</b> decide who can reach the hub at all
+      (<code>*</code>, single IPs, CIDR ranges, wildcard patterns). The
+      console UI additionally follows the admin-mode / admin_ips rules
+      &#8212; remote devices can print, only admins can change.</li>
+  <li><b>Everything is local.</b> No cloud, no telemetry, no account.
+      The hub listens on YOUR machines only; data lives in its folder
+      (section 10). The audit trail records every print and every
+      change &#8212; visible in the Audit tab.</li>
+  <li><b>Locked previews</b>: the History View page never prints; the
+      only way to paper from History is the deliberate Reprint
+      button.</li>
+ </ul>
+</div>
+
+<!-- ============================================================ -->
+<h2 id="d-trouble">8. Nothing prints? &#8212; troubleshooting</h2>
+<div class="box">
+ <ul>
+  <li><b>Check the obvious first:</b> tray icon present? Dashboard shows
+      Running + HEALTHY? The Queue tab shows the job (Printing / Queued /
+      Held / Saved / Failed)?</li>
+  <li><b>Extension says offline:</b> hub running, then token + hub URL
+      in the popup &#8594; Fix token banner does the rest.</li>
+  <li><b>Job stuck HELD:</b> the printer reports offline &#8212; clear
+      the paper jam / power it on; the queue retries by itself, or press
+      &#9889; Release ALL / the row's Release. The held reason is shown
+      on the job.</li>
+  <li><b>Job FAILED:</b> open the row's details (error text), try the
+      printer's own Test Page (Printers tab). A failing driver can be
+      routed through the PDF engine fallback (Printers &#8594; PDF
+      engine &#8594; SumatraPDF override).</li>
+  <li><b>LAN PC cannot print:</b> Allowed-IPs must contain their IP
+      (<code>*</code> for the whole network), the Windows firewall rule
+      must exist (LAN tab &#8594; Test LAN), and their side must carry
+      the token.</li>
+  <li><b>Hidden printer "missing" from a picker:</b> that is the
+      feature &#8212; Unhide it (grey card) or print by exact name from
+      a rule / the API.</li>
+  <li><b>Still stuck:</b> Tools menu &#8594; <b>LIVE TEST</b> (the A-to-Z
+      self-check), then Debug tab &#8594; enable <b>Debug mode</b> and
+      watch the live log; <code>/debug/report</code> bundles everything
+      for support.</li>
+ </ul>
+</div>
+
+<!-- ============================================================ -->
+<h2 id="d-api"><span id="devapi"></span>9. Developer API &#8212; print
+  from code</h2>
+<div class="box">
+ <p><b>Two doors, one pipeline</b> &#8212; a job from JavaScript and a job
+    from curl land in the same queue, History and audit.</p>
+
+ <h3>9a. JavaScript &#8212; every web page (the extension injects
+   <code>window.advprint</code>)</h3>
+ <pre>await window.advprint.status();          // hub reachable + queue state
+await window.advprint.printers();        // the visible printer list
+await window.advprint.printPage({title:"Report"});        // print this page
+await window.advprint.printPdf(url, {title, printer});    // print a PDF link
+await window.advprint.print({            // the full form
+  title:"Invoice 42", printer:"HP LaserJet Pro", copies:2,
+  pages:"1-3,5|odd|even", quality:"high", dpi:600, duplex:"long",
+  paper_size:"A4", profile:"shop-defaults", queue:false, run_at:"+5m",
+  pdfBase64 | pdfUrl | text | html | imageBase64, lang:"escpos" });</pre>
+
+ <h3>9b. Any language &#8212; POST /print</h3>
+ <pre>curl -X POST http://127.0.0.1:@@PORT@@/print \
+  -H "X-AdvPrint-Token: YOUR-TOKEN" -H "Content-Type: application/json" \
+  -d '{"pdf_base64":"JVBERi0...","title":"Invoice 42",
+       "printer":"HP LaserJet Pro","copies":2}'</pre>
+ <p>Payload sources (first match wins): raw body (%PDF or
+    <code>kind=raw</code>) &#183; <code>raw_base64</code> &#183;
+    <code>text</code>+<code>lang</code> &#183; <code>pdf_base64</code>
+    &#183; <code>pdf_url</code> (25 MB, private-address guard) &#183;
+    <code>image_base64</code> (JPEG) &#183; <code>html</code> &#183;
+    <code>page_url</code> &#183; plain <code>text</code> (thermal/A4).
+    The token travels via header <b>or</b> query <b>or</b> JSON;
+    multipart works too. From LAN PCs use
+    <code>http://&lt;lan-ip&gt;:@@PORT@@/print</code> &#8212; Allowed-IPs
+    decide, the console stays admin-gated.</p>
+
+ <h3>9c. One PC, MANY printers &#8212; the real cases</h3>
+ <ul>
+  <li><b>Targeting:</b> <code>printer:""</code> = Print destination
+      &#183; exact name (typos self-heal) &#183; group name = first ready
+      member &#183; <code>destination:"file"</code> = archive. One job =
+      one printer: send one call per printer.</li>
+  <li><b>Parallel:</b> <code>"queue": false</code> prints instantly in
+      its own thread &#8212; receipt + invoice at the same moment:</li>
+ </ul>
+ <pre>await Promise.all([
+  window.advprint.print({title:'Order 12', printer:'XP-80C Thermal',
+                         queue:false, text:'|center|#big MY SHOP\n...\n|cut|'}),
+  window.advprint.print({title:'Invoice 12', printer:'HP LaserJet Pro',
+                         queue:false, pdfBase64: b64})
+]);</pre>
+ <ul>
+  <li><b>Many PCs, one hub:</b> every PC POSTs to
+      <code>http://&lt;lan-ip&gt;:@@PORT@@/print</code> &#8212; each
+      request gets its own thread and job id; a PDF from PC-A and a ZPL
+      label from PC-B print side by side (raw jobs skip the offline
+      probe).</li>
+ </ul>
+
+ <h3>9d. Raw printing &#8212; ESC/POS receipts &amp; ZPL labels</h3>
+ <div class="box" style="margin:6px 0">
+  <p><b>ESC/POS markers</b> (text + <code>lang:"escpos"</code>, the
+     default): <code>#big </code> double size &#183;
+     <code>|center|</code> / <code>|right|</code> &#183;
+     <code>|cut|</code> &#183; <code>|drawer|</code> &#183;
+     <code>|barcode:12345|</code> &#183; <code>|qr:text|</code>. The
+     banner, feed and final cut are added automatically; Bangla/Unicode
+     plain text renders through the browser engine.</p>
+  <p><b>ZPL is verbatim:</b> <code>lang:"zpl"</code> sends YOUR full
+     label untouched &#8212; you supply <code>^XA...^XZ</code>, the
+     <code>^PW</code>/<code>^LL</code> label size and <code>^PQ</code>
+     quantity. Delivery: Windows winspool RAW &#183; Linux
+     <code>lp -o raw</code> &#183; upstream IP printer &#8594; direct
+     9100/631 socket.</p>
+ </div>
+
+ <h3>9e. URL &amp; token map</h3>
+ <table>
+  <tr><th>URL</th><th>Purpose</th><th>Token</th></tr>
+  <tr><td><code>http://127.0.0.1:@@PORT@@/print</code></td><td>print API
+      (this PC)</td><td>required</td></tr>
+  <tr><td><code>http://&lt;lan-ip&gt;:@@PORT@@/print</code></td><td>print
+      API from other PCs</td><td>required</td></tr>
+  <tr><td><code>ipp://&lt;ip&gt;:@@PORT@@/ipp/print</code></td><td>OS
+      Add-printer URL</td><td>none</td></tr>
+  <tr><td><code>.../ipp/print/&lt;printer-slug&gt;</code></td><td>
+      per-printer queue</td><td>none</td></tr>
+  <tr><td>TCP 9100</td><td>RAW JetDirect listener</td><td>none</td></tr>
+  <tr><td><code>/send?token=</code></td><td>phone upload portal</td>
+      <td>token</td></tr>
+  <tr><td><code>/jobs?limit=</code> &#183;
+      <code>/jobs/{id}</code></td><td>watch jobs</td><td>token</td></tr>
+  <tr><td><code>/ui</code></td><td>console (admin-gated)</td>
+      <td>token</td></tr>
+  <tr><td><code>/docs</code></td><td>this guide</td><td>token</td></tr>
+ </table>
+</div>
+
+<!-- ============================================================ -->
+<h2 id="files">10. Files, folders &amp; endpoints</h2>
+<div class="box">
+ <ul>
+  <li><b>Config</b>: <code>@@CFGPATH@@</code> &#8212; token, port,
+      destination, rules, <code>printers_hidden</code>, peers. 0600 on
+      disk; Settings &#8594; export/import moves it.</li>
+  <li><b>Jobs database + stored files</b>: inside the hub data folder
+      (Settings shows the exact path) &#8212; History, stored PDFs, the
+      audit trail, <code>hub.log</code>.</li>
+  <li><b>DropZone</b>: drop PDFs into the watched folder (DropZone tab)
+      &#8594; they print; the folder path is on the card.</li>
+  <li><b>The hub file</b> is ONE python file
+      (<code>hub\advprint.py</code>) with the console and THIS guide
+      embedded &#8212; that is why the guide is always current.</li>
+ </ul>
+</div>
+
+<!-- ============================================================ -->
+<h2 id="d-notes">11. Release notes &#8212; what changed in
+  <span class="mono">@@VERSION@@</span></h2>
+<div class="box">
+ <ul>
+  <li><b>The grey Hidden-printers card stopped blinking</b> (v3.5.18):
+      it re-renders only when the hidden list really changes &#8212;
+      unchanged rows never touch the page.</li>
+  <li><b>The locked History preview is compact</b> (v3.5.18): details
+      in the browser title + one muted bar line, long titles
+      ellipsized with a tooltip; the PDF gets the whole page. It still
+      never prints &#8212; Reprint stays the only way to paper.</li>
+  <li><b>THIS guide</b> (v3.5.18): the built-in /docs page was rebuilt
+      A-to-Z for non-technical users &#8212; every tab, every setting,
+      real screenshots &#8212; and is rebuilt with every release. The
+      console Docs modal shows this live page; the installer no longer
+      adds an extra old-guide link.</li>
+  <li><b>v3.5.17 carried:</b> Hide Printers (Hide button, grey card,
+      one-click virtuals preset, gone from every picker, not shared,
+      still printable by exact name, CLI printer-hide / printer-show,
+      audited, capped at 64) + hidden printers are NEVER loaded,
+      probed or refreshed again until a manual Unhide.</li>
+ </ul>
+</div>
+
+<footer>AdvPrint Pro @@VERSION@@ &#183; by Bit Dream IT &#183; MIT license
+ &#183; 100% local - no cloud, no tracking &#183; this page is served by
+ your own hub</footer>
+</main>
+</body></html>
