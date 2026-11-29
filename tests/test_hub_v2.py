@@ -331,7 +331,9 @@ def test_retry_then_dead_letter(hub, clean_queue, cfg_reset):
 
 def test_hold_when_printer_offline(hub, clean_queue, cfg_reset, monkeypatch):
     advprint.CFG["hold_offline"] = True
-    monkeypatch.setattr(advprint, "printer_ready",
+    # v3.5.21: the worker's hold check reads the NEVER-blocking cached
+    # layer (printer_ready_fast) - the hold verdict is patched there
+    monkeypatch.setattr(advprint, "printer_ready_fast",
                         lambda name="": "offline")
     code, d = hub.post("/print", {"text": "wait for paper", "title": "hold",
                                   "kind": "thermal", "printer": "FrontDesk"})
@@ -341,7 +343,7 @@ def test_hold_when_printer_offline(hub, clean_queue, cfg_reset, monkeypatch):
     j = advprint.db_get(jid)
     assert "offline" in (j.get("held_reason") or "")
     # printer back online -> released
-    monkeypatch.setattr(advprint, "printer_ready", lambda name="": "ready")
+    monkeypatch.setattr(advprint, "printer_ready_fast", lambda name="": "ready")
     advprint._UNHOLD_TS[0] = 0.0
     ok = wait_until(lambda: (advprint.db_get(jid) or {}).get("status")
                     in ("printed", "printing"))
@@ -822,6 +824,9 @@ def test_v221_print_now_bypasses_hold(hub, clean_queue, cfg_reset, monkeypatch):
     advprint.CFG["hold_offline"] = True
     monkeypatch.setattr(advprint, "printers_status",
                         lambda force=False: {"GhostOff": "offline"})
+    # v3.5.21: the worker's hold check reads the cached layer too
+    monkeypatch.setattr(advprint, "printer_ready_fast",
+                        lambda name="": "offline")
     code, d = hub.post("/print", {"text": "held job", "title": "h1",
                                   "printer": "GhostOff"})
     jid = d["job_id"]
@@ -971,6 +976,9 @@ def test_v23_instant_auto_queue(hub, clean_queue, cfg_reset, monkeypatch):
     advprint.CFG["hold_offline"] = True
     monkeypatch.setattr(advprint, "printers_status",
                         lambda force=False: {"GhostOff": "offline"})
+    # v3.5.21: the worker's hold check reads the cached layer too
+    monkeypatch.setattr(advprint, "printer_ready_fast",
+                        lambda name="": "offline")
     code, d = hub.post("/print", {"text": "instant fallback",
                                   "title": "iaq", "printer": "GhostOff",
                                   "queue": False})

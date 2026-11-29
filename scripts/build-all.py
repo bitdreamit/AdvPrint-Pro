@@ -212,6 +212,21 @@
 #      finished shows COMPLETED on the sender device instead of
 #      pending forever. No feature changes anywhere else; the hub
 #      engine (advprint.py) carries the fix in BOTH twins.
+#
+#  18. v3.5.21 FAST PRINT - SHARED IPP PRINTING: 1-5 MINUTES ->
+#      INSTANT (the owner: "Printing Time Faster needed when from
+#      other phpne pc ipp it take many time more then 1mim some time
+#      5min but needed instant faster ..."). (1) WARN-AND-GO status
+#      map: Low Paper / Low Toner warnings never hold a job any
+#      more; (2) the HOLD GRACE (hold_grace_seconds, default 45):
+#      a local job past the grace prints anyway - the OS spooler
+#      buffers and delivers when the device answers; (3) the print
+#      path reads the never-blocking cached status map
+#      (printer_ready_fast) + one fresh re-check before an actual
+#      hold; (4) retry_base_seconds 30 -> 10 with a one-time
+#      marker-gated migration; (5) the held-release pass runs every
+#      8 s on the cached map. No feature changes anywhere else; the
+#      hub engine (advprint.py) carries the fix in BOTH twins.
 # ============================================================
 import argparse
 import base64

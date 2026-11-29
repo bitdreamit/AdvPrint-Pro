@@ -1,6 +1,53 @@
 # Changelog - AdvPrint Pro (Advanced Printer)
 by Bit Dream IT - Innovative Healthcare Solutions
 
+## v3.5.21 - FAST PRINT - SHARED IPP PRINTING: 1-5 MINUTES -> INSTANT (2026-11-28)
+
+The owner ordered: "Printing Time Faster needed when from other phpne
+pc ipp it take many time more then 1mim some time 5min but needed
+instant faster this process some timereceipt two pc in one itserve
+needed faster but this process very bad . how profetionaly it faster
+printing hub update 3.5.21 fastest improvement profetionaly and
+standard processing better improvment this speed.thanks".
+
+### Fixed (where the minutes actually went)
+
+- **The status map no longer turns warnings into blockers.** Windows'
+  DetectedErrorState 3 (Low Paper) and 5 (Low Toner) are level
+  warnings - the device keeps printing normally - but the old map
+  reported them as paper-out / error, so with Printer status hold on
+  every LAN / phone job sat HELD for minutes. They are READY now;
+  the real blockers (Out of Paper, No Toner, Door Open, Jammed,
+  Offline, Service Requested, WorkOffline) stay blocking.
+- **The hold grace - a held job can no longer wait forever.** A
+  local (spooler-backed) job that has waited `hold_grace_seconds`
+  (new setting, default 45) prints ANYWAY: the OS spooler buffers
+  the page and delivers it the moment the device answers, exactly
+  like a real print server. `hold_grace_seconds: 0` restores the
+  old strict wait; direct IP destinations always keep waiting (no
+  spooler buffer there).
+- **The print path never stops to measure printer status.** The
+  worker's hold check reads the never-blocking cached map
+  (`printer_ready_fast`) and re-checks ONCE with a fresh scan
+  before an actual hold - a stale "offline" from up to 20 s ago no
+  longer holds a printer that is answering right now, and a slow
+  WMI/PowerShell no longer sits between the job and the backend.
+- **Faster automatic retries.** `retry_base_seconds` default
+  30 -> 10 (10 s / 20 s / 40 s). Existing configs upgrade once on
+  the first 3.5.21 boot (marker-gated; a hand-set value is never
+  touched).
+- **Faster hold release.** The release pass runs every 8 s (was
+  15 s) on the cached map and applies the same hold grace.
+
+### Kept (everything from v3.5.20)
+
+- The IPP job status fix (job-printer-uri + time-at-* stamps in
+  printer-up-time units, the completed state map, real-state submit
+  responses), the modern version-free guide /docs, the install
+  finish page 1-Run 2-Open-the-guide, the no-blink Hidden-printers
+  card, the compact locked ?view=1 preview and the 3.5.17 HIDE
+  PRINTERS engine + never-loaded-again guarantees - all untouched.
+
 ## v3.5.20 - THE IPP JOB STATUS FIX - THE SENDER DEVICE SEES THE PRINT FINISH (2026-11-28)
 
 The owner ordered: "When print through ipp complete print by hub but

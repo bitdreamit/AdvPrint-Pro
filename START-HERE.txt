@@ -1,6 +1,21 @@
-AdvPrint Pro (Advanced Printer) v3.5.20 - START HERE
+AdvPrint Pro (Advanced Printer) v3.5.21 - START HERE
 ====================================================
 by Bit Dream IT - Innovative Healthcare Solutions
+
+QUICK NOTE ON v3.5.21 - FAST PRINT
+----------------------------------------------------------------
+1. SHARED PRINTS ARE FAST AGAIN: printing from a phone or another
+   PC over IPP used to take 1-5 minutes when Windows reported a
+   warning (low paper / low toner) or a stale offline state - the
+   hub HELD the job and waited. Fixed: warnings never hold a job,
+   a held job prints anyway after 45 s (the printer's own spooler
+   keeps the page and delivers it when the device answers), the
+   queue never stops to measure status, and retries start after
+   10 s instead of 30 s.
+2. Nothing else changes: the sender still sees COMPLETED when the
+   print finishes (v3.5.20), the modern version-free guide
+   (http://127.0.0.1:9235/docs), the 1-Run 2-Open-the-guide finish
+   page and every carried feature are exactly the 3.5.20 code.
 
 QUICK NOTE ON v3.5.20 - THE IPP JOB STATUS FIX
 ----------------------------------------------------------------

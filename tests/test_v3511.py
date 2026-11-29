@@ -177,6 +177,9 @@ def test_v3511_auto_queued_is_bool(hub, clean_queue, monkeypatch):
     advprint.CFG["hold_offline"] = True
     monkeypatch.setattr(advprint, "printers_status",
                         lambda force=False: {"GhostOff": "offline"})
+    # v3.5.21: the worker's hold check reads the cached layer too
+    monkeypatch.setattr(advprint, "printer_ready_fast",
+                        lambda name="": "offline")
     code, d = hub.post("/print", {"text": "audit B1", "title": "b1",
                                   "printer": "GhostOff", "queue": False})
     assert code == 200 and d["ok"] is True
@@ -203,6 +206,9 @@ def test_v3511_held_reason_response_field(hub, clean_queue, monkeypatch):
     advprint.CFG["hold_offline"] = True
     monkeypatch.setattr(advprint, "printers_status",
                         lambda force=False: {"GhostOff": "offline"})
+    # v3.5.21: the worker's hold check reads the cached layer too
+    monkeypatch.setattr(advprint, "printer_ready_fast",
+                        lambda name="": "offline")
     code, d = hub.post("/print", {"text": "held text", "title": "hr",
                                   "printer": "GhostOff", "queue": False})
     assert code == 200

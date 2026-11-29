@@ -764,6 +764,16 @@ figure.shot figcaption{padding:11px 16px 12px;font-size:13px;line-height:1.55;co
       (identical repeats within the window are merged). Defaults are
       sensible &#8212; change them only if you print very heavy
       batches.</li>
+  <li><b>Fast printing built in</b> &#8212; low-paper and low-toner
+      warnings never delay a job (the printer keeps printing normally
+      while they show), the queue never stops to measure printer status
+      (status is tracked in the background), a held job waits at most
+      <code>hold_grace_seconds</code> (default <b>45</b>) before it
+      prints anyway &#8212; the printer's own spooler keeps the page and
+      delivers it the moment the device answers &#8212; and a failed
+      print retries after 10 s, not 30 s. Set
+      <code>hold_grace_seconds: 0</code> (config / API) for the old
+      strict wait-forever behavior.</li>
   <li><b>Browser</b> &#8212; sends any URL through the hub's headless
       browser: it opens the page, prints it to PDF and feeds the printer
       (used by "page print" rules and the New Job &#8594; URL field).</li>
@@ -797,20 +807,27 @@ figure.shot figcaption{padding:11px 16px 12px;font-size:13px;line-height:1.55;co
   <li><b>Queue mode ON</b> &#8212; jobs wait in order (FIFO), priority
       jobs (<code>priority: 1</code>) jump the line, and a job whose
       printer is offline is <b>held</b> with a readable reason and
-      released automatically when the printer is back.</li>
+      released automatically when the printer is back &#8212; at most
+      45 s: after the hold grace the job prints anyway and the
+      printer's spooler delivers it when the device answers, so a
+      half-asleep Wi&#8209;Fi printer can no longer park a page for
+      minutes.</li>
   <li><b>Queue mode OFF</b> &#8212; <b>instant</b> printing: every job
       prints immediately in its own thread (receipt on the thermal roll
       + invoice on the laser at the same moment). If the printer is
       offline the job is <b>auto-queued</b> (held with a reason) instead
       of being lost &#8212; nothing prints twice, the dedupe window
-      merges identical repeats.</li>
+      merges identical repeats, and the same 45 s hold grace applies
+      before the job prints anyway.</li>
  </ul>
  <div class="ex"><b class="exb">Example</b>Counter sale at 12:00: the
   receipt (thermal) and the invoice copy (laser) are sent in the same
   second with <code>"queue": false</code> &#8212; both print NOW, side
   by side. The laser is out of paper? Its job is held with a reason and
   prints the moment paper is back &#8212; the receipt never waited for
-  it.</div>
+  it. A phone print over IPP feels the same: the hub hands the page to
+  the printer immediately and the sender's queue entry flips to
+  <b>Completed</b> as soon as the paper is out.</div>
  <h3 id="options">4.2 Every print option (API and rules send the same
    fields)<button class="slk" data-slug="print-options">/docs/print-options</button></h3>
  <table>

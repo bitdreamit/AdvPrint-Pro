@@ -4,6 +4,15 @@ Base URL: `http://127.0.0.1:9235` (default)
 Auth: header `X-AdvPrint-Token: <token>` (fresh installs: a private random token - read it with `python advprint.py token`; legacy `X-PrintHub-Token` header accepted), or `?token=` query on GET navigation, or `"token"` JSON field.
 All responses are JSON with an `"ok"` field. The API is CORS-open; `Access-Control-Allow-Private-Network` is answered only to origins on the `allowed_origins` list (v2.9.1).
 
+**v3.5.21 - FAST PRINT:** shared IPP prints go out instantly -
+low-paper / low-toner warnings no longer hold jobs, a held job
+waits at most `hold_grace_seconds` (default 45, config / POST
+/config; 0 = old strict wait) and then prints anyway through the
+OS spooler, the queue reads the cached status map (never a live
+scan) and `retry_base_seconds` defaults to 10. The IPP endpoints
+(/ipp/print, /ipp/print/&lt;printer&gt;) and their operations are
+unchanged.
+
 **v3.5.20 - THE IPP JOB STATUS FIX:** shared IPP prints now report
 their finish to the sender device - every job group carries
 job-printer-uri (RFC 8011 4.3.2 REQUIRED) + time-at-creation /

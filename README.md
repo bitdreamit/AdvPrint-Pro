@@ -13,6 +13,23 @@ Web page ──► Chrome extension ──► AdvPrint Pro hub (localhost:9235) 
 
 ---
 
+## What's new in v3.5.21 (fast print - shared IPP printing: 1-5 minutes -> instant)
+
+Based on the 3.5.20 working code, exactly as ordered:
+
+1. **Where the minutes went - and their fixes.** Low-paper /
+   low-toner warnings no longer hold jobs (they are warnings - the
+   printer keeps printing); a held job waits at most
+   `hold_grace_seconds` (default 45) and then prints anyway (the OS
+   spooler delivers when the device answers); the print path reads
+   the never-blocking cached status map instead of running a live
+   scan per job; failed prints retry after 10 s instead of 30 s;
+   the hold-release pass runs every 8 s instead of 15 s.
+2. **Nothing else changes** - the IPP job status fix, the modern
+   version-free guide, the 1-Run 2-Open-the-guide finish page, the
+   no-blink Hidden-printers card and every carried feature are
+   untouched.
+
 ## What's new in v3.5.20 (the IPP job status fix - the sender device sees the print finish)
 
 Based on the 3.5.19 working code, exactly as ordered:
