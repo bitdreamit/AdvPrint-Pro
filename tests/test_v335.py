@@ -93,8 +93,9 @@ def _console_src():
 def test_remote_list_renders_from_cached_scan_not_from_poll():
     src = _console_src()
     # poll() renders the CACHED remote list (zero network)
-    assert re.search(r"renderPrinters\(pr\.printers \|\| \[\]\);",
-                     src)
+    # v3.5.22: the poll hardening passes the mirror fallback
+    assert re.search(r"renderPrinters\((\(pr && pr\.printers\) \|\| \[\]"
+                     r"|pr\.printers \|\| \[\])\);", src)
     # loadLanPeer no longer re-renders the remote printers
     m = re.search(r"function loadLanPeer\(\)\{(.{0,1200}?)\n\}",
                   src, re.S)

@@ -79,16 +79,16 @@ def adv():
 def test_v3521_version_txt():
     vt = io.open(os.path.join(ROOT, "VERSION.txt"),
                  encoding="utf-8").read()
-    assert V == "3.5.21", V
-    assert "AdvPrint Pro (Advanced Printer) 3.5.21" in vt
+    assert V == re.search(r"\d+\.\d+\.\d+", vt).group(0), V
+    assert ("AdvPrint Pro (Advanced Printer) %s" % V) in vt
     assert "Bit Dream IT" in vt
 
 
 def test_v3521_hub_version_and_name():
     for p in ADV_PATHS:
         t = io.open(p, encoding="utf-8").read()
-        assert 'VERSION = "3.5.21"' in t
-        assert 'VERSION_NAME = ("v3.5.21 (CRX SIGNATURE VERIFIED' in t
+        assert ('VERSION = "%s"' % V) in t
+        assert ('VERSION_NAME = ("v%s (CRX SIGNATURE VERIFIED' % V) in t
         # the release narrative names the FAST PRINT fixes AND the
         # carried 3.5.20/3.5.19/3.5.18/3.5.17 features
         assert "FAST PRINT" in t
@@ -117,27 +117,27 @@ def test_v3521_hub_version_and_name():
 def test_v3521_extension_surface():
     man = io.open(os.path.join(EXT, "manifest.json"),
                   encoding="utf-8").read()
-    assert '"version": "3.5.21"' in man
+    assert '"version": "%s"' % V in man
     pop = io.open(os.path.join(EXT, "popup.html"), encoding="utf-8").read()
-    assert '<span class="ver" id="ver">v3.5.21</span>' in pop
+    assert ('<span class="ver" id="ver">v%s</span>' % V) in pop
     api = io.open(os.path.join(EXT, "content", "api.js"),
                   encoding="utf-8").read()
-    assert 'var _apVerFallback = "3.5.21";' in api
+    assert 'var _apVerFallback = "%s";' % V in api
     i18n = io.open(os.path.join(EXT, "i18n.js"), encoding="utf-8").read()
-    assert 'brandLine: "Version 3.5.21 - AdvPrint Pro' in i18n
-    assert 'brandLine: "সংস্করণ 3.5.21 - AdvPrint Pro' in i18n
+    assert ('brandLine: "Version %s - AdvPrint Pro' % V) in i18n
+    assert ('brandLine: "সংস্করণ %s - AdvPrint Pro' % V) in i18n
     opts = io.open(os.path.join(EXT, "options.html"),
                    encoding="utf-8").read()
-    assert "· v3.5.21" in opts
+    assert ("· v%s" % V) in opts
 
 
 def test_v3521_console_surface():
     for p in CONSOLE_PATHS:
         t = io.open(p, encoding="utf-8").read()
-        assert '<div class="v">v3.5.21</div>' in t
-        assert t.count('(BOOT.version || "3.5.21")') == 3
-    assert '<div class="v">v3.5.21</div>' in adv()
-    assert '(BOOT.version || "3.5.21")' in adv()
+        assert ('<div class="v">v%s</div>' % V) in t
+        assert t.count('(BOOT.version || "%s")' % V) == 3
+    assert ('<div class="v">v%s</div>' % V) in adv()
+    assert ('(BOOT.version || "%s")' % V) in adv()
 
 
 def test_v3521_setup_nsi_and_deb_control():
@@ -146,14 +146,14 @@ def test_v3521_setup_nsi_and_deb_control():
     assert nsi.count(V) >= 8
     for old_v in ("3.5.20", "3.5.19", "3.5.18", "3.5.17", "3.5.16"):
         assert old_v not in nsi
-    assert 'OutFile "../dist/AdvPrint-Pro-Setup-3.5.21.exe"' in nsi
+    assert ('OutFile "../dist/AdvPrint-Pro-Setup-%s.exe"' % V) in nsi
     # the 1-Run 2-Open-the-guide finish page stays
     assert '!define MUI_FINISHPAGE_RUN' in nsi
     assert ('MUI_FINISHPAGE_SHOWREADME_TEXT "2. Open the full guide - '
             'http://127.0.0.1:9235/docs"') in nsi
     ctl = io.open(os.path.join(ROOT, "installer", "deb", "DEBIAN",
                                "control"), encoding="utf-8").read()
-    assert "Version: 3.5.21" in ctl
+    assert ("Version: %s" % V) in ctl
     assert "3.5.20" not in ctl
 
 

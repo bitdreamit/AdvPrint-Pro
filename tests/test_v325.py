@@ -87,7 +87,11 @@ def test_v325_history_selection_survives_the_poll():
     # the render applies the remembered state - the old forced-uncheck
     # line (`td[0].firstElementChild.checked = false;`) must be gone
     assert "td[0].firstElementChild.checked = false;" not in ui
-    assert "td[0].firstElementChild.checked = !!histSel[j.id];" in ui
+    # v3.5.22: the apply line is now GUARDED (the poisoned-placeholder
+    # template fix) - the remembered selection is still applied
+    assert "var hcb = td[0] && td[0].firstElementChild;" in ui
+    assert "hcb.checked = !!histSel[j.id];" in ui
+    assert "hcb.setAttribute(\"data-hid\", j.id);" in ui
 
 
 def test_v325_history_has_cancel_selected_and_clear_selected():

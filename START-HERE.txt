@@ -1,6 +1,21 @@
-AdvPrint Pro (Advanced Printer) v3.5.21 - START HERE
+AdvPrint Pro (Advanced Printer) v3.5.22 - START HERE
 ====================================================
 by Bit Dream IT - Innovative Healthcare Solutions
+
+QUICK NOTE ON v3.5.22 - ONE-UI CONSOLE FIXES
+----------------------------------------------------------------
+1. THE JOB HISTORY FILTER ANSWERS INSTANTLY: pick any status, pick
+   "All statuses" - the table follows on the spot, even while the
+   hub is offline. No waiting for the 3 s poll, no full reload.
+2. THE CONSOLE NEVER GOES FULLY DARK: one flaky answer can no
+   longer blank every panel or stick the "Hub offline - retrying
+   every 3 s ..." card up while the hub is actually answering.
+3. THE SUBTITLE SITS UNDER THE TITLE in every tab (own line).
+4. DOCS IN EVERY TAB: every tab header has a Docs button that opens
+   the full guide scrolled to that tab's own section.
+5. THE QUICK-START GUIDE MODAL NEVER SHOWS THE OLD GUIDE AGAIN.
+6. Nothing else changes: FAST PRINT (3.5.21) and every carried
+   feature are exactly the 3.5.21 code.
 
 QUICK NOTE ON v3.5.21 - FAST PRINT
 ----------------------------------------------------------------

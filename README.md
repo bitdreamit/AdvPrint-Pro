@@ -13,6 +13,26 @@ Web page ──► Chrome extension ──► AdvPrint Pro hub (localhost:9235) 
 
 ---
 
+## What's new in v3.5.22 (ONE-UI console fixes - history filter, offline card, docs in every tab)
+
+Based on the 3.5.21 working code, exactly as ordered:
+
+1. **The Job History filter answers instantly** - status, search and
+   limit re-render the table on change, even while the hub is
+   offline; "All statuses" never needs a page reload.
+2. **The console never goes fully dark** - one flaky API answer no
+   longer blanks every panel or sticks the offline card up while the
+   hub is answering.
+3. **Subtitle under the title** in all 17 tabs (own line, not the
+   same line).
+4. **Docs in every tab** - a Docs button in each tab header opens the
+   docs modal at that tab's own guide section.
+5. **The quick-start guide modal never shows the old guide again** -
+   generation-guarded opens, cache-busted live page, labelled
+   built-in fallback.
+6. **Nothing else changes** - FAST PRINT and every carried feature
+   are untouched.
+
 ## What's new in v3.5.21 (fast print - shared IPP printing: 1-5 minutes -> instant)
 
 Based on the 3.5.20 working code, exactly as ordered:

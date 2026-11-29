@@ -211,8 +211,13 @@ body{margin:0;font-family:'Segoe UI Variable Text','Segoe UI',system-ui,-apple-s
 @keyframes fadein{from{opacity:0;transform:translateY(3px)}to{opacity:1;transform:none}}
 .p-head{display:flex;align-items:center;gap:12px;margin-bottom:16px;flex-wrap:wrap}
 .p-head h2{font-size:18px;font-weight:700;color:var(--ink);letter-spacing:-.15px}
-.p-head .sub{font-size:12px;color:var(--muted)}
-.p-head .right{margin-left:auto;display:flex;gap:8px}
+/* v3.5.22: the subtitle sits on its OWN line UNDER the title in every
+   tab (the owner: "no needed same line - this sub under this title for
+   all sub"). order pushes the action buttons to line 1 next to the
+   title; flex-basis:100% pushes the subtitle to line 2 - pure CSS, all
+   17 tab heads change together, no HTML touched. */
+.p-head .sub{font-size:12px;color:var(--muted);order:3;flex-basis:100%}
+.p-head .right{margin-left:auto;display:flex;gap:8px;order:2}
 /* ---------- generic ---------- */
 .card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r-card);
   box-shadow:var(--sh-1);margin-bottom:16px}
@@ -951,7 +956,7 @@ html[data-frame="flush"] .window{max-width:none;border-radius:0;border:none;box-
         <section class="panel active" id="p-dashboard">
           <div class="p-head">
             <h2>Dashboard</h2><span class="sub" id="dashSub">live · every feature in ONE window</span>
-            <div class="right"><button class="btn blue">&#8635; Refresh</button></div>
+            <div class="right"><button class="btn blue">&#8635; Refresh</button><button class="btn" data-docs="tab-dashboard" title="Open the full guide at this tab's own section">&#128218; Docs</button></div>
           </div>
 
           <div class="stats">
@@ -959,7 +964,7 @@ html[data-frame="flush"] .window{max-width:none;border-radius:0;border:none;box-
             <div class="stat g"><div class="d">7d 17 ok / 1 fail</div><div class="v">94.7%</div><div class="l">Success Rate</div></div>
             <div class="stat w"><div class="d">live</div><div class="v">4</div><div class="l">In Queue</div></div>
             <div class="stat r"><div class="d">1 offline</div><div class="v">3/4</div><div class="l">Printers Ready</div></div>
-            <div class="stat"><div class="d">hub</div><div class="v">v3.5.21</div><div class="l">Version</div></div>
+            <div class="stat"><div class="d">hub</div><div class="v">v3.5.22</div><div class="l">Version</div></div>
           </div>
 
           <!-- v3.2.3: the Quick-actions card is GONE - all six of its
@@ -1008,7 +1013,7 @@ html[data-frame="flush"] .window{max-width:none;border-radius:0;border:none;box-
         <section class="panel" id="p-queue">
           <div class="p-head">
             <h2>Live Queue</h2><span class="sub">what the Printing Hub is printing right now · auto-refresh 3 s · held jobs wait here</span>
-            <div class="right"><button class="btn">&#8635; Refresh now</button><button class="btn">&#9724; Pause queue</button><button class="btn danger">&#128465; Clear queue</button></div>
+            <div class="right"><button class="btn">&#8635; Refresh now</button><button class="btn">&#9724; Pause queue</button><button class="btn danger">&#128465; Clear queue</button><button class="btn" data-docs="tab-queue" title="Open the full guide at this tab's own section">&#128218; Docs</button></div>
           </div>
           <div class="kpi">
             <div class="kc w"><b>1</b><small>Printing</small><span class="chip warn">QUEUE ON</span></div>
@@ -1054,18 +1059,25 @@ html[data-frame="flush"] .window{max-width:none;border-radius:0;border:none;box-
         <section class="panel" id="p-history">
           <div class="p-head">
             <h2>Job History</h2><span class="sub">hub SQLite · bulk reprint manager · waiting jobs are never touched</span>
-            <div class="right"><button class="btn blue">&#8635; Reprint selected</button><button class="btn">&#8635; Reprint non-printed</button><button class="btn danger">Clear ALL history</button></div>
+            <div class="right"><button class="btn blue">&#8635; Reprint selected</button><button class="btn">&#8635; Reprint non-printed</button><button class="btn danger">Clear ALL history</button><button class="btn" data-docs="tab-history" title="Open the full guide at this tab's own section">&#128218; Docs</button></div>
           </div>
           <div class="card">
             <div class="card-h">&#128218; Saved history <span class="r">last 12 of 1 284 · reprint needs the original file on disk (Hub &#8594; Keep printed files)</span></div>
             <div class="card-b" style="padding-bottom:4px">
               <div class="frow" style="margin-bottom:4px">
-                <select class="inp" style="min-width:150px"><option>All statuses</option><option>Printed</option><option>Queued</option><option>Saved (file)</option><option>Failed</option><option>Canceled</option></select>
+                <!-- v3.5.22: the status + limit selects carry IDs - the
+                     change listeners (bindHistoryFilters) re-render the
+                     table the MOMENT the user picks a value, even while
+                     the hub is offline (before, the table only followed
+                     the filter on the next successful 3 s poll, so
+                     "any status -> All statuses" looked dead and the
+                     rows only came back after a full page reload) -->
+                <select class="inp" id="histStatus" style="min-width:150px"><option>All statuses</option><option>Printed</option><option>Queued</option><option>Saved (file)</option><option>Failed</option><option>Canceled</option></select>
                 <!-- v3.5.2: autocomplete=off - the browser used to offer to
                      "save this password" with the search text as the user
                      name (the hub token field was the password half) -->
                 <input class="inp" type="text" autocomplete="off" placeholder="Search title / printer / #id" style="min-width:190px">
-                <select class="inp" style="min-width:120px"><option>load last 100</option><option>last 50</option><option>last 300</option></select>
+                <select class="inp" id="histLimit" style="min-width:120px"><option>load last 100</option><option>last 50</option><option>last 300</option></select>
                 <!-- v3.5.2: DATE-WISE FILTER - from/to (inclusive) over the
                      WHOLE history (server-side /jobs?date_from&date_to),
                      not just the rows already loaded -->
@@ -1103,7 +1115,7 @@ html[data-frame="flush"] .window{max-width:none;border-radius:0;border:none;box-
         <section class="panel" id="p-printers">
           <div class="p-head">
             <h2>Printers</h2><span class="sub">destination, default options, PDF engine — all printer settings in one tab</span>
-            <div class="right"><button class="btn">&#128269; Re-scan</button></div>
+            <div class="right"><button class="btn">&#128269; Re-scan</button><button class="btn" data-docs="tab-printers" title="Open the full guide at this tab's own section">&#128218; Docs</button></div>
           </div>
 
           <div class="card">
@@ -1225,7 +1237,7 @@ html[data-frame="flush"] .window{max-width:none;border-radius:0;border:none;box-
         <section class="panel" id="p-lan">
           <div class="p-head">
             <h2>LAN Sharing &amp; Other PCs</h2><span class="sub">share printing over the network · the UI stays on this PC — LAN PCs print via Send / IPP</span>
-            <div class="right"><button class="btn" id="lanTopToggle">Disable</button><button class="btn" id="ippTopToggle">IPP: ON</button><button class="btn blue">Copy URL</button></div>
+            <div class="right"><button class="btn" id="lanTopToggle">Disable</button><button class="btn" id="ippTopToggle">IPP: ON</button><button class="btn blue">Copy URL</button><button class="btn" data-docs="d-lan" title="Open the full guide at this tab's own section">&#128218; Docs</button></div>
           </div>
 
           <div class="card">
@@ -1352,7 +1364,7 @@ html[data-frame="flush"] .window{max-width:none;border-radius:0;border:none;box-
         <section class="panel" id="p-connections">
           <div class="p-head">
             <h2>Connections</h2><span class="sub">this PC · other PCs · website API permissions — the old options tab, now in the ONE UI</span>
-            <div class="right"><button class="btn blue">&#128190; Save settings</button></div>
+            <div class="right"><button class="btn blue">&#128190; Save settings</button><button class="btn" data-docs="d-lan" title="Open the full guide at this tab's own section">&#128218; Docs</button></div>
           </div>
           <div class="card">
             <div class="card-h">&#128421; This PC (Self PC) — the main Printing Hub <span class="r"><span class="chip ok"><span class="d"></span>CONNECTED · 12 ms</span></span></div>
@@ -1432,7 +1444,7 @@ https://reports.example.com/*</textarea>
         <section class="panel" id="p-hub">
           <div class="p-head">
             <h2>Hub</h2><span class="sub">the Printing Hub engine's own settings — same as config.json · apply live</span>
-            <div class="right"><button class="btn blue">Apply hub settings</button><button class="btn">&#8635; Reload from hub</button></div>
+            <div class="right"><button class="btn blue">Apply hub settings</button><button class="btn">&#8635; Reload from hub</button><button class="btn" data-docs="d-power" title="Open the full guide at this tab's own section">&#128218; Docs</button></div>
           </div>
           <div class="card">
             <div class="card-b">
@@ -1482,7 +1494,7 @@ https://reports.example.com/*</textarea>
         <section class="panel" id="p-dropzone">
           <div class="p-head">
             <h2>DropZone</h2><span class="sub">print WITHOUT the extension — save a PDF into the folder, AdvPrint prints it (works from any Windows app, MS Word style)</span>
-            <div class="right"><button class="btn" id="dzWatchBtn">Disable</button></div>
+            <div class="right"><button class="btn" id="dzWatchBtn">Disable</button><button class="btn" data-docs="d-quick" title="Open the full guide at this tab's own section">&#128218; Docs</button></div>
           </div>
 
           <div class="stats" style="grid-template-columns:repeat(4,1fr)">
@@ -1530,7 +1542,7 @@ https://reports.example.com/*</textarea>
         <section class="panel" id="p-rules">
           <div class="p-head">
             <h2>Auto-Print Rules</h2><span class="sub">the multi-printer control center · hidden silent printing, fully managed</span>
-            <div class="right"><button class="btn blue" data-new-rule>&#43; New rule</button><button class="btn">Save rules</button></div>
+            <div class="right"><button class="btn blue" data-new-rule>&#43; New rule</button><button class="btn">Save rules</button><button class="btn" data-docs="tab-rules" title="Open the full guide at this tab's own section">&#128218; Docs</button></div>
           </div>
 
           <!-- HOW A RULE IS SET -->
@@ -1653,6 +1665,7 @@ https://reports.example.com/*</textarea>
         <section class="panel" id="p-power">
           <div class="p-head">
             <h2>Power Switches</h2><span class="sub">every silent / background behavior of the extension — one switch each · every switch SAVES the moment you flip it</span>
+            <div class="right"><button class="btn" data-docs="d-power" title="Open the full guide at this tab's own section">&#128218; Docs</button></div>
           </div>
           <div class="card">
             <div class="card-h">&#9889; Power switches <span class="r">same switches as the extension options — now in the ONE UI</span></div>
@@ -1684,6 +1697,7 @@ https://reports.example.com/*</textarea>
         <section class="panel" id="p-browser">
           <div class="p-head">
             <h2>Browser Behavior</h2><span class="sub">what happens around the printing — tabs, menus, badges</span>
+            <div class="right"><button class="btn" data-docs="d-power" title="Open the full guide at this tab's own section">&#128218; Docs</button></div>
           </div>
           <div class="card">
             <div class="card-h">&#127760; Browser behavior</div>
@@ -1707,7 +1721,7 @@ https://reports.example.com/*</textarea>
         <section class="panel" id="p-extension">
           <div class="p-head">
             <h2>Extension</h2><span class="sub">paired browsers, silent install, hub token</span>
-            <div class="right"><button class="btn">&#128273; New Token</button></div>
+            <div class="right"><button class="btn">&#128273; New Token</button><button class="btn" data-docs="d-install" title="Open the full guide at this tab's own section">&#128218; Docs</button></div>
           </div>
           <div class="dash-row">
             <div class="card">
@@ -1845,7 +1859,7 @@ https://reports.example.com/*</textarea>
         <section class="panel" id="p-debug">
           <div class="p-head">
             <h2>Debug &amp; Tools</h2><span class="sub">find out WHEN / WHY / WHERE printing fails</span>
-            <div class="right"><span class="chip warn">DEBUG MODE OFF</span><button class="btn">Enable debug</button></div>
+            <div class="right"><span class="chip warn">DEBUG MODE OFF</span><button class="btn">Enable debug</button><button class="btn" data-docs="d-trouble" title="Open the full guide at this tab's own section">&#128218; Docs</button></div>
           </div>
 
           <div class="card">
@@ -1895,7 +1909,7 @@ https://reports.example.com/*</textarea>
         <section class="panel" id="p-audit">
           <div class="p-head">
             <h2>Audit</h2><span class="sub">who printed what — full trail</span>
-            <div class="right"><button class="btn">&#8632; Export CSV</button><button class="btn danger">Clear audit</button></div>
+            <div class="right"><button class="btn">&#8632; Export CSV</button><button class="btn danger">Clear audit</button><button class="btn" data-docs="d-power" title="Open the full guide at this tab's own section">&#128218; Docs</button></div>
           </div>
           <div class="card">
             <div class="tbl-wrap"><table class="tbl">
@@ -1919,6 +1933,7 @@ https://reports.example.com/*</textarea>
             <div class="right">
               <span class="fchip on">ALL</span><span class="fchip">INFO</span><span class="fchip">WARN</span><span class="fchip">ERROR</span>
               <button class="btn small" style="margin-left:6px">&#128190; Save log</button>
+              <button class="btn small" data-docs="d-trouble" title="Open the full guide at this tab's own section">&#128218; Docs</button>
             </div>
           </div>
           <div class="logbox">
@@ -1939,6 +1954,7 @@ https://reports.example.com/*</textarea>
         <section class="panel" id="p-settings">
           <div class="p-head">
             <h2>Settings</h2><span class="sub">stored in hub config · applied live</span>
+            <div class="right"><button class="btn" data-docs="d-power" title="Open the full guide at this tab's own section">&#128218; Docs</button></div>
           </div>
           <div class="form">
             <div class="f-row"><label>HUB PORT</label><input class="inp" value="9235" inputmode="numeric"><div class="hint">Default 9235 · change it when another program on this PC already owns the port · <b>restart required</b> · CLI: <span class="mono">python advprint.py port 9300</span> · env <span class="mono">ADVPRINT_PORT</span> wins over config</div></div>
@@ -1979,7 +1995,7 @@ https://reports.example.com/*</textarea>
         <section class="panel" id="p-about">
           <div class="p-head">
             <h2>About</h2><span class="sub">version, brand, THE ONE UI statement</span>
-            <div class="right"><button class="btn blue">&#128230; Check for updates</button></div>
+            <div class="right"><button class="btn blue">&#128230; Check for updates</button><button class="btn" data-docs="start" title="Open the full guide at this tab's own section">&#128218; Docs</button></div>
           </div>
           <div class="card">
             <div class="card-b" style="display:flex;gap:16px;align-items:flex-start;flex-wrap:wrap">
@@ -3644,6 +3660,19 @@ function renderRemotePrinters(st){
 
 /* ---- queue + history ---- */
 var lastJobs = [];
+/* v3.5.22: PRISTINE ROW TEMPLATES - the render used to re-capture its
+   row template from whatever the table currently holds, and the "no
+   history yet" placeholder row (which WIPES the checkbox cell with
+   &nbsp;) could then become the NEXT template -> td[0].firstElementChild
+   was null -> renderJobs threw on EVERY later render -> the table
+   stayed broken until a full page reload. THE OWNER'S EXACT BUG:
+   "when history filter any status then All status select it not show
+   any more without reload fullpage" - filter to a status with zero
+   matches (placeholder renders), pick "All statuses" again -> dead
+   table. The FIRST real data row (one that still has its checkbox)
+   is now cached once and reused forever, and the checkbox access is
+   guarded, so no render can ever poison the next one. */
+var _histRowTmpl = null, _queueRowTmpl = null;
 /* ---------- v3.5.2 HISTORY UPGRADES --------------------------------
    1. DATE-WISE FILTER: histFrom / histTo (inclusive) query the WHOLE
       job database server-side (/jobs?date_from=&date_to=), not just
@@ -3704,6 +3733,31 @@ function histRefreshNow(){
   else { poll(); toast("History refreshed", "ok"); }
 }
 
+/* ---------- v3.5.22: THE HISTORY FILTER ANSWERS INSTANTLY ----------
+   The status select, the search box and the load-limit select had NO
+   change listeners of their own - the table only followed them on the
+   NEXT successful 3 s poll. The owner's bug: pick any status, then
+   pick "All statuses" - nothing happens (and while the hub is offline
+   NOTHING ever happens, the banner says "Hub offline - retrying every
+   3 s ..." and the rows come back only after a full page reload).
+   Now every filter control re-renders the table the moment it changes,
+   from the rows the console already has (lastJobs / histDateJobs), so
+   filtering works even while the hub is offline. */
+function bindHistoryFilters(){
+  function re(){ renderJobs(lastJobs); }
+  var st = $("histStatus"), lm = $("histLimit"),
+      q = document.querySelector('#p-history input[type="text"]');
+  if (st && !st.dataset.bound) { st.addEventListener("change", re); st.dataset.bound = "1"; }
+  if (lm && !lm.dataset.bound) { lm.addEventListener("change", re); lm.dataset.bound = "1"; }
+  if (q && !q.dataset.bound) {
+    /* typing filters live (150 ms debounce - the same feel as a search box) */
+    var tId = null;
+    q.addEventListener("input", function(){
+      if (tId) clearTimeout(tId); tId = setTimeout(re, 150); });
+    q.dataset.bound = "1";
+  }
+}
+
 function renderJobs(jobs){
   jobs = jobs || [];
   lastJobs = jobs;
@@ -3742,8 +3796,19 @@ function renderJobs(jobs){
      select-all box ticks every VISIBLE row */
   var tbl = document.querySelector("#p-queue table.tbl");
   if (tbl) {
-    var tmpl = null;
-    qsa("tr", tbl).forEach(function(tr){ if (tr.querySelector("td")) { if (!tmpl) tmpl = tr.cloneNode(true); tr.remove(); } });
+    /* v3.5.22: capture the template ONLY until a real one is cached */
+    if (!_queueRowTmpl) {
+      qsa("tr", tbl).forEach(function(tr){
+        if (!tr.querySelector("td")) return;             /* header row */
+        if (!_queueRowTmpl && tr.querySelector('td input[type="checkbox"]'))
+          _queueRowTmpl = tr.cloneNode(true);
+        tr.remove();
+      });
+    } else {
+      qsa("tr", tbl).forEach(function(tr){
+        if (tr.querySelector("td")) tr.remove(); });
+    }
+    var tmpl = _queueRowTmpl;
     var list = jobs.filter(function(j){ return !jobFilter || j.status === jobFilter; });
     list.slice(0, 60).forEach(function(j){
       var tr = tmpl.cloneNode(true), td = tr.querySelectorAll("td");
@@ -3779,16 +3844,31 @@ function renderJobs(jobs){
   /* history table */
   var ht = document.querySelector("#p-history table.tbl");
   if (ht) {
-    var htmpl = null;
-    qsa("tr", ht).forEach(function(tr){ if (tr.querySelector("td")) { if (!htmpl) htmpl = tr.cloneNode(true); tr.remove(); } });
+    /* v3.5.22: the template is CACHED (see _histRowTmpl above) - the
+       placeholder row can never become the template again */
+    if (!_histRowTmpl) {
+      qsa("tr", ht).forEach(function(tr){
+        if (!tr.querySelector("td")) return;             /* header row */
+        if (!_histRowTmpl && tr.querySelector('td input[type="checkbox"]'))
+          _histRowTmpl = tr.cloneNode(true);
+        tr.remove();
+      });
+    } else {
+      qsa("tr", ht).forEach(function(tr){
+        if (tr.querySelector("td")) tr.remove(); });
+    }
+    var htmpl = _histRowTmpl;
     /* v3.5.2 DATE FILTER: while from/to is set the table shows the
        server-filtered answer over the WHOLE database; otherwise the
        live poll list. */
     var histSrc = (histDateFrom || histDateTo) ? (histDateJobs || []) : jobs;
     var q2 = (document.querySelector('#p-history input[type="text"]') || {}).value || "";
-    var stSel = document.querySelectorAll("#p-history select.inp")[0];
+    /* v3.5.22: read the two selects by ID (added in the markup) and
+       fall back to the old positional lookup - the status filter can
+       never silently read the wrong control again */
+    var stSel = $("histStatus") || document.querySelectorAll("#p-history select.inp")[0];
     var stv = stSel ? stSel.value.toLowerCase() : "";
-    var limSel = document.querySelectorAll("#p-history select.inp")[1];
+    var limSel = $("histLimit") || document.querySelectorAll("#p-history select.inp")[1];
     var lim = limSel ? parseInt((limSel.value.match(/\d+/) || [100])[0], 10) : 100;
     var hlist = histSrc.filter(function(j){
       if (stv && stv !== "all statuses") {
@@ -3805,9 +3885,14 @@ function renderJobs(jobs){
     });
     hlist.slice(0, lim).forEach(function(j){
       var tr = htmpl.cloneNode(true), td = tr.querySelectorAll("td");
-      /* v3.2.5 BUG FIX 2: ticked rows STAY ticked across the 3 s poll */
-      td[0].firstElementChild.checked = !!histSel[j.id];
-      td[0].firstElementChild.setAttribute("data-hid", j.id);
+      /* v3.2.5 BUG FIX 2: ticked rows STAY ticked across the 3 s poll
+         v3.5.22: the checkbox access is GUARDED - even a poisoned
+         template can no longer kill the whole render */
+      var hcb = td[0] && td[0].firstElementChild;
+      if (hcb) {
+        hcb.checked = !!histSel[j.id];
+        hcb.setAttribute("data-hid", j.id);
+      }
       td[1].textContent = "#" + j.id;
       /* v3.5.2: TIME column shows DATE + TIME (it used to slice the
          time only - "14:19:41" - so yesterday's jobs looked like
@@ -4472,7 +4557,7 @@ function renderExt(audit){
     rows.slice(0, 6).forEach(function(r2){
       var tr = tmpl.cloneNode(true), td = tr.querySelectorAll("td");
       td[0].innerHTML = "<b>" + esc(r2.who) + "</b>";
-      td[1].textContent = "v" + (BOOT.version || "3.5.21");
+      td[1].textContent = "v" + (BOOT.version || "3.5.22");
       td[2].textContent = r2.at ? r2.at.slice(11, 19) : "\u2014";
       td[3].innerHTML = '<span class="chip ok"><span class="d"></span>PAIRED</span>';
       tbl.appendChild(tr);
@@ -4494,7 +4579,7 @@ function renderExt(audit){
       m2.textContent = BASE + "/extension/updates.xml";
   });
   var crxChip = document.querySelector("#p-extension .frow .chip.ok");
-  if (crxChip) crxChip.innerHTML = '<span class="d"></span>CRX v' + (BOOT.version || "3.5.21") + " READY";
+  if (crxChip) crxChip.innerHTML = '<span class="d"></span>CRX v' + (BOOT.version || "3.5.22") + " READY";
   /* v3.2.8 STALE-CRX GUARD: ask the hub which package it really
    * serves (/extension/info is open, no token). Older than the hub
    * itself -> Chrome never updates -> browsers keep the old bugs.
@@ -4707,7 +4792,7 @@ async function renderUpdate(res){
    builder stays as the fallback when the guide cannot load.
    ============================================================ */
 function docsHtml(){
-  var v = esc(BOOT.version || "3.5.21");
+  var v = esc(BOOT.version || "3.5.22");
   var ip = esc(BOOT.lan_ip || location.hostname || "127.0.0.1");
   var port = esc(String(BOOT.port || location.port || "9235"));
   var base = "http://" + ip + ":" + port;
@@ -4777,35 +4862,93 @@ function docsHtml(){
   + ' PDF + ZPL at the same time, curl / JS / Python / PHP examples, URL &amp; token map.</li></ul>'
 
 }
-function openDocs(anchor){
+/* v3.5.22: WHICH OPEN WINS - a generation counter. Every openDocs()
+   call takes a new number; listeners + fallback timers from OLDER
+   calls become no-ops. The owner's bug: open the quick-start guide
+   twice (or once while a previous iframe was still loading) and a
+   STALE 5-second timer from the first call replaced the freshly
+   loaded LIVE guide with the built-in snapshot - the modal suddenly
+   showed the OLD guide text. That can never happen again. */
+var _docsGen = 0;
+function openDocs(anchor, secTitle){
   var box = $("docs-body");
   if (!box) return;
+  var gen = ++_docsGen;
   /* v3.5.21: the modal shows the REAL full guide - the same /docs
      page the hub serves (screenshots included), loaded live in an
      iframe so the text can never go stale between releases. If the
      guide cannot load (hub busy / offline), docsHtml() below renders
-     the offline quick-start so the user is never left with a blank
-     modal. openDocs(anchor) still deep-links: the anchor travels in
-     the iframe URL and the guide scrolls itself to that section. */
+     the offline quick-start - CLEARLY LABELLED as the built-in
+     fallback, so it can never be mistaken for a stale live page.
+     openDocs(anchor) still deep-links: the anchor travels in the
+     iframe URL and the guide scrolls itself to that section. */
+  var dt = $("docs-title");
+  function setTitle(t){ if (dt) dt.innerHTML = t; }
+  var base_title = "Docs &#8212; the full guide (with screenshots)";
+  var sec = secTitle ? " \u00b7 " + esc(secTitle) : (anchor ? " \u00b7 " + esc(anchor) : "");
+  setTitle(base_title + " \u2014 loading\u2026" + sec);
   var loaded = false;
+  /* v3.5.22 CACHE BUSTER: the /docs route serves Cache-Control:
+     no-store, but a hub UPGRADE swaps the running engine while an old
+     console page (or an aggressive intermediate) may still hold the
+     previous guide HTML - v=<version>&_=<ms> guarantees the modal
+     always renders the CURRENT hub's guide. */
   var src = BASE + "/docs?token=" + encodeURIComponent(TOKEN) +
-    (anchor ? "#" + anchor : "");
-  box.innerHTML = '<iframe id="docs-frame" src="' + src +
+    "&v=" + encodeURIComponent(BOOT.version || "") +
+    "&_=" + Date.now() + (anchor ? "#" + anchor : "");
+  box.style.padding = "0";
+  box.innerHTML = '<iframe id="docs-frame" src="' + esc(src) +
     '" title="AdvPrint Pro guide" style="display:block;width:100%;' +
     'height:74vh;border:0;background:#fff"></iframe>';
   openModal("docsmodal");
   var fr = document.getElementById("docs-frame");
-  if (fr) fr.addEventListener("load", function(){ loaded = true; });
+  if (fr) fr.addEventListener("load", function(){
+    if (gen !== _docsGen) return;          /* a newer open took over */
+    loaded = true;
+    setTitle(base_title + sec);
+    /* v3.5.22: the browser's own #fragment jump runs at LOAD time, but
+       the guide's fonts / inline screenshots keep decoding for a
+       moment and the layout grows UNDER the scrolled position - the
+       section ended up thousands of px off. Scroll the tab's OWN
+       section into view explicitly (same-origin iframe), then again
+       after the layout settles. */
+    if (anchor) {
+      var jump = function(){
+        try {
+          var d2 = fr.contentDocument;
+          var el2 = d2 && d2.getElementById(anchor);
+          if (el2) el2.scrollIntoView({ block: "start" });
+        } catch (e) { /* cross-origin - the fragment jump did its best */ }
+      };
+      /* the guide keeps decoding its inline screenshots for a couple of
+         seconds - re-align on a ladder until the layout stops moving */
+      jump();
+      [400, 900, 1600, 2500].forEach(function(ms){
+        setTimeout(function(){ if (gen === _docsGen) jump(); }, ms);
+      });
+    }
+  });
+  /* v3.5.22: the fallback waits longer (8 s, was 5 - a busy hub or a
+     phone on Wi-Fi can legitimately take longer than 5 s to serve the
+     big guide page) and can only fire while it is STILL the current
+     open - a stale timer can no longer clobber a loaded guide. */
   setTimeout(function(){
+    if (gen !== _docsGen) return;
     if (!loaded && box.querySelector("#docs-frame")) {
-      box.innerHTML = docsHtml();
+      box.innerHTML = '<div class="note amber" style="margin-bottom:10px">' +
+        '<b>The live guide could not load right now</b> (the hub is busy or ' +
+        'this device is offline) - this is the <b>built-in quick start</b> that ' +
+        'ships inside the console, not the full guide. Close and reopen the ' +
+        'modal (or press Refresh) to load the live guide once the hub answers.</div>' +
+        docsHtml();
       box.style.padding = "16px 20px";
+      setTitle(base_title + " \u2014 built-in quick start" + sec);
       if (anchor) {
         var el = box.querySelector("#" + anchor);
         if (el) box.scrollTop = el.offsetTop - 8;
       }
     }
-  }, 5000);
+  }, 8000);
 }
 
 var ACTIONS = {
@@ -5107,6 +5250,20 @@ function bindButtons(){
       return; }
     var md = t.closest && t.closest("[data-modal]");
     if (md) { openModal(md.dataset.modal); return; }
+    /* v3.5.22: DOCS IN EVERY TAB - each of the 17 tab headers carries a
+       "Docs" button carrying a data-docs guide anchor - it opens the docs
+       modal with the FULL live guide loaded and scrolled to THAT tab's
+       own section (the owner: "linkup docs own section in all tab -
+       right div button of doc modal and modal below full guide page").
+       The tab's own title rides along so the modal header names the
+       section it opened ("Docs - the full guide - Job History"). */
+    var db = t.closest && t.closest("[data-docs]");
+    if (db) {
+      var dp = db.closest(".panel");
+      var dh = dp ? dp.querySelector(".p-head h2") : null;
+      openDocs(db.getAttribute("data-docs"), dh ? dh.textContent : "");
+      return;
+    }
     var tk = t.closest && t.closest("[data-toast]");
     if (tk && !tk.closest(".menubar")) { toast(tk.dataset.toast, tk.dataset.ttype); }
     var cp = t.getAttribute && t.getAttribute("data-cp");
@@ -6132,22 +6289,38 @@ function applyCenterView(){
    POLL + BOOT
    ============================================================ */
 var VERSION_TXT = BOOT.version || "3.3.4";
+/* v3.5.22: LAST-KNOWN DATA MIRRORS - the poll's secondary endpoints
+   (/stats /queue /printers /audit /config) no longer take the WHOLE
+   UI hostage. Before: 7 api() calls in one try block - ONE flaky
+   answer (a transient 500, a busy SQLite moment, a Wi-Fi blip) threw
+   past every render call, the "Hub offline - retrying every 3 s ..."
+   card came up while the hub was actually answering, and the History
+   filter looked dead (no re-render until the next fully-clean poll).
+   Now: /health + /jobs stay REQUIRED (no data = nothing to draw);
+   every other answer falls back to its last-known mirror and the
+   renders run anyway. */
+var _lastStats = null, _lastQueue = null, _lastPrinters = null, _lastCfg = null;
 async function poll(){
   try {
     var h = await api("/health");
     window._lastHealth = h;   /* v3.2.2: discovery / standard-port chips read this */
-    var st = await api("/stats");
-    var q = await api("/queue");
-    var pr = await api("/printers");
+    /* v3.5.22: soft-fail the secondary endpoints onto their mirrors */
+    var st = await api("/stats").catch(function(){ return null; });
+    if (st) _lastStats = st; else st = _lastStats;
+    var q = await api("/queue").catch(function(){ return null; });
+    if (q) _lastQueue = q; else q = _lastQueue;
+    var pr = await api("/printers").catch(function(){ return null; });
+    if (pr) _lastPrinters = pr; else pr = _lastPrinters;
     var jobs = (await api("/jobs?limit=120")).jobs || [];
-    var audit = (await api("/audit?limit=60")).audit || auditRows;
-    cfgCache = Object.assign(cfgCache, await api("/config"));
-    auditRows = audit; pausedState = !!q.paused;
+    var audit = (await api("/audit?limit=60").catch(function(){ return null; }) || {}).audit || auditRows;
+    var cfg = await api("/config").catch(function(){ return null; });
+    if (cfg) { _lastCfg = cfg; cfgCache = Object.assign(cfgCache, cfg); }
+    auditRows = audit; pausedState = !!(q && q.paused);
     /* v3.5.1 UPTIME FIX: /health carries no uptime_s (only /stats
        does) - the old line never fired, so the statusbar clock stayed
        at "Uptime -" and the dashboard uptime chip kept the static
        demo value forever. Read the REAL hub uptime from /stats. */
-    if (!hubStartTime && (st.uptime_s || h.uptime_s))
+    if (!hubStartTime && st && (st.uptime_s || h.uptime_s))
       hubStartTime = Date.now() - (st.uptime_s || h.uptime_s) * 1000;
     showOffline(false);
     VERSION_TXT = "v" + (h.version || BOOT.version || "?");
@@ -6157,9 +6330,9 @@ async function poll(){
        even when autostart was ON (tray said ON, UI said OFF). */
     autoStartState = !!h.autostart;
     renderFrame(h);
-    renderStats(h, st, q, pr);
+    renderStats(h, st || {}, q || {}, pr || { printers: [] });
     renderLanRows();
-    renderPrinters(pr.printers || []);
+    renderPrinters((pr && pr.printers) || []);
     /* v3.3.5 MANUAL RE-SCAN: the remote cards render from the LAST
        manual scan (zero network) so they survive the grid rebuild -
        a FRESH probe of the other PC happens only in scanRemotePrinters
@@ -6238,6 +6411,10 @@ async function boot(){
   /* v3.5.13: the History Refresh button (one-click re-fetch) */
   var hrb = $("histRefresh");
   if (hrb) hrb.addEventListener("click", histRefreshNow);
+  /* v3.5.22: the History status / search / limit controls answer
+     INSTANTLY (even while the hub is offline) - no waiting for the
+     next poll, no full page reload to get "All statuses" back */
+  bindHistoryFilters();
   applyCenterView();
   try {
     await api("/health");

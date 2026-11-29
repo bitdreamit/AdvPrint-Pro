@@ -96,8 +96,9 @@ if _HUB_DIR not in sys.path:
     sys.path.insert(0, _HUB_DIR)
 
 
-VERSION = "3.5.21"
-VERSION_NAME = ("v3.5.21 (CRX SIGNATURE VERIFIED + FAST PRINT - SHARED IPP PRINTING: 1-5 MINUTES -> INSTANT - fresh clean base carried from the 3.5.20 release, the owner: \"Printing Time Faster needed when from other phpne pc ipp it take many time more then 1mim some time 5min but needed instant faster this process some timereceipt two pc in one itserve needed faster but this process very bad . how profetionaly it faster printing hub update 3.5.21 fastest improvement profetionaly and standard processing better improvment this speed.thanks\" - WHAT SHIPPED IN v3.5.21 - (1) THE WARN-AND-GO STATUS MAP: Windows' DetectedErrorState 3 (Low Paper) and 5 (Low Toner) are LEVEL WARNINGS - the device keeps printing normally for a long time after they appear - but the old map treated them like hard blockers (paper-out / error), so with Printer status hold on, EVERY LAN / phone job sat HELD in the hub for minutes while Windows kept reporting the warning (the reported \"prints fine, but 1-5 minutes later\"); they are now READY and the print goes out IMMEDIATELY, while the REAL blockers stay blocking (Out of Paper, No Toner, Door Open, Jammed, Offline, Service Requested, WorkOffline). (2) THE HOLD GRACE - A HELD JOB CAN NO LONGER WAIT FOREVER: a local (spooler-backed) job that has waited hold_grace_seconds (NEW setting, default 45) prints ANYWAY - the OS print spooler natively buffers the page and delivers it the moment the device answers, so the hub never holds a page longer than the spooler itself would; a half-asleep Wi-Fi printer can no longer park a sender's page for five minutes; hold_grace_seconds: 0 restores the old strict wait, direct IP destinations (raw 9100 / upstream IPP) always keep the strict wait because they have no spooler buffer, and the console /health carries the value. (3) THE PRINT PATH NEVER STOPS TO MEASURE STATUS: the FIFO worker's hold check now reads the NEVER-blocking cached status map (printer_ready_fast - the /health thread refreshes it in the background, single-flight), so a cold WMI or an AV-slowed PowerShell (up to 8 s) no longer sits between the job and the print backend; and when the cached map DOES say blocked, the worker re-checks ONCE with a fresh scan before it actually holds a local job - a stale offline from up to 20 s ago no longer holds a printer that is answering right now. (4) FASTER AUTOMATIC RETRIES: retry_base_seconds default 30 -> 10 (10 s / 20 s / 40 s backoff) - one transient backend failure used to cost a full minute before the retry even started; existing configs upgrade ONCE on the first 3.5.21 boot (a .fastprint-migrated-3521 marker gates it - a value the user set deliberately is never touched). (5) FASTER HOLD RELEASE: the held-job release pass runs every 8 s (was 15 s), reads the cached map so it NEVER blocks the worker, and applies the same hold grace - a held job past the grace is requeued and prints anyway. The guide's Power Switches + printing-modes sections document the whole fast path. CARRIED FROM v3.5.20 UNCHANGED - THE IPP JOB STATUS FIX - THE SENDER DEVICE SEES THE PRINT FINISH (the owner: \"When print through ipp complete print by hub but sender device it not show complete status it has simple bug for all Share Printing ipp related update 3.5.20 on base 3.5.19\"): every IPP job group carries the FULL RFC 8011 job description - job-printer-uri (REQUIRED by RFC 8011 4.3.2 - the Microsoft IPP Class Driver, Android's Default Print Service, iOS PrintKit and CUPS correlate the polled job by printer uri) + time-at-creation / time-at-processing / time-at-completed in PRINTER-UP-TIME units ride EVERY group the hub emits (Print-Job / Print-URI / Send-Document / Create-Job / Get-Job-Attributes / Get-Jobs / Cancel-Job), the db state map is complete (forwarded maps to COMPLETED + job-completed-successfully, held reports job-hold-until-specified, scheduled a proper pending), and the submit responses report the job's REAL state read back from the db. CARRIED FROM v3.5.19 UNCHANGED - THE MODERN VERSION-FREE GUIDE + INSTALL FINISH PAGE 1-RUN 2-OPEN-THE-GUIDE (the owner: \"ui doc like this modarn design in guide you can designed like this or more beter no version related info needed fresh document (Hide - v3.5.17: no need like this) more profetional\" + \"when install complate 1.run 2.open doc goes http://127.0.0.1:9235/docs\" + \"update 3.5.18 to 3.5.19\"), THE NO-BLINK HIDDEN CARD (the grey Hidden-printers card renders CHANGE-ONLY: unchanged rows never touch the DOM), THE COMPACT LOCKED PREVIEW (the locked ?view=1 page keeps the details in the <title> + ONE muted bar line; the v3.5.13 HISTORY VIEW LOCK + HISTORY REFRESH themselves untouched: the locked ?view=1 HTML viewer answers every print attempt with the readable \"view is locked\" message while ?raw=1 serves the PDF inline, reprint via the \"Reprint button in the History tab\", window.print override, CSP + no-store), THE GUIDE REBUILT INSIDE THE PRODUCT, EVERY GUIDE SECTION AT ITS OWN /docs/<slug> ADDRESS + the /content/<slug> alias + THE CONNECT WALKTHROUGH (Windows 11 / Windows 10 / macOS / Ubuntu / Android / iPhone step-by-step). CARRIED BASE: this release keeps the FRESH CLEAN 3.5.13 BASE with ALL v3.5.14/v3.5.15 IP-LOCK FEATURES REMOVED and the FIX-MY-NETWORK DHCP REPAIR TOOL (the v3.5.16 release story, unchanged): the hub still NEVER touches Windows IP/DNS settings - the only netsh calls in the whole product remain the advfirewall inbound-allow rules. CARRIED FEATURE - the 3.5.17 HIDE PRINTERS engine (Hide button on every printer card, the grey Hidden printers card + one-click \"Hide common virtuals (PDF / XPS / OneNote / Fax)\" preset, hidden printers leave GET /printers / IPP queues / mDNS-Bonjour, queue names stop resolving, still printable by exact name, CLI printer-hide NAME / printer-show NAME, audited, printers_hidden capped at 64) AND the owner follow-up \"HIDDEN PRINTERS ARE NEVER LOADED AGAIN\": once hidden, the status scan drops the name from the result AND the standing cache so nothing probes or tracks a hidden printer - hide/show/preset flush the cached status map the moment they run (no rescan, zero load), GET /printers?all=1 answers hidden rows STATICALLY (status literally \"hidden\", NO ipp_queue, NO ipp_path), the name self-heal never \"corrects\" a hidden name, and the manual Unhide is the only thing that loads a printer again. KEEPS the v3.5.12 PAGE-TRIGGERED SILENT PRINT RATE LIMIT, OWNER-CONTROLLED + AUTOMATIC EXTENSION UPDATES BY DEFAULT: hookPrintAllow(tabId) limits PAGE-triggered silent printing as two REAL SETTINGS (hookPrintRateMax / hookPrintWindowSec, defaults unchanged: max 3 silent jobs / 10 s per tab) tuned in Console > Power Switches, riding the ext_prefs mirror; at the limit the page gets a READABLE \"rate limited ...\" error, never a silent refusal, and prints the USER starts are never rate-limited; manifest.json keeps update_url -> http://127.0.0.1:9235/extension/updates.xml (Chrome's own updater via /extension/updates.xml) and the service worker checks every 6 h with a click-to-update notification, ON by default (the \"Automatic extension updates\" switch, managed.json can pin it) - a normal user never needs chrome://extensions to receive the fixed extension. KEEPS the v3.5.10 ipp:// printer URL display (every printer URL the hub shows for OS/Android manual add still DISPLAYS ipp://ip:631/ipp/print, the scheme Android's manual-add screen actually accepts) - KEEPS the v3.5.6 LAN ADMIN CONSOLE (ui_admin_mode=lan, the factory default, with the extra admin_ips allow-list for trusted admin devices on any other network - every remote console session lands in the audit trail) - KEEPS the v3.5.11 SECURITY HARDENING (THE v3.5.10 SOURCE AUDIT FIXES, APPLIED WITHOUT CHANGING ANY FEATURE): the external audit of the v3.5.10 tree found eight security issues and one API bug - this release applies every fix that can land WITHOUT breaking a single existing client or workflow. (1) Chunked request bodies can no longer bypass MAX_BODY - the chunk-size header must now be 1-8 hex digits (the old int(b'-5',16) accepted a NEGATIVE size that lowered the running total and made rfile.read(-5) read until EOF) and a Transfer-Encoding: chunked request is treated as a LARGE body by the pre-auth gate, so an unauthenticated caller can no longer feed the hub an unbounded stream before the token check (native IPP routes keep their exemption). (2) /print answers auto_queued as a REAL BOOLEAN again (the old `a and b` expression returned the hold-reason STRING when a job was held - typed clients like the Laravel integration got \"auto_queued\": \"printer X is offline...\" - the text now travels in its own held_reason response field). (3) config.json (which holds the API token) is written 0600 via os.open+fsync+os.replace and the data folder is created/tightened 0700, so on a multi-user machine other local users can no longer read the token, plus the Linux user-unit gains NoNewPrivileges + PrivateTmp. (4) Every response now carries Referrer-Policy: no-referrer so token-bearing pages and PDFs cannot leak the hub URL through the Referer header (token_header_only stays opt-in for old installs on purpose - flipping it would break existing QR /send links). (5) Raw CUPS printing spools through tempfile.mkstemp instead of the predictable advprint-raw-<pid>.prn that every raw job in the process SHARED (two concurrent raw jobs raced on one filename and a shared /tmp allowed a symlink pre-create), deleted in finally. (6) A web page can no longer feed paper to the printer without a real user gesture - the window.print hook now requires navigator.userActivation.isActive and the service worker adds a per-tab rate limit (max 3 print jobs / 10 s), while Ctrl+P keeps working because it IS a user gesture. (7) db_update() validates UPDATE column names against a JOB_UPDATE_COLUMNS allow-list (values were always parameterised - this removes the identifier foot-gun for future callers). (8) The no-op identity placeholder that only looked like escaping is gone from the console and the signing key folder is now git-ignored (key rotation + history purge remain an explicit owner decision - documented in RELEASE-NOTES-v3.5.11.md). KEEPS the v3.5.10 ONE POWER SWITCH (POPUP + CONSOLE + OPTIONS = THE SAME SWITCH): the popup master switch could turn itself back ON - it wrote only the browser's local storage while the hub sync copied the STALE console value back over it on the 5-minute alarm, and the hub never even learned about popup changes (popup switch and console switch performed DIFFERENT operations). Fixed in depth: every local power-key change is PUSHED into the hub ext_prefs mirror within a second (debounced, full-object POST that preserves print_defaults) and retried every minute / on popup open / on startup while the hub is offline, adoption SKIPS the stale hub copy while a local push is pending (last writer wins - nothing flips itself back any more), a fast 1-minute ext-pref sync alarm plus getCfg-sync and a popup storage listener make every flip visible on every other surface within seconds, and the Queue tab status card is LIVE now (it was static demo HTML - Queue mode ON / hub #2047 hardcoded - so the Queue-mode switch had no visible effect anywhere; it now renders the real queueMode + the real pause state + the real printing count on every poll). Keeps the v3.5.9 UNBREAKABLE DEB BUILD (SCANNER-PROOF STAGING), the v3.5.8 REAL WINDOW BUTTONS + BRAND + TAB MEMORY console and the v3.5.7 SILENT WINDOWS guarantee: CREATE_NO_WINDOW on every helper the hub launches, zero flicker. Keeps the full v3.5.5 build kit: build.cmd / scripts/build-all.py packs the CRX with the stable key, syncs + Chrome-verifies every embedded copy, builds the extension zip, a WSL-free pure-Python DEB and the NSIS Setup EXE, and hard-fails on any missing source file, any drifted unix/windows twin copy or any setup.nsi File reference that does not resolve. - AND THE OWNER FOLLOW-UP FIX (stays v3.5.17, the owner: \"no need try every time load call and load - no need load once hide it\"): HIDDEN PRINTERS ARE NEVER LOADED AGAIN - the status scan DROPS every hidden name (result AND standing cache) so nothing probes or tracks a hidden printer's state, GET /printers ?all=1 answers hidden rows STATICALLY (status literally \"hidden\", NO ipp_queue, NO ipp_path), hide/show/preset flush the cached status map THE MOMENT they run (no rescan, zero load), the name self-heal never \"corrects\" a hidden name, and a job naming a hidden printer still prints by exact name because unknown printers never block - the manual Unhide is the ONLY thing that loads a printer again. The grey Hidden printers card shows NAMES only and the console loads it once per visit, never per poll. AND THE OWNER FOLLOW-UP (still v3.5.20, the owner: \"LAN Sharing - let other PCs and phones print doc more details need in window/unix/android screenshot how to connect step by step where add ipp or other so normal nontech user show this and connect easly . rule also indevidual url /content example add every document more easly with example\"): (4) EVERY GUIDE SECTION HAS ITS OWN ADDRESS - /docs/lan-sharing, /docs/windows-11, /docs/android, /docs/rules ... every heading carries a copy-link chip, the table of contents is a grid of address cards, /content/<slug> answers the same page, an individual address opens the guide scrolled + flashed to that exact section and a mistyped slug gets a friendly page listing every valid address; the console Docs modal passes the token so the deep links work inside it too. (5) THE CONNECT WALKTHROUGH: the LAN Sharing / IPP part of the guide grew into a step-by-step, click-by-click connect course for non-technical users - first FIND your hub's printer URL (real screenshots of the printer card COPY chip and the IPP QR dialog), then one illustrated subsection per device: Windows 11 (Settings > Printers & scanners > Add device > Add manually > IPP Device), Windows 10 (Add a printer using an IP address), macOS (Printers & Scanners > IP > IPP), Ubuntu/Linux (Settings > Printers > Add + CUPS), Android (Default Print Service / add printer by IP with the ipp:// URL) and iPhone/iPad (AirPrint) - plus one-queue-per-printer slugs, the RAW 9100 port and a connect troubleshooting checklist; EVERY guide section now also carries a worked EXAMPLE box so anyone can learn and implement, and the whole guide still rebuilds with every release from the hub file.")
+VERSION = "3.5.22"
+VERSION_NAME = ("v3.5.22 (CRX SIGNATURE VERIFIED + ONE-UI CONSOLE FIXES - JOB HISTORY FILTER + THE OFFLINE CARD + DOCS IN EVERY TAB - fresh clean base carried from the 3.5.21 release, the owner: \"fix Hub offline - retrying every 3 s ... when history filter any status then All status select it not show any more without relaod fullpage i think fileter has problem/bug. Job History hub SQLite bulk reprint manager waiting jobs are never touched (no needed same line this sub nuder this title for all sub), most importernt linkup docs ouwn section in all tab right div button of doc modal and modal bellow full guidepage. quick start guide modal alter some time it show old guide it also fixed needed. now 3.5.21 as base then update 3.5.22 give.\" - WHAT SHIPPED IN v3.5.22 - (1) THE HISTORY FILTER ANSWERS INSTANTLY: the Job History status select, the search box and the load-limit select had NO change listeners of their own - the table only followed them on the NEXT successful 3 s poll, so while the hub was offline (the \"Hub offline - retrying every 3 s ...\" card up) picking any status and then \"All statuses\" again looked DEAD and the rows came back only after a full page reload; every filter control now re-renders the table the moment it changes (bindHistoryFilters, live-debounced search), from the rows the console already has, so filtering works even while the hub is offline. (2) ONE FLAKY ANSWER CAN NO LONGER DARKEN THE WHOLE CONSOLE: the poll ran 7 API calls in one try block - a single transient 500 / busy-SQLite / Wi-Fi blip threw past EVERY render call and put the offline card up while the hub was actually answering; /stats /queue /printers /audit /config now soft-fail onto last-known mirrors (_lastStats/_lastQueue/_lastPrinters/_lastCfg) and the renders run anyway - only /health + /jobs are required and the offline card shows only for a hub that really does not answer. (3) THE SUBTITLE UNDER THE TITLE: the grey subtitle line (\"hub SQLite - bulk reprint manager - waiting jobs are never touched\" and its 16 siblings) sat on the SAME line as the tab title; in EVERY one of the 17 tabs it now renders on its OWN line UNDER the title (pure CSS: order + flex-basis), with the tab's action buttons staying beside the title. (4) DOCS IN EVERY TAB (the owner: \"most importernt linkup docs ouwn section in all tab\"): every tab header's right side now carries a Docs button (data-docs) that opens the docs modal with the FULL LIVE guide loaded in it and scrolled straight to THAT tab's own section - Dashboard -> /docs/dashboard (3.1), Live Queue -> /docs/queue (3.2), Printers -> 3.3, Rules -> 3.5, History -> 3.6, LAN Sharing + Connections -> 3.7, Extension -> 3.8, Power Switches / Browser / Hub / Audit / Settings -> 3.9, Debug + Logs -> the troubleshooting chapter, DropZone -> the quick start, About -> chapter 1 - and the modal header names the section it opened. (5) THE QUICK-START GUIDE NEVER GOES STALE (WHICH OPEN WINS): the docs modal loaded the live /docs page but a STALE 5-second fallback timer from an earlier open could replace the freshly loaded guide with the built-in snapshot - the owner saw the OLD guide text \"alter some time\"; every openDocs() call now takes a generation number (_docsGen), older timers become no-ops, the fallback waits 8 s and is CLEARLY LABELLED as the built-in quick start (never mistaken for the live page), and the iframe URL carries a v=<version> + timestamp cache-buster so an upgraded hub's fresh guide always wins. CARRIED FROM v3.5.21 UNCHANGED - THE FAST PRINT RELEASE - SHARED IPP PRINTING: 1-5 MINUTES -> INSTANT (the owner: \"Printing Time Faster needed when from other phpne pc ipp it take many time more then 1mim some time 5min but needed instant faster this process some timereceipt two pc in one itserve needed faster but this process very bad . how profetionaly it faster printing hub update 3.5.21 fastest improvement profetionaly and standard processing better improvment this speed.thanks\"): the WARN-AND-GO STATUS MAP (Windows' DetectedErrorState 3 Low Paper / 5 Low Toner are LEVEL WARNINGS - READY, they never hold a job, the real blockers stay blocking), the HOLD GRACE (hold_grace_seconds, default 45 - a local spooler-backed job past the grace prints anyway through the OS spooler buffer, direct IP destinations keep the strict wait), the print path reading the NEVER-blocking cached status map (printer_ready_fast) with ONE fresh re-check before an actual hold, retry_base_seconds default 10 (10/20/40 s backoff) with the one-time .fastprint-migrated-3521 migration, and the 8 s held-release pass on the cached map. CARRIED FROM v3.5.20 UNCHANGED - THE IPP JOB STATUS FIX - THE SENDER DEVICE SEES THE PRINT FINISH (the owner: \"When print through ipp complete print by hub but sender device it not show complete status it has simple bug for all Share Printing ipp related update 3.5.20 on base 3.5.19\"): every IPP job group carries the FULL RFC 8011 job description - job-printer-uri (REQUIRED by RFC 8011 4.3.2 - the Microsoft IPP Class Driver, Android's Default Print Service, iOS PrintKit and CUPS correlate the polled job by printer uri) + time-at-creation / time-at-processing / time-at-completed in PRINTER-UP-TIME units ride EVERY group the hub emits (Print-Job / Print-URI / Send-Document / Create-Job / Get-Job-Attributes / Get-Jobs / Cancel-Job), the db state map is complete (forwarded maps to COMPLETED + job-completed-successfully, held reports job-hold-until-specified, scheduled a proper pending), and the submit responses report the job's REAL state read back from the db. CARRIED FROM v3.5.19 UNCHANGED - THE MODERN VERSION-FREE GUIDE + INSTALL FINISH PAGE 1-RUN 2-OPEN-THE-GUIDE (the owner: \"ui doc like this modarn design in guide you can designed like this or more beter no version related info needed fresh document (Hide - v3.5.17: no need like this) more profetional\" + \"when install complate 1.run 2.open doc goes http://127.0.0.1:9235/docs\" + \"update 3.5.18 to 3.5.19\"), THE NO-BLINK HIDDEN CARD (the grey Hidden-printers card renders CHANGE-ONLY: unchanged rows never touch the DOM), THE COMPACT LOCKED PREVIEW (the locked ?view=1 page keeps the details in the <title> + ONE muted bar line; the v3.5.13 HISTORY VIEW LOCK + HISTORY REFRESH themselves untouched: the locked ?view=1 HTML viewer answers every print attempt with the readable \"view is locked\" message while ?raw=1 serves the PDF inline, reprint via the \"Reprint button in the History tab\", window.print override, CSP + no-store), THE GUIDE REBUILT INSIDE THE PRODUCT, EVERY GUIDE SECTION AT ITS OWN /docs/<slug> ADDRESS + the /content/<slug> alias + THE CONNECT WALKTHROUGH (Windows 11 / Windows 10 / macOS / Ubuntu / Android / iPhone step-by-step). CARRIED BASE: this release keeps the FRESH CLEAN 3.5.13 BASE with ALL v3.5.14/v3.5.15 IP-LOCK FEATURES REMOVED and the FIX-MY-NETWORK DHCP REPAIR TOOL (the v3.5.16 release story, unchanged): the hub still NEVER touches Windows IP/DNS settings - the only netsh calls in the whole product remain the advfirewall inbound-allow rules. CARRIED FEATURE - the 3.5.17 HIDE PRINTERS engine (Hide button on every printer card, the grey Hidden printers card + one-click \"Hide common virtuals (PDF / XPS / OneNote / Fax)\" preset, hidden printers leave GET /printers / IPP queues / mDNS-Bonjour, queue names stop resolving, still printable by exact name, CLI printer-hide NAME / printer-show NAME, audited, printers_hidden capped at 64) AND the owner follow-up \"HIDDEN PRINTERS ARE NEVER LOADED AGAIN\": once hidden, the status scan drops the name from the result AND the standing cache so nothing probes or tracks a hidden printer - hide/show/preset flush the cached status map the moment they run (no rescan, zero load), GET /printers?all=1 answers hidden rows STATICALLY (status literally \"hidden\", NO ipp_queue, NO ipp_path), the name self-heal never \"corrects\" a hidden name, and the manual Unhide is the only thing that loads a printer again. KEEPS the v3.5.12 PAGE-TRIGGERED SILENT PRINT RATE LIMIT, OWNER-CONTROLLED + AUTOMATIC EXTENSION UPDATES BY DEFAULT: hookPrintAllow(tabId) limits PAGE-triggered silent printing as two REAL SETTINGS (hookPrintRateMax / hookPrintWindowSec, defaults unchanged: max 3 silent jobs / 10 s per tab) tuned in Console > Power Switches, riding the ext_prefs mirror; at the limit the page gets a READABLE \"rate limited ...\" error, never a silent refusal, and prints the USER starts are never rate-limited; manifest.json keeps update_url -> http://127.0.0.1:9235/extension/updates.xml (Chrome's own updater via /extension/updates.xml) and the service worker checks every 6 h with a click-to-update notification, ON by default (the \"Automatic extension updates\" switch, managed.json can pin it) - a normal user never needs chrome://extensions to receive the fixed extension. KEEPS the v3.5.10 ipp:// printer URL display (every printer URL the hub shows for OS/Android manual add still DISPLAYS ipp://ip:631/ipp/print, the scheme Android's manual-add screen actually accepts) - KEEPS the v3.5.6 LAN ADMIN CONSOLE (ui_admin_mode=lan, the factory default, with the extra admin_ips allow-list for trusted admin devices on any other network - every remote console session lands in the audit trail) - KEEPS the v3.5.11 SECURITY HARDENING (THE v3.5.10 SOURCE AUDIT FIXES, APPLIED WITHOUT CHANGING ANY FEATURE): the external audit of the v3.5.10 tree found eight security issues and one API bug - this release applies every fix that can land WITHOUT breaking a single existing client or workflow. (1) Chunked request bodies can no longer bypass MAX_BODY - the chunk-size header must now be 1-8 hex digits (the old int(b'-5',16) accepted a NEGATIVE size that lowered the running total and made rfile.read(-5) read until EOF) and a Transfer-Encoding: chunked request is treated as a LARGE body by the pre-auth gate, so an unauthenticated caller can no longer feed the hub an unbounded stream before the token check (native IPP routes keep their exemption). (2) /print answers auto_queued as a REAL BOOLEAN again (the old `a and b` expression returned the hold-reason STRING when a job was held - typed clients like the Laravel integration got \"auto_queued\": \"printer X is offline...\" - the text now travels in its own held_reason response field). (3) config.json (which holds the API token) is written 0600 via os.open+fsync+os.replace and the data folder is created/tightened 0700, so on a multi-user machine other local users can no longer read the token, plus the Linux user-unit gains NoNewPrivileges + PrivateTmp. (4) Every response now carries Referrer-Policy: no-referrer so token-bearing pages and PDFs cannot leak the hub URL through the Referer header (token_header_only stays opt-in for old installs on purpose - flipping it would break existing QR /send links). (5) Raw CUPS printing spools through tempfile.mkstemp instead of the predictable advprint-raw-<pid>.prn that every raw job in the process SHARED (two concurrent raw jobs raced on one filename and a shared /tmp allowed a symlink pre-create), deleted in finally. (6) A web page can no longer feed paper to the printer without a real user gesture - the window.print hook now requires navigator.userActivation.isActive and the service worker adds a per-tab rate limit (max 3 print jobs / 10 s), while Ctrl+P keeps working because it IS a user gesture. (7) db_update() validates UPDATE column names against a JOB_UPDATE_COLUMNS allow-list (values were always parameterised - this removes the identifier foot-gun for future callers). (8) The no-op identity placeholder that only looked like escaping is gone from the console and the signing key folder is now git-ignored (key rotation + history purge remain an explicit owner decision - documented in RELEASE-NOTES-v3.5.11.md). KEEPS the v3.5.10 ONE POWER SWITCH (POPUP + CONSOLE + OPTIONS = THE SAME SWITCH): the popup master switch could turn itself back ON - it wrote only the browser's local storage while the hub sync copied the STALE console value back over it on the 5-minute alarm, and the hub never even learned about popup changes (popup switch and console switch performed DIFFERENT operations). Fixed in depth: every local power-key change is PUSHED into the hub ext_prefs mirror within a second (debounced, full-object POST that preserves print_defaults) and retried every minute / on popup open / on startup while the hub is offline, adoption SKIPS the stale hub copy while a local push is pending (last writer wins - nothing flips itself back any more), a fast 1-minute ext-pref sync alarm plus getCfg-sync and a popup storage listener make every flip visible on every other surface within seconds, and the Queue tab status card is LIVE now (it was static demo HTML - Queue mode ON / hub #2047 hardcoded - so the Queue-mode switch had no visible effect anywhere; it now renders the real queueMode + the real pause state + the real printing count on every poll). Keeps the v3.5.9 UNBREAKABLE DEB BUILD (SCANNER-PROOF STAGING), the v3.5.8 REAL WINDOW BUTTONS + BRAND + TAB MEMORY console and the v3.5.7 SILENT WINDOWS guarantee: CREATE_NO_WINDOW on every helper the hub launches, zero flicker. Keeps the full v3.5.5 build kit: build.cmd / scripts/build-all.py packs the CRX with the stable key, syncs + Chrome-verifies every embedded copy, builds the extension zip, a WSL-free pure-Python DEB and the NSIS Setup EXE, and hard-fails on any missing source file, any drifted unix/windows twin copy or any setup.nsi File reference that does not resolve. - AND THE OWNER FOLLOW-UP FIX (stays v3.5.17, the owner: \"no need try every time load call and load - no need load once hide it\"): HIDDEN PRINTERS ARE NEVER LOADED AGAIN - the status scan DROPS every hidden name (result AND standing cache) so nothing probes or tracks a hidden printer's state, GET /printers ?all=1 answers hidden rows STATICALLY (status literally \"hidden\", NO ipp_queue, NO ipp_path), hide/show/preset flush the cached status map THE MOMENT they run (no rescan, zero load), the name self-heal never \"corrects\" a hidden name, and a job naming a hidden printer still prints by exact name because unknown printers never block - the manual Unhide is the ONLY thing that loads a printer again. The grey Hidden printers card shows NAMES only and the console loads it once per visit, never per poll. AND THE OWNER FOLLOW-UP (still v3.5.20, the owner: \"LAN Sharing - let other PCs and phones print doc more details need in window/unix/android screenshot how to connect step by step where add ipp or other so normal nontech user show this and connect easly . rule also indevidual url /content example add every document more easly with example\"): (4) EVERY GUIDE SECTION HAS ITS OWN ADDRESS - /docs/lan-sharing, /docs/windows-11, /docs/android, /docs/rules ... every heading carries a copy-link chip, the table of contents is a grid of address cards, /content/<slug> answers the same page, an individual address opens the guide scrolled + flashed to that exact section and a mistyped slug gets a friendly page listing every valid address; the console Docs modal passes the token so the deep links work inside it too. (5) THE CONNECT WALKTHROUGH: the LAN Sharing / IPP part of the guide grew into a step-by-step, click-by-click connect course for non-technical users - first FIND your hub's printer URL (real screenshots of the printer card COPY chip and the IPP QR dialog), then one illustrated subsection per device: Windows 11 (Settings > Printers & scanners > Add device > Add manually > IPP Device), Windows 10 (Add a printer using an IP address), macOS (Printers & Scanners > IP > IPP), Ubuntu/Linux (Settings > Printers > Add + CUPS), Android (Default Print Service / add printer by IP with the ipp:// URL) and iPhone/iPad (AirPrint) - plus one-queue-per-printer slugs, the RAW 9100 port and a connect troubleshooting checklist; EVERY guide section now also carries a worked EXAMPLE box so anyone can learn and implement, and the whole guide still rebuilds with every release from the hub file.")
+
 
 
 
@@ -10522,8 +10523,13 @@ body{margin:0;font-family:'Segoe UI Variable Text','Segoe UI',system-ui,-apple-s
 @keyframes fadein{from{opacity:0;transform:translateY(3px)}to{opacity:1;transform:none}}
 .p-head{display:flex;align-items:center;gap:12px;margin-bottom:16px;flex-wrap:wrap}
 .p-head h2{font-size:18px;font-weight:700;color:var(--ink);letter-spacing:-.15px}
-.p-head .sub{font-size:12px;color:var(--muted)}
-.p-head .right{margin-left:auto;display:flex;gap:8px}
+/* v3.5.22: the subtitle sits on its OWN line UNDER the title in every
+   tab (the owner: "no needed same line - this sub under this title for
+   all sub"). order pushes the action buttons to line 1 next to the
+   title; flex-basis:100% pushes the subtitle to line 2 - pure CSS, all
+   17 tab heads change together, no HTML touched. */
+.p-head .sub{font-size:12px;color:var(--muted);order:3;flex-basis:100%}
+.p-head .right{margin-left:auto;display:flex;gap:8px;order:2}
 /* ---------- generic ---------- */
 .card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r-card);
   box-shadow:var(--sh-1);margin-bottom:16px}
@@ -11262,7 +11268,7 @@ html[data-frame="flush"] .window{max-width:none;border-radius:0;border:none;box-
         <section class="panel active" id="p-dashboard">
           <div class="p-head">
             <h2>Dashboard</h2><span class="sub" id="dashSub">live · every feature in ONE window</span>
-            <div class="right"><button class="btn blue">&#8635; Refresh</button></div>
+            <div class="right"><button class="btn blue">&#8635; Refresh</button><button class="btn" data-docs="tab-dashboard" title="Open the full guide at this tab's own section">&#128218; Docs</button></div>
           </div>
 
           <div class="stats">
@@ -11270,7 +11276,7 @@ html[data-frame="flush"] .window{max-width:none;border-radius:0;border:none;box-
             <div class="stat g"><div class="d">7d 17 ok / 1 fail</div><div class="v">94.7%</div><div class="l">Success Rate</div></div>
             <div class="stat w"><div class="d">live</div><div class="v">4</div><div class="l">In Queue</div></div>
             <div class="stat r"><div class="d">1 offline</div><div class="v">3/4</div><div class="l">Printers Ready</div></div>
-            <div class="stat"><div class="d">hub</div><div class="v">v3.5.21</div><div class="l">Version</div></div>
+            <div class="stat"><div class="d">hub</div><div class="v">v3.5.22</div><div class="l">Version</div></div>
           </div>
 
           <!-- v3.2.3: the Quick-actions card is GONE - all six of its
@@ -11319,7 +11325,7 @@ html[data-frame="flush"] .window{max-width:none;border-radius:0;border:none;box-
         <section class="panel" id="p-queue">
           <div class="p-head">
             <h2>Live Queue</h2><span class="sub">what the Printing Hub is printing right now · auto-refresh 3 s · held jobs wait here</span>
-            <div class="right"><button class="btn">&#8635; Refresh now</button><button class="btn">&#9724; Pause queue</button><button class="btn danger">&#128465; Clear queue</button></div>
+            <div class="right"><button class="btn">&#8635; Refresh now</button><button class="btn">&#9724; Pause queue</button><button class="btn danger">&#128465; Clear queue</button><button class="btn" data-docs="tab-queue" title="Open the full guide at this tab's own section">&#128218; Docs</button></div>
           </div>
           <div class="kpi">
             <div class="kc w"><b>1</b><small>Printing</small><span class="chip warn">QUEUE ON</span></div>
@@ -11365,18 +11371,25 @@ html[data-frame="flush"] .window{max-width:none;border-radius:0;border:none;box-
         <section class="panel" id="p-history">
           <div class="p-head">
             <h2>Job History</h2><span class="sub">hub SQLite · bulk reprint manager · waiting jobs are never touched</span>
-            <div class="right"><button class="btn blue">&#8635; Reprint selected</button><button class="btn">&#8635; Reprint non-printed</button><button class="btn danger">Clear ALL history</button></div>
+            <div class="right"><button class="btn blue">&#8635; Reprint selected</button><button class="btn">&#8635; Reprint non-printed</button><button class="btn danger">Clear ALL history</button><button class="btn" data-docs="tab-history" title="Open the full guide at this tab's own section">&#128218; Docs</button></div>
           </div>
           <div class="card">
             <div class="card-h">&#128218; Saved history <span class="r">last 12 of 1 284 · reprint needs the original file on disk (Hub &#8594; Keep printed files)</span></div>
             <div class="card-b" style="padding-bottom:4px">
               <div class="frow" style="margin-bottom:4px">
-                <select class="inp" style="min-width:150px"><option>All statuses</option><option>Printed</option><option>Queued</option><option>Saved (file)</option><option>Failed</option><option>Canceled</option></select>
+                <!-- v3.5.22: the status + limit selects carry IDs - the
+                     change listeners (bindHistoryFilters) re-render the
+                     table the MOMENT the user picks a value, even while
+                     the hub is offline (before, the table only followed
+                     the filter on the next successful 3 s poll, so
+                     "any status -> All statuses" looked dead and the
+                     rows only came back after a full page reload) -->
+                <select class="inp" id="histStatus" style="min-width:150px"><option>All statuses</option><option>Printed</option><option>Queued</option><option>Saved (file)</option><option>Failed</option><option>Canceled</option></select>
                 <!-- v3.5.2: autocomplete=off - the browser used to offer to
                      "save this password" with the search text as the user
                      name (the hub token field was the password half) -->
                 <input class="inp" type="text" autocomplete="off" placeholder="Search title / printer / #id" style="min-width:190px">
-                <select class="inp" style="min-width:120px"><option>load last 100</option><option>last 50</option><option>last 300</option></select>
+                <select class="inp" id="histLimit" style="min-width:120px"><option>load last 100</option><option>last 50</option><option>last 300</option></select>
                 <!-- v3.5.2: DATE-WISE FILTER - from/to (inclusive) over the
                      WHOLE history (server-side /jobs?date_from&date_to),
                      not just the rows already loaded -->
@@ -11414,7 +11427,7 @@ html[data-frame="flush"] .window{max-width:none;border-radius:0;border:none;box-
         <section class="panel" id="p-printers">
           <div class="p-head">
             <h2>Printers</h2><span class="sub">destination, default options, PDF engine — all printer settings in one tab</span>
-            <div class="right"><button class="btn">&#128269; Re-scan</button></div>
+            <div class="right"><button class="btn">&#128269; Re-scan</button><button class="btn" data-docs="tab-printers" title="Open the full guide at this tab's own section">&#128218; Docs</button></div>
           </div>
 
           <div class="card">
@@ -11536,7 +11549,7 @@ html[data-frame="flush"] .window{max-width:none;border-radius:0;border:none;box-
         <section class="panel" id="p-lan">
           <div class="p-head">
             <h2>LAN Sharing &amp; Other PCs</h2><span class="sub">share printing over the network · the UI stays on this PC — LAN PCs print via Send / IPP</span>
-            <div class="right"><button class="btn" id="lanTopToggle">Disable</button><button class="btn" id="ippTopToggle">IPP: ON</button><button class="btn blue">Copy URL</button></div>
+            <div class="right"><button class="btn" id="lanTopToggle">Disable</button><button class="btn" id="ippTopToggle">IPP: ON</button><button class="btn blue">Copy URL</button><button class="btn" data-docs="d-lan" title="Open the full guide at this tab's own section">&#128218; Docs</button></div>
           </div>
 
           <div class="card">
@@ -11663,7 +11676,7 @@ html[data-frame="flush"] .window{max-width:none;border-radius:0;border:none;box-
         <section class="panel" id="p-connections">
           <div class="p-head">
             <h2>Connections</h2><span class="sub">this PC · other PCs · website API permissions — the old options tab, now in the ONE UI</span>
-            <div class="right"><button class="btn blue">&#128190; Save settings</button></div>
+            <div class="right"><button class="btn blue">&#128190; Save settings</button><button class="btn" data-docs="d-lan" title="Open the full guide at this tab's own section">&#128218; Docs</button></div>
           </div>
           <div class="card">
             <div class="card-h">&#128421; This PC (Self PC) — the main Printing Hub <span class="r"><span class="chip ok"><span class="d"></span>CONNECTED · 12 ms</span></span></div>
@@ -11743,7 +11756,7 @@ https://reports.example.com/*</textarea>
         <section class="panel" id="p-hub">
           <div class="p-head">
             <h2>Hub</h2><span class="sub">the Printing Hub engine's own settings — same as config.json · apply live</span>
-            <div class="right"><button class="btn blue">Apply hub settings</button><button class="btn">&#8635; Reload from hub</button></div>
+            <div class="right"><button class="btn blue">Apply hub settings</button><button class="btn">&#8635; Reload from hub</button><button class="btn" data-docs="d-power" title="Open the full guide at this tab's own section">&#128218; Docs</button></div>
           </div>
           <div class="card">
             <div class="card-b">
@@ -11793,7 +11806,7 @@ https://reports.example.com/*</textarea>
         <section class="panel" id="p-dropzone">
           <div class="p-head">
             <h2>DropZone</h2><span class="sub">print WITHOUT the extension — save a PDF into the folder, AdvPrint prints it (works from any Windows app, MS Word style)</span>
-            <div class="right"><button class="btn" id="dzWatchBtn">Disable</button></div>
+            <div class="right"><button class="btn" id="dzWatchBtn">Disable</button><button class="btn" data-docs="d-quick" title="Open the full guide at this tab's own section">&#128218; Docs</button></div>
           </div>
 
           <div class="stats" style="grid-template-columns:repeat(4,1fr)">
@@ -11841,7 +11854,7 @@ https://reports.example.com/*</textarea>
         <section class="panel" id="p-rules">
           <div class="p-head">
             <h2>Auto-Print Rules</h2><span class="sub">the multi-printer control center · hidden silent printing, fully managed</span>
-            <div class="right"><button class="btn blue" data-new-rule>&#43; New rule</button><button class="btn">Save rules</button></div>
+            <div class="right"><button class="btn blue" data-new-rule>&#43; New rule</button><button class="btn">Save rules</button><button class="btn" data-docs="tab-rules" title="Open the full guide at this tab's own section">&#128218; Docs</button></div>
           </div>
 
           <!-- HOW A RULE IS SET -->
@@ -11964,6 +11977,7 @@ https://reports.example.com/*</textarea>
         <section class="panel" id="p-power">
           <div class="p-head">
             <h2>Power Switches</h2><span class="sub">every silent / background behavior of the extension — one switch each · every switch SAVES the moment you flip it</span>
+            <div class="right"><button class="btn" data-docs="d-power" title="Open the full guide at this tab's own section">&#128218; Docs</button></div>
           </div>
           <div class="card">
             <div class="card-h">&#9889; Power switches <span class="r">same switches as the extension options — now in the ONE UI</span></div>
@@ -11995,6 +12009,7 @@ https://reports.example.com/*</textarea>
         <section class="panel" id="p-browser">
           <div class="p-head">
             <h2>Browser Behavior</h2><span class="sub">what happens around the printing — tabs, menus, badges</span>
+            <div class="right"><button class="btn" data-docs="d-power" title="Open the full guide at this tab's own section">&#128218; Docs</button></div>
           </div>
           <div class="card">
             <div class="card-h">&#127760; Browser behavior</div>
@@ -12018,7 +12033,7 @@ https://reports.example.com/*</textarea>
         <section class="panel" id="p-extension">
           <div class="p-head">
             <h2>Extension</h2><span class="sub">paired browsers, silent install, hub token</span>
-            <div class="right"><button class="btn">&#128273; New Token</button></div>
+            <div class="right"><button class="btn">&#128273; New Token</button><button class="btn" data-docs="d-install" title="Open the full guide at this tab's own section">&#128218; Docs</button></div>
           </div>
           <div class="dash-row">
             <div class="card">
@@ -12156,7 +12171,7 @@ https://reports.example.com/*</textarea>
         <section class="panel" id="p-debug">
           <div class="p-head">
             <h2>Debug &amp; Tools</h2><span class="sub">find out WHEN / WHY / WHERE printing fails</span>
-            <div class="right"><span class="chip warn">DEBUG MODE OFF</span><button class="btn">Enable debug</button></div>
+            <div class="right"><span class="chip warn">DEBUG MODE OFF</span><button class="btn">Enable debug</button><button class="btn" data-docs="d-trouble" title="Open the full guide at this tab's own section">&#128218; Docs</button></div>
           </div>
 
           <div class="card">
@@ -12206,7 +12221,7 @@ https://reports.example.com/*</textarea>
         <section class="panel" id="p-audit">
           <div class="p-head">
             <h2>Audit</h2><span class="sub">who printed what — full trail</span>
-            <div class="right"><button class="btn">&#8632; Export CSV</button><button class="btn danger">Clear audit</button></div>
+            <div class="right"><button class="btn">&#8632; Export CSV</button><button class="btn danger">Clear audit</button><button class="btn" data-docs="d-power" title="Open the full guide at this tab's own section">&#128218; Docs</button></div>
           </div>
           <div class="card">
             <div class="tbl-wrap"><table class="tbl">
@@ -12230,6 +12245,7 @@ https://reports.example.com/*</textarea>
             <div class="right">
               <span class="fchip on">ALL</span><span class="fchip">INFO</span><span class="fchip">WARN</span><span class="fchip">ERROR</span>
               <button class="btn small" style="margin-left:6px">&#128190; Save log</button>
+              <button class="btn small" data-docs="d-trouble" title="Open the full guide at this tab's own section">&#128218; Docs</button>
             </div>
           </div>
           <div class="logbox">
@@ -12250,6 +12266,7 @@ https://reports.example.com/*</textarea>
         <section class="panel" id="p-settings">
           <div class="p-head">
             <h2>Settings</h2><span class="sub">stored in hub config · applied live</span>
+            <div class="right"><button class="btn" data-docs="d-power" title="Open the full guide at this tab's own section">&#128218; Docs</button></div>
           </div>
           <div class="form">
             <div class="f-row"><label>HUB PORT</label><input class="inp" value="9235" inputmode="numeric"><div class="hint">Default 9235 · change it when another program on this PC already owns the port · <b>restart required</b> · CLI: <span class="mono">python advprint.py port 9300</span> · env <span class="mono">ADVPRINT_PORT</span> wins over config</div></div>
@@ -12290,7 +12307,7 @@ https://reports.example.com/*</textarea>
         <section class="panel" id="p-about">
           <div class="p-head">
             <h2>About</h2><span class="sub">version, brand, THE ONE UI statement</span>
-            <div class="right"><button class="btn blue">&#128230; Check for updates</button></div>
+            <div class="right"><button class="btn blue">&#128230; Check for updates</button><button class="btn" data-docs="start" title="Open the full guide at this tab's own section">&#128218; Docs</button></div>
           </div>
           <div class="card">
             <div class="card-b" style="display:flex;gap:16px;align-items:flex-start;flex-wrap:wrap">
@@ -13955,6 +13972,19 @@ function renderRemotePrinters(st){
 
 /* ---- queue + history ---- */
 var lastJobs = [];
+/* v3.5.22: PRISTINE ROW TEMPLATES - the render used to re-capture its
+   row template from whatever the table currently holds, and the "no
+   history yet" placeholder row (which WIPES the checkbox cell with
+   &nbsp;) could then become the NEXT template -> td[0].firstElementChild
+   was null -> renderJobs threw on EVERY later render -> the table
+   stayed broken until a full page reload. THE OWNER'S EXACT BUG:
+   "when history filter any status then All status select it not show
+   any more without reload fullpage" - filter to a status with zero
+   matches (placeholder renders), pick "All statuses" again -> dead
+   table. The FIRST real data row (one that still has its checkbox)
+   is now cached once and reused forever, and the checkbox access is
+   guarded, so no render can ever poison the next one. */
+var _histRowTmpl = null, _queueRowTmpl = null;
 /* ---------- v3.5.2 HISTORY UPGRADES --------------------------------
    1. DATE-WISE FILTER: histFrom / histTo (inclusive) query the WHOLE
       job database server-side (/jobs?date_from=&date_to=), not just
@@ -14015,6 +14045,31 @@ function histRefreshNow(){
   else { poll(); toast("History refreshed", "ok"); }
 }
 
+/* ---------- v3.5.22: THE HISTORY FILTER ANSWERS INSTANTLY ----------
+   The status select, the search box and the load-limit select had NO
+   change listeners of their own - the table only followed them on the
+   NEXT successful 3 s poll. The owner's bug: pick any status, then
+   pick "All statuses" - nothing happens (and while the hub is offline
+   NOTHING ever happens, the banner says "Hub offline - retrying every
+   3 s ..." and the rows come back only after a full page reload).
+   Now every filter control re-renders the table the moment it changes,
+   from the rows the console already has (lastJobs / histDateJobs), so
+   filtering works even while the hub is offline. */
+function bindHistoryFilters(){
+  function re(){ renderJobs(lastJobs); }
+  var st = $("histStatus"), lm = $("histLimit"),
+      q = document.querySelector('#p-history input[type="text"]');
+  if (st && !st.dataset.bound) { st.addEventListener("change", re); st.dataset.bound = "1"; }
+  if (lm && !lm.dataset.bound) { lm.addEventListener("change", re); lm.dataset.bound = "1"; }
+  if (q && !q.dataset.bound) {
+    /* typing filters live (150 ms debounce - the same feel as a search box) */
+    var tId = null;
+    q.addEventListener("input", function(){
+      if (tId) clearTimeout(tId); tId = setTimeout(re, 150); });
+    q.dataset.bound = "1";
+  }
+}
+
 function renderJobs(jobs){
   jobs = jobs || [];
   lastJobs = jobs;
@@ -14053,8 +14108,19 @@ function renderJobs(jobs){
      select-all box ticks every VISIBLE row */
   var tbl = document.querySelector("#p-queue table.tbl");
   if (tbl) {
-    var tmpl = null;
-    qsa("tr", tbl).forEach(function(tr){ if (tr.querySelector("td")) { if (!tmpl) tmpl = tr.cloneNode(true); tr.remove(); } });
+    /* v3.5.22: capture the template ONLY until a real one is cached */
+    if (!_queueRowTmpl) {
+      qsa("tr", tbl).forEach(function(tr){
+        if (!tr.querySelector("td")) return;             /* header row */
+        if (!_queueRowTmpl && tr.querySelector('td input[type="checkbox"]'))
+          _queueRowTmpl = tr.cloneNode(true);
+        tr.remove();
+      });
+    } else {
+      qsa("tr", tbl).forEach(function(tr){
+        if (tr.querySelector("td")) tr.remove(); });
+    }
+    var tmpl = _queueRowTmpl;
     var list = jobs.filter(function(j){ return !jobFilter || j.status === jobFilter; });
     list.slice(0, 60).forEach(function(j){
       var tr = tmpl.cloneNode(true), td = tr.querySelectorAll("td");
@@ -14090,16 +14156,31 @@ function renderJobs(jobs){
   /* history table */
   var ht = document.querySelector("#p-history table.tbl");
   if (ht) {
-    var htmpl = null;
-    qsa("tr", ht).forEach(function(tr){ if (tr.querySelector("td")) { if (!htmpl) htmpl = tr.cloneNode(true); tr.remove(); } });
+    /* v3.5.22: the template is CACHED (see _histRowTmpl above) - the
+       placeholder row can never become the template again */
+    if (!_histRowTmpl) {
+      qsa("tr", ht).forEach(function(tr){
+        if (!tr.querySelector("td")) return;             /* header row */
+        if (!_histRowTmpl && tr.querySelector('td input[type="checkbox"]'))
+          _histRowTmpl = tr.cloneNode(true);
+        tr.remove();
+      });
+    } else {
+      qsa("tr", ht).forEach(function(tr){
+        if (tr.querySelector("td")) tr.remove(); });
+    }
+    var htmpl = _histRowTmpl;
     /* v3.5.2 DATE FILTER: while from/to is set the table shows the
        server-filtered answer over the WHOLE database; otherwise the
        live poll list. */
     var histSrc = (histDateFrom || histDateTo) ? (histDateJobs || []) : jobs;
     var q2 = (document.querySelector('#p-history input[type="text"]') || {}).value || "";
-    var stSel = document.querySelectorAll("#p-history select.inp")[0];
+    /* v3.5.22: read the two selects by ID (added in the markup) and
+       fall back to the old positional lookup - the status filter can
+       never silently read the wrong control again */
+    var stSel = $("histStatus") || document.querySelectorAll("#p-history select.inp")[0];
     var stv = stSel ? stSel.value.toLowerCase() : "";
-    var limSel = document.querySelectorAll("#p-history select.inp")[1];
+    var limSel = $("histLimit") || document.querySelectorAll("#p-history select.inp")[1];
     var lim = limSel ? parseInt((limSel.value.match(/\d+/) || [100])[0], 10) : 100;
     var hlist = histSrc.filter(function(j){
       if (stv && stv !== "all statuses") {
@@ -14116,9 +14197,14 @@ function renderJobs(jobs){
     });
     hlist.slice(0, lim).forEach(function(j){
       var tr = htmpl.cloneNode(true), td = tr.querySelectorAll("td");
-      /* v3.2.5 BUG FIX 2: ticked rows STAY ticked across the 3 s poll */
-      td[0].firstElementChild.checked = !!histSel[j.id];
-      td[0].firstElementChild.setAttribute("data-hid", j.id);
+      /* v3.2.5 BUG FIX 2: ticked rows STAY ticked across the 3 s poll
+         v3.5.22: the checkbox access is GUARDED - even a poisoned
+         template can no longer kill the whole render */
+      var hcb = td[0] && td[0].firstElementChild;
+      if (hcb) {
+        hcb.checked = !!histSel[j.id];
+        hcb.setAttribute("data-hid", j.id);
+      }
       td[1].textContent = "#" + j.id;
       /* v3.5.2: TIME column shows DATE + TIME (it used to slice the
          time only - "14:19:41" - so yesterday's jobs looked like
@@ -14783,7 +14869,7 @@ function renderExt(audit){
     rows.slice(0, 6).forEach(function(r2){
       var tr = tmpl.cloneNode(true), td = tr.querySelectorAll("td");
       td[0].innerHTML = "<b>" + esc(r2.who) + "</b>";
-      td[1].textContent = "v" + (BOOT.version || "3.5.21");
+      td[1].textContent = "v" + (BOOT.version || "3.5.22");
       td[2].textContent = r2.at ? r2.at.slice(11, 19) : "\u2014";
       td[3].innerHTML = '<span class="chip ok"><span class="d"></span>PAIRED</span>';
       tbl.appendChild(tr);
@@ -14805,7 +14891,7 @@ function renderExt(audit){
       m2.textContent = BASE + "/extension/updates.xml";
   });
   var crxChip = document.querySelector("#p-extension .frow .chip.ok");
-  if (crxChip) crxChip.innerHTML = '<span class="d"></span>CRX v' + (BOOT.version || "3.5.21") + " READY";
+  if (crxChip) crxChip.innerHTML = '<span class="d"></span>CRX v' + (BOOT.version || "3.5.22") + " READY";
   /* v3.2.8 STALE-CRX GUARD: ask the hub which package it really
    * serves (/extension/info is open, no token). Older than the hub
    * itself -> Chrome never updates -> browsers keep the old bugs.
@@ -15018,7 +15104,7 @@ async function renderUpdate(res){
    builder stays as the fallback when the guide cannot load.
    ============================================================ */
 function docsHtml(){
-  var v = esc(BOOT.version || "3.5.21");
+  var v = esc(BOOT.version || "3.5.22");
   var ip = esc(BOOT.lan_ip || location.hostname || "127.0.0.1");
   var port = esc(String(BOOT.port || location.port || "9235"));
   var base = "http://" + ip + ":" + port;
@@ -15088,35 +15174,93 @@ function docsHtml(){
   + ' PDF + ZPL at the same time, curl / JS / Python / PHP examples, URL &amp; token map.</li></ul>'
 
 }
-function openDocs(anchor){
+/* v3.5.22: WHICH OPEN WINS - a generation counter. Every openDocs()
+   call takes a new number; listeners + fallback timers from OLDER
+   calls become no-ops. The owner's bug: open the quick-start guide
+   twice (or once while a previous iframe was still loading) and a
+   STALE 5-second timer from the first call replaced the freshly
+   loaded LIVE guide with the built-in snapshot - the modal suddenly
+   showed the OLD guide text. That can never happen again. */
+var _docsGen = 0;
+function openDocs(anchor, secTitle){
   var box = $("docs-body");
   if (!box) return;
+  var gen = ++_docsGen;
   /* v3.5.21: the modal shows the REAL full guide - the same /docs
      page the hub serves (screenshots included), loaded live in an
      iframe so the text can never go stale between releases. If the
      guide cannot load (hub busy / offline), docsHtml() below renders
-     the offline quick-start so the user is never left with a blank
-     modal. openDocs(anchor) still deep-links: the anchor travels in
-     the iframe URL and the guide scrolls itself to that section. */
+     the offline quick-start - CLEARLY LABELLED as the built-in
+     fallback, so it can never be mistaken for a stale live page.
+     openDocs(anchor) still deep-links: the anchor travels in the
+     iframe URL and the guide scrolls itself to that section. */
+  var dt = $("docs-title");
+  function setTitle(t){ if (dt) dt.innerHTML = t; }
+  var base_title = "Docs &#8212; the full guide (with screenshots)";
+  var sec = secTitle ? " \u00b7 " + esc(secTitle) : (anchor ? " \u00b7 " + esc(anchor) : "");
+  setTitle(base_title + " \u2014 loading\u2026" + sec);
   var loaded = false;
+  /* v3.5.22 CACHE BUSTER: the /docs route serves Cache-Control:
+     no-store, but a hub UPGRADE swaps the running engine while an old
+     console page (or an aggressive intermediate) may still hold the
+     previous guide HTML - v=<version>&_=<ms> guarantees the modal
+     always renders the CURRENT hub's guide. */
   var src = BASE + "/docs?token=" + encodeURIComponent(TOKEN) +
-    (anchor ? "#" + anchor : "");
-  box.innerHTML = '<iframe id="docs-frame" src="' + src +
+    "&v=" + encodeURIComponent(BOOT.version || "") +
+    "&_=" + Date.now() + (anchor ? "#" + anchor : "");
+  box.style.padding = "0";
+  box.innerHTML = '<iframe id="docs-frame" src="' + esc(src) +
     '" title="AdvPrint Pro guide" style="display:block;width:100%;' +
     'height:74vh;border:0;background:#fff"></iframe>';
   openModal("docsmodal");
   var fr = document.getElementById("docs-frame");
-  if (fr) fr.addEventListener("load", function(){ loaded = true; });
+  if (fr) fr.addEventListener("load", function(){
+    if (gen !== _docsGen) return;          /* a newer open took over */
+    loaded = true;
+    setTitle(base_title + sec);
+    /* v3.5.22: the browser's own #fragment jump runs at LOAD time, but
+       the guide's fonts / inline screenshots keep decoding for a
+       moment and the layout grows UNDER the scrolled position - the
+       section ended up thousands of px off. Scroll the tab's OWN
+       section into view explicitly (same-origin iframe), then again
+       after the layout settles. */
+    if (anchor) {
+      var jump = function(){
+        try {
+          var d2 = fr.contentDocument;
+          var el2 = d2 && d2.getElementById(anchor);
+          if (el2) el2.scrollIntoView({ block: "start" });
+        } catch (e) { /* cross-origin - the fragment jump did its best */ }
+      };
+      /* the guide keeps decoding its inline screenshots for a couple of
+         seconds - re-align on a ladder until the layout stops moving */
+      jump();
+      [400, 900, 1600, 2500].forEach(function(ms){
+        setTimeout(function(){ if (gen === _docsGen) jump(); }, ms);
+      });
+    }
+  });
+  /* v3.5.22: the fallback waits longer (8 s, was 5 - a busy hub or a
+     phone on Wi-Fi can legitimately take longer than 5 s to serve the
+     big guide page) and can only fire while it is STILL the current
+     open - a stale timer can no longer clobber a loaded guide. */
   setTimeout(function(){
+    if (gen !== _docsGen) return;
     if (!loaded && box.querySelector("#docs-frame")) {
-      box.innerHTML = docsHtml();
+      box.innerHTML = '<div class="note amber" style="margin-bottom:10px">' +
+        '<b>The live guide could not load right now</b> (the hub is busy or ' +
+        'this device is offline) - this is the <b>built-in quick start</b> that ' +
+        'ships inside the console, not the full guide. Close and reopen the ' +
+        'modal (or press Refresh) to load the live guide once the hub answers.</div>' +
+        docsHtml();
       box.style.padding = "16px 20px";
+      setTitle(base_title + " \u2014 built-in quick start" + sec);
       if (anchor) {
         var el = box.querySelector("#" + anchor);
         if (el) box.scrollTop = el.offsetTop - 8;
       }
     }
-  }, 5000);
+  }, 8000);
 }
 
 var ACTIONS = {
@@ -15418,6 +15562,20 @@ function bindButtons(){
       return; }
     var md = t.closest && t.closest("[data-modal]");
     if (md) { openModal(md.dataset.modal); return; }
+    /* v3.5.22: DOCS IN EVERY TAB - each of the 17 tab headers carries a
+       "Docs" button carrying a data-docs guide anchor - it opens the docs
+       modal with the FULL live guide loaded and scrolled to THAT tab's
+       own section (the owner: "linkup docs own section in all tab -
+       right div button of doc modal and modal below full guide page").
+       The tab's own title rides along so the modal header names the
+       section it opened ("Docs - the full guide - Job History"). */
+    var db = t.closest && t.closest("[data-docs]");
+    if (db) {
+      var dp = db.closest(".panel");
+      var dh = dp ? dp.querySelector(".p-head h2") : null;
+      openDocs(db.getAttribute("data-docs"), dh ? dh.textContent : "");
+      return;
+    }
     var tk = t.closest && t.closest("[data-toast]");
     if (tk && !tk.closest(".menubar")) { toast(tk.dataset.toast, tk.dataset.ttype); }
     var cp = t.getAttribute && t.getAttribute("data-cp");
@@ -16443,22 +16601,38 @@ function applyCenterView(){
    POLL + BOOT
    ============================================================ */
 var VERSION_TXT = BOOT.version || "3.3.4";
+/* v3.5.22: LAST-KNOWN DATA MIRRORS - the poll's secondary endpoints
+   (/stats /queue /printers /audit /config) no longer take the WHOLE
+   UI hostage. Before: 7 api() calls in one try block - ONE flaky
+   answer (a transient 500, a busy SQLite moment, a Wi-Fi blip) threw
+   past every render call, the "Hub offline - retrying every 3 s ..."
+   card came up while the hub was actually answering, and the History
+   filter looked dead (no re-render until the next fully-clean poll).
+   Now: /health + /jobs stay REQUIRED (no data = nothing to draw);
+   every other answer falls back to its last-known mirror and the
+   renders run anyway. */
+var _lastStats = null, _lastQueue = null, _lastPrinters = null, _lastCfg = null;
 async function poll(){
   try {
     var h = await api("/health");
     window._lastHealth = h;   /* v3.2.2: discovery / standard-port chips read this */
-    var st = await api("/stats");
-    var q = await api("/queue");
-    var pr = await api("/printers");
+    /* v3.5.22: soft-fail the secondary endpoints onto their mirrors */
+    var st = await api("/stats").catch(function(){ return null; });
+    if (st) _lastStats = st; else st = _lastStats;
+    var q = await api("/queue").catch(function(){ return null; });
+    if (q) _lastQueue = q; else q = _lastQueue;
+    var pr = await api("/printers").catch(function(){ return null; });
+    if (pr) _lastPrinters = pr; else pr = _lastPrinters;
     var jobs = (await api("/jobs?limit=120")).jobs || [];
-    var audit = (await api("/audit?limit=60")).audit || auditRows;
-    cfgCache = Object.assign(cfgCache, await api("/config"));
-    auditRows = audit; pausedState = !!q.paused;
+    var audit = (await api("/audit?limit=60").catch(function(){ return null; }) || {}).audit || auditRows;
+    var cfg = await api("/config").catch(function(){ return null; });
+    if (cfg) { _lastCfg = cfg; cfgCache = Object.assign(cfgCache, cfg); }
+    auditRows = audit; pausedState = !!(q && q.paused);
     /* v3.5.1 UPTIME FIX: /health carries no uptime_s (only /stats
        does) - the old line never fired, so the statusbar clock stayed
        at "Uptime -" and the dashboard uptime chip kept the static
        demo value forever. Read the REAL hub uptime from /stats. */
-    if (!hubStartTime && (st.uptime_s || h.uptime_s))
+    if (!hubStartTime && st && (st.uptime_s || h.uptime_s))
       hubStartTime = Date.now() - (st.uptime_s || h.uptime_s) * 1000;
     showOffline(false);
     VERSION_TXT = "v" + (h.version || BOOT.version || "?");
@@ -16468,9 +16642,9 @@ async function poll(){
        even when autostart was ON (tray said ON, UI said OFF). */
     autoStartState = !!h.autostart;
     renderFrame(h);
-    renderStats(h, st, q, pr);
+    renderStats(h, st || {}, q || {}, pr || { printers: [] });
     renderLanRows();
-    renderPrinters(pr.printers || []);
+    renderPrinters((pr && pr.printers) || []);
     /* v3.3.5 MANUAL RE-SCAN: the remote cards render from the LAST
        manual scan (zero network) so they survive the grid rebuild -
        a FRESH probe of the other PC happens only in scanRemotePrinters
@@ -16549,6 +16723,10 @@ async function boot(){
   /* v3.5.13: the History Refresh button (one-click re-fetch) */
   var hrb = $("histRefresh");
   if (hrb) hrb.addEventListener("click", histRefreshNow);
+  /* v3.5.22: the History status / search / limit controls answer
+     INSTANTLY (even while the hub is offline) - no waiting for the
+     next poll, no full page reload to get "All statuses" back */
+  bindHistoryFilters();
   applyCenterView();
   try {
     await api("/health");
@@ -23865,7 +24043,7 @@ def cmd_help():
   serve                     Start the hub (default) - listens on port %d
   testprint [a4|thermal]    Send a test page to the default printer
   printers                  List installed printers (+ status;
-                            [hidden] marks hidden ones - v3.5.21)
+                            [hidden] marks hidden ones - v3.5.22)
   printer-hide NAME         v3.5.17 HIDE PRINTERS: hide a printer -
                             it leaves every picker (console, popup,
                             child PCs), its IPP queue and Bonjour;

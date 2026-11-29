@@ -218,7 +218,7 @@ def test_console_docs_modal_has_devapi_section():
     assert 'id="d-notes"' not in CONSOLE
     assert "openDocs(" in CONSOLE
     # openDocs anchor wiring still intact
-    assert 'function openDocs(anchor)' in CONSOLE
+    assert 'function openDocs(anchor' in CONSOLE
 
 
 # ---------------------------------------------------------------

@@ -345,7 +345,7 @@ def test_v3519_console_no_release_notes_surface():
     assert 'if (t === "Docs") b.onclick = function(){ openDocs(); };' in c
     assert 'id="docs-frame"' in c
     assert 'id="docsmodal"' in c and 'id="docs-lnk-old"' in c
-    assert "function docsHtml()" in c and "function openDocs(anchor)" in c
+    assert "function docsHtml()" in c and "function openDocs(anchor" in c
     # the offline fallback keeps the API coverage, without the notes
     assert "window.advprint" in c and "X-AdvPrint-Token" in c
     assert 'id="d-api"' in c and "Developer API" in c

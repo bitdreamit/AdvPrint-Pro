@@ -1,6 +1,51 @@
 # Changelog - AdvPrint Pro (Advanced Printer)
 by Bit Dream IT - Innovative Healthcare Solutions
 
+## v3.5.22 - ONE-UI CONSOLE FIXES - JOB HISTORY FILTER + OFFLINE CARD + DOCS IN EVERY TAB (2026-11-29)
+
+The owner ordered: "fix Hub offline - retrying every 3 s ... when
+history filter any status then All status select it not show any more
+without reload fullpage i think filter has problem/bug. ... most
+importernt linkup docs ouwn section in all tab right div button of doc
+modal and modal bellow full guidepage. quick start guide modal alter
+some time it show old guide it also fixed needed. now 3.5.21 as base
+then update 3.5.22 give."
+
+### Fixed (the ONE UI, all 17 tabs)
+
+- **The Job History filter answers INSTANTLY.** The status select,
+  the search box and the load-limit select re-render the table the
+  moment they change (`bindHistoryFilters`) - even while the hub is
+  offline. "Any status -> All statuses" brings the rows back with no
+  waiting and no full page reload.
+- **One flaky answer can no longer darken the whole console.** The
+  poll's secondary endpoints (`/stats` `/queue` `/printers` `/audit`
+  `/config`) soft-fail onto last-known mirrors; the renders run
+  anyway. Only `/health` + `/jobs` are required, so the
+  "Hub offline - retrying every 3 s ..." card shows only for a hub
+  that really does not answer.
+- **The subtitle sits UNDER the title.** In every tab the grey
+  subtitle line renders on its OWN line below the tab title (the
+  action buttons stay beside the title) - "no needed same line".
+- **Docs in every tab.** All 17 tab headers carry a Docs button that
+  opens the docs modal with the FULL live guide scrolled to that
+  tab's own section; the modal header names the section.
+- **The quick-start guide never goes stale.** `openDocs()` is
+  generation-guarded (a stale fallback timer can no longer replace a
+  freshly loaded guide), the iframe URL carries a cache-buster, the
+  fallback waits 8 s and is clearly labelled as the built-in quick
+  start when it does show.
+
+### Kept (everything from v3.5.21)
+
+- FAST PRINT end to end: the warn-and-go status map, the hold grace
+  (`hold_grace_seconds` default 45), the never-blocking cached reads
+  + fresh re-check, the 10 s retry backoff with the one-time
+  migration, the 8 s hold-release pass - and every older carried
+  feature (the IPP job status fix, the version-free guide with its
+  per-section addresses, the no-blink hidden card, the compact
+  locked preview, HIDE PRINTERS).
+
 ## v3.5.21 - FAST PRINT - SHARED IPP PRINTING: 1-5 MINUTES -> INSTANT (2026-11-28)
 
 The owner ordered: "Printing Time Faster needed when from other phpne

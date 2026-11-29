@@ -154,7 +154,9 @@ def test_v3518_hidden_card_change_only_render():
     assert "var _lastHiddenKey = null;" in c
     assert ("if (key === _lastHiddenKey && "
             'box.style.display !== "none") return;') in c
-    assert ("v%s FIX" % V) in c and "blink" in c
+    # v3.5.22: the fix-marker comment stays version-agnostic (the
+    # release comments keep their HISTORICAL version stamps)
+    assert "FIX (owner: the grey card" in c and "blink" in c
     # the poll path still refreshes the card (now a change-only no-op)
     assert "renderHiddenBox();" in c
     assert ("renderHiddenPrinters SKIPS the DOM write") in c
@@ -357,7 +359,7 @@ def test_v3518_console_docs_modal_shows_live_page():
     assert 'id="docs-frame"' in c
     assert 'BASE + "/docs?token=" + encodeURIComponent(TOKEN)' in c
     assert "function docsHtml()" in c            # fallback kept (v3.2.6)
-    assert "function openDocs(anchor)" in c
+    assert "function openDocs(anchor" in c
     assert "5 s" in c or "5000" in c             # fallback timer
     assert "the full guide (with screenshots)" in c
     # the deep links + carried devapi modal strings stay

@@ -227,6 +227,24 @@
 #      marker-gated migration; (5) the held-release pass runs every
 #      8 s on the cached map. No feature changes anywhere else; the
 #      hub engine (advprint.py) carries the fix in BOTH twins.
+#
+#  19. v3.5.22 ONE-UI CONSOLE FIXES (the owner: "fix Hub offline -
+#      retrying every 3 s ... when history filter any status then All
+#      status select it not show any more without reload fullpage ...
+#      linkup docs ouwn section in all tab ... quick start guide modal
+#      alter some time it show old guide"). (1) the Job History
+#      status/search/limit controls answer INSTANTLY
+#      (bindHistoryFilters) - even while the hub is offline;
+#      (2) the poll's secondary endpoints soft-fail onto last-known
+#      mirrors - one flaky answer can no longer darken the whole
+#      console or stick the offline card up; (3) every tab's subtitle
+#      renders UNDER the title (own line, all 17 tabs); (4) all 17
+#      tab headers carry a Docs button that opens the docs modal at
+#      that tab's OWN guide section; (5) openDocs() is
+#      generation-guarded + cache-busted - the quick-start modal can
+#      never show the old guide again. Console-only release: the hub
+#      engine changes are the version surface; the ONE UI
+#      (console.html) carries the fixes in BOTH twins via embed.
 # ============================================================
 import argparse
 import base64

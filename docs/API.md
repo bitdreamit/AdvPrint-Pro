@@ -4,6 +4,14 @@ Base URL: `http://127.0.0.1:9235` (default)
 Auth: header `X-AdvPrint-Token: <token>` (fresh installs: a private random token - read it with `python advprint.py token`; legacy `X-PrintHub-Token` header accepted), or `?token=` query on GET navigation, or `"token"` JSON field.
 All responses are JSON with an `"ok"` field. The API is CORS-open; `Access-Control-Allow-Private-Network` is answered only to origins on the `allowed_origins` list (v2.9.1).
 
+**v3.5.22 - ONE-UI CONSOLE FIXES:** console-only release - the
+Job History filter answers instantly (even offline), the poll
+survives one flaky answer via last-known mirrors, every tab's
+subtitle sits under the title, all 17 tab headers carry a Docs
+button that opens the guide at that tab's own section, and the
+docs modal is generation-guarded + cache-busted. The print API
+(/print, /ipp/print, the IPP endpoints) is unchanged.
+
 **v3.5.21 - FAST PRINT:** shared IPP prints go out instantly -
 low-paper / low-toner warnings no longer hold jobs, a held job
 waits at most `hold_grace_seconds` (default 45, config / POST
