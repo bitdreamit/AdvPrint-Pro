@@ -4,6 +4,16 @@ Base URL: `http://127.0.0.1:9235` (default)
 Auth: header `X-AdvPrint-Token: <token>` (fresh installs: a private random token - read it with `python advprint.py token`; legacy `X-PrintHub-Token` header accepted), or `?token=` query on GET navigation, or `"token"` JSON field.
 All responses are JSON with an `"ok"` field. The API is CORS-open; `Access-Control-Allow-Private-Network` is answered only to origins on the `allowed_origins` list (v2.9.1).
 
+**v3.5.23 - DOMAIN MODE + THE ipp:// DOC FIX:** the hub answers on
+`domain:port` (config `hub_domain`, default `printer.local`) next to
+`ip:port` at the same time - one mDNS A/AAAA record, re-announced on
+every IP change, claim-probe + conflict auto-rename included. /health
+gains `hub_domain` (the live name), `hub_domain_cfg`,
+`hub_domain_conflict` and `ipp_urls.domain_ipp` / `domain_http`. Every
+doc surface that taught pasting a printer URL now shows the `ipp://`
+scheme (the http:// form stays as a labelled browser-test link). The
+print API (/print, /ipp/print, the IPP endpoints) is unchanged.
+
 **v3.5.22 - ONE-UI CONSOLE FIXES:** console-only release - the
 Job History filter answers instantly (even offline), the poll
 survives one flaky answer via last-known mirrors, every tab's

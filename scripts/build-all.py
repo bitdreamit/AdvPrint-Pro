@@ -245,6 +245,26 @@
 #      never show the old guide again. Console-only release: the hub
 #      engine changes are the version surface; the ONE UI
 #      (console.html) carries the fixes in BOTH twins via embed.
+#
+#  20. v3.5.23 DOMAIN MODE (the owner: "3.5.22 is now base ... add
+#      extra domain:port printer.local:port same time ip:port ... one
+#      unique domain must otherwise it conflect ... doc ipp:// but in
+#      doc it show httpp:// that not work ipp ... update 3.5.23").
+#      (1) the hub ALSO answers on <hub_domain>:port (default
+#      printer.local) next to ip:port - one extra A/AAAA record on
+#      the existing mDNS responder, re-announced with the new IP on
+#      every DHCP change, so domain:port and ip:port both work at
+#      the same time and the domain survives IP changes; (2) the
+#      custom unique domain (config hub_domain, validated in POST
+#      /config, editable in the LAN tab Domain-address card);
+#      (3) the claim probe + the passive conflict watch - a taken
+#      name auto-renames to printer-2/-3/...local, never re-claimed;
+#      (4) THE ipp:// DOC FIX - every paste-a-printer-URL surface
+#      (guide walkthrough, landing page, ONE UI, quick-start
+#      fallback, dashboard) now teaches the ipp:// scheme the OS
+#      boxes accept, the http:// form stays as a labelled
+#      browser-test link only. Engine + console changes in BOTH
+#      twins via the byte-copy + embed.
 # ============================================================
 import argparse
 import base64

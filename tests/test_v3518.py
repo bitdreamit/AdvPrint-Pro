@@ -517,7 +517,8 @@ def test_v3518_connect_walkthrough_content():
     assert "Add manually" in docs
     assert "IPP Device" in docs
     assert "Microsoft IPP Class Driver" in docs
-    assert "http://192.168.1.10:@@PORT@@/ipp/print" in docs
+    # v3.5.23: the walkthrough teaches the ipp:// paste form
+    assert "ipp://192.168.1.10:@@PORT@@/ipp/print" in docs
     # 5.2 Windows 10
     assert 'id="ipp-win10"' in docs
     assert "The printer that I want isn't listed" in docs

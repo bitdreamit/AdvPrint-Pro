@@ -143,7 +143,10 @@ def test_v322_health_carries_ipp_state(hub):
     code, d = hub.get("/health")
     assert code == 200
     assert "ipp_std" in d and "ipp_mdns_up" in d and "ipp_urls" in d
-    assert set(d["ipp_urls"]) == {"ipp", "http", "std"}
+    # v3.5.23 DOMAIN MODE: the ipp_urls map grew the domain_ipp /
+    # domain_http entries (the extra hub_domain name) - the three
+    # carried keys stay mandatory, the domain ones ride along
+    assert {"ipp", "http", "std"} <= set(d["ipp_urls"])
 
 
 # ------------------------------------------------------------
@@ -273,7 +276,8 @@ def test_v322_lan_tab_carries_platform_guide():
                    "IPP Device", "Bonjour list", "AirPrint"):
         assert needle in ui, "LAN tab guide missing: " + needle
     # the live-fill render updates the guide URLs from the running hub
-    assert 'ipEl("ippGuideWin", lanBase() + "/ipp/print")' in ui
+    # (v3.5.23: the Windows IPP Device field wants the ipp:// scheme)
+    assert 'ipEl("ippGuideWin", ippUrl())' in ui
     assert 'window._lastHealth' in ui and "ipp_mdns_up" in ui
 
 

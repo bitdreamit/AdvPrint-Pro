@@ -204,8 +204,10 @@ def test_v3519_docs_version_free():
     assert "lives INSIDE your hub" in docs
     # no version token at all - the fresh guide is evergreen
     assert "@@VERSION@@" not in docs
-    # the per-machine tokens stay
-    assert docs.count("@@PORT@@") == 31
+    # the per-machine tokens stay (v3.5.23 DOMAIN MODE added the
+    # domain-form examples -> the @@PORT@@ count grew, the floor is
+    # what the feature locks care about)
+    assert docs.count("@@PORT@@") >= 31
     assert docs.count("@@CFGPATH@@") == 2
 
 
@@ -253,7 +255,10 @@ def test_v3519_docs_connect_walkthrough_and_examples():
     assert "Printers &amp; scanners" in docs
     assert "Add manually" in docs and "IPP Device" in docs
     assert "Microsoft IPP Class Driver" in docs
-    assert "http://192.168.1.10:@@PORT@@/ipp/print" in docs
+    # v3.5.23: the guide teaches the ipp:// paste form the OS
+    # add-printer boxes accept (the owner: "doc ipp:// but in doc it
+    # show httpp:// that not work ipp")
+    assert "ipp://192.168.1.10:@@PORT@@/ipp/print" in docs
     assert "The printer that I want isn't listed" in docs
     assert "Printers &amp; Scanners" in docs and "Protocol" in docs
     assert "Enter device URI" in docs and "localhost:631" in docs

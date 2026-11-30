@@ -1,6 +1,22 @@
-AdvPrint Pro (Advanced Printer) v3.5.22 - START HERE
+AdvPrint Pro (Advanced Printer) v3.5.23 - START HERE
 ====================================================
 by Bit Dream IT - Innovative Healthcare Solutions
+
+QUICK NOTE ON v3.5.23 - DOMAIN MODE + THE ipp:// DOC FIX
+----------------------------------------------------------------
+1. THE HUB NOW ALSO ANSWERS BY NAME: printer.local:PORT (default)
+   works NEXT TO 192.168.x.x:PORT at the same time - console and
+   ipp:// printer URL both - and when the center PC's DHCP IP
+   changes, the name follows automatically (mDNS re-announce).
+2. CUSTOM UNIQUE DOMAIN: LAN Sharing tab -> Domain address card ->
+   type any unique name + Save. The hub PROBES before claiming; if
+   the name is taken it renames itself printer-2.local and says so.
+3. THE ipp:// DOC FIX: every place that taught pasting a printer URL
+   now shows ipp://host:port/ipp/print (what Windows/macOS/CUPS/
+   Android accept). The http:// form is only for a quick browser
+   test - OS add-printer boxes refuse it.
+4. Nothing else changes: the 3.5.22 ONE-UI console fixes and every
+   carried feature are exactly the 3.5.22 code.
 
 QUICK NOTE ON v3.5.22 - ONE-UI CONSOLE FIXES
 ----------------------------------------------------------------

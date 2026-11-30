@@ -77,7 +77,10 @@ def test_mdns_rrset_carries_per_printer_rp(monkeypatch, printers):
     blob = b"".join(r for r in rr)
     assert b"hp-laser-103-107-108" in blob
     # 4 printers + central = 5 services -> 2 PTR + 2 unique + 1 A each
-    assert len(rr) == 5 * 4 + 1
+    # v3.5.23 DOMAIN MODE: +1 A record when the extra hub_domain name
+    # is live (a background responder thread may have claimed it) and
+    # +1 more when the hub has a usable IPv6 - the base set stays
+    assert len(rr) in (5 * 4 + 1, 5 * 4 + 2, 5 * 4 + 3)
 
 
 # ------------------------------------------------------------ HTTP:

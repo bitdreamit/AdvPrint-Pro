@@ -1,6 +1,57 @@
 # Changelog - AdvPrint Pro (Advanced Printer)
 by Bit Dream IT - Innovative Healthcare Solutions
 
+## v3.5.23 - DOMAIN MODE - ip:port AND domain:port AT THE SAME TIME + THE ipp:// DOC FIX (2026-11-30)
+
+The owner ordered: "thanks 3.5.22 is now base extra ipp feature
+privious working + add extra domain:port printer.local:port same time
+ip:port so that when ip of center pc change it also work domain be
+customabae some network one unique domain must otherwise it conflect,
+so custom domain also support, so any time new ip same network can
+acceess and print 192.168.x.x now ip:port and domain:port both working
+for hub so tools be pore profetional, doc ipp:// but in doc it show
+httpp:// that not work ipp, now ip and domain both mode same time
+workable. update 3.5.23"
+
+### Added (DOMAIN MODE)
+
+- **The hub answers on `domain:port` AND `ip:port` at the same
+  time.** One extra A record (+ AAAA) rides the existing mDNS
+  responder: `printer.local:9235` (default) resolves on every phone,
+  PC and TV that speaks mDNS, the console and the `ipp://` printer
+  URL both work by NAME, and when the center PC's DHCP IP changes the
+  responder re-announces the name with the new IP automatically -
+  ip:port keeps working the whole time.
+- **The custom unique domain.** `config.json "hub_domain"` (LAN tab >
+  Domain address card > type + Save) accepts any unique DNS name;
+  POST /config validates it before it reaches config.json; `""` turns
+  the extra name off. `.local` names resolve everywhere without a DNS
+  server.
+- **One unique domain per network - or the hub renames itself.**
+  Before claiming a new name the hub PROBES the LAN; a taken name
+  auto-switches to `printer-2.local` / `-3` / ... (never re-claimed)
+  with a readable log; a passive watch also catches a second AdvPrint
+  hub announcing the same live name. /health + the console LAN card
+  show ON AIR / CONFLICT / OFF with the reason.
+
+### Fixed (the ipp:// doc bug)
+
+- **Every paste-a-printer-URL surface now teaches the `ipp://`
+  scheme** the OS add-printer boxes actually accept: the guide's
+  Windows-paste tip, Windows 11 step 6, Windows 10 step 5 + both
+  example boxes, the /ipp/print landing page ("paste THIS one"),
+  the ONE UI add-printer card (the Windows row + a labelled
+  browser-test http chip), the built-in quick-start fallback and the
+  legacy dashboard.
+
+### Kept (everything from v3.5.22)
+
+- THE ONE-UI CONSOLE FIXES in full (the instant History filter, the
+  poll mirrors, the under-title subtitle, Docs in every tab, the
+  never-stale quick-start) and every older carried feature (FAST
+  PRINT, the IPP job status fix, the version-free guide, HIDE
+  PRINTERS, the clean 3.5.13 base).
+
 ## v3.5.22 - ONE-UI CONSOLE FIXES - JOB HISTORY FILTER + OFFLINE CARD + DOCS IN EVERY TAB (2026-11-29)
 
 The owner ordered: "fix Hub offline - retrying every 3 s ... when

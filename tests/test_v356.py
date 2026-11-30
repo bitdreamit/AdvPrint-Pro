@@ -139,11 +139,14 @@ def test_v356_android_guide_uses_ipp_scheme():
     assert '"ipp://" + hubIp() + ":631/ipp/print"' in a
 
 
-def test_v356_windows_add_printer_still_http():
-    # Windows' "Add a printer using an IP address" box wants http:// -
-    # that guide URL keeps its scheme (both-styles card stays honest)
+def test_v356_windows_add_printer_url_scheme():
+    # v3.5.6 displayed http:// because that era's guide said so;
+    # v3.5.23 (the owner: "doc ipp:// but in doc it show httpp://
+    # that not work ipp") the Windows IPP Device field gets the
+    # ipp:// scheme it actually accepts - the http:// chip stays as
+    # the browser-test form only
     c = console()
-    assert 'id="ippGuideWin">http://' in c
+    assert 'id="ippGuideWin">ipp://' in c
     assert 'id="ippUrlHttp"' in c
 
 

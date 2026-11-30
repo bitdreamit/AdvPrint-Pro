@@ -13,6 +13,23 @@ Web page ──► Chrome extension ──► AdvPrint Pro hub (localhost:9235) 
 
 ---
 
+## What's new in v3.5.23 (DOMAIN MODE - domain:port + ip:port at the same time, the ipp:// doc fix)
+
+Based on the 3.5.22 working code, exactly as ordered:
+
+1. **The hub answers on `domain:port` AND `ip:port` at the same
+   time** - `printer.local:9235` by default, announced over mDNS and
+   re-announced with the new IP whenever the center PC's DHCP address
+   changes.
+2. **The custom unique domain** - set any unique name in the LAN tab
+   Domain-address card; the hub probes before claiming and
+   auto-renames itself on a conflict (printer-2.local ...).
+3. **The ipp:// doc fix** - every guide/page/card that taught pasting
+   a printer URL now shows the `ipp://` scheme that actually works;
+   the `http://` form stays as a labelled browser-test link only.
+4. **Nothing else changes** - the ONE-UI console fixes and every
+   carried feature are untouched.
+
 ## What's new in v3.5.22 (ONE-UI console fixes - history filter, offline card, docs in every tab)
 
 Based on the 3.5.21 working code, exactly as ordered:
