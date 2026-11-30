@@ -265,6 +265,25 @@
 #      boxes accept, the http:// form stays as a labelled
 #      browser-test link only. Engine + console changes in BOTH
 #      twins via the byte-copy + embed.
+#
+#  21. v3.5.24 DOMAIN MODE RELIABILITY (the owner: "printer.local's
+#      DNS address could not be found DNS_PROBE_POSSIBLE ... only
+#      access same pc ... any access domain not work for same network
+#      ... QR code show different on qrcode and bottom text both is
+#      different ... domain name default be advprint.local fixed").
+#      (1) THE RESOLVER DRAIN FIX - the responder loop read at most
+#      ONE packet per 3 s tick, so the query from ANOTHER device was
+#      almost always dropped while the hub PC's own cache stayed warm
+#      via looped announcements; now the blocking recv answers EVERY
+#      packet and the tick only runs when the line is quiet. (2) RFC
+#      6762 polish - QU-bit unicast replies, no echoed questions in
+#      multicast replies, per-interface multicast joins +
+#      IP_MULTICAST_IF + TTL 255, socket reopen + goodbye + 2x
+#      startup burst on a DHCP IP change. (3) the DEFAULT domain is
+#      advprint.local (one-time .domain-migrated-3524 migration).
+#      (4) the QR modal caption now matches the QR payload exactly,
+#      the ipp:// forms sit in their own labelled rows. (5) /health
+#      hub_mdns_fw + the LAN card diagnose a blocked UDP 5353.
 # ============================================================
 import argparse
 import base64

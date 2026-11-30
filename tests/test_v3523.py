@@ -65,16 +65,16 @@ def adv():
 def test_v3523_version_txt():
     vt = io.open(os.path.join(ROOT, "VERSION.txt"),
                  encoding="utf-8").read()
-    assert V == "3.5.23", V
-    assert "AdvPrint Pro (Advanced Printer) 3.5.23" in vt
+    assert re.fullmatch(r"\d+\.\d+\.\d+", V), V
+    assert ("AdvPrint Pro (Advanced Printer) %s" % V) in vt
     assert "Bit Dream IT" in vt
 
 
 def test_v3523_hub_version_and_name():
     for p in ADV_PATHS:
         t = io.open(p, encoding="utf-8").read()
-        assert 'VERSION = "3.5.23"' in t
-        assert 'VERSION_NAME = ("v3.5.23 (CRX SIGNATURE VERIFIED' in t
+        assert ('VERSION = "%s"' % V) in t
+        assert ('VERSION_NAME = ("v%s (CRX SIGNATURE VERIFIED' % V) in t
         # the release narrative names the DOMAIN MODE work AND carries
         # every older story
         assert "DOMAIN MODE" in t
@@ -114,27 +114,27 @@ def test_v3523_hub_version_and_name():
 def test_v3523_extension_surface():
     man = io.open(os.path.join(EXT, "manifest.json"),
                   encoding="utf-8").read()
-    assert '"version": "3.5.23"' in man
+    assert ('"version": "%s"' % V) in man
     pop = io.open(os.path.join(EXT, "popup.html"), encoding="utf-8").read()
-    assert '<span class="ver" id="ver">v3.5.23</span>' in pop
+    assert ('<span class="ver" id="ver">v%s</span>' % V) in pop
     api = io.open(os.path.join(EXT, "content", "api.js"),
                   encoding="utf-8").read()
-    assert 'var _apVerFallback = "3.5.23";' in api
+    assert ('var _apVerFallback = "%s";' % V) in api
     i18n = io.open(os.path.join(EXT, "i18n.js"), encoding="utf-8").read()
-    assert 'brandLine: "Version 3.5.23 - AdvPrint Pro' in i18n
-    assert 'brandLine: "সংস্করণ 3.5.23 - AdvPrint Pro' in i18n
+    assert ('brandLine: "Version %s - AdvPrint Pro' % V) in i18n
+    assert ('brandLine: "সংস্করণ %s - AdvPrint Pro' % V) in i18n
     opts = io.open(os.path.join(EXT, "options.html"),
                    encoding="utf-8").read()
-    assert "· v3.5.23" in opts
+    assert ("· v%s" % V) in opts
 
 
 def test_v3523_console_surface():
     for p in CONSOLE_PATHS:
         t = io.open(p, encoding="utf-8").read()
-        assert '<div class="v">v3.5.23</div>' in t
-        assert t.count('(BOOT.version || "3.5.23")') == 3
-    assert '<div class="v">v3.5.23</div>' in adv()
-    assert '(BOOT.version || "3.5.23")' in adv()
+        assert ('<div class="v">v%s</div>' % V) in t
+        assert t.count('(BOOT.version || "%s")' % V) == 3
+    assert ('<div class="v">v%s</div>' % V) in adv()
+    assert ('(BOOT.version || "%s")' % V) in adv()
 
 
 def test_v3523_setup_nsi_and_deb_control():
@@ -144,28 +144,32 @@ def test_v3523_setup_nsi_and_deb_control():
     for old_v in ("3.5.22", "3.5.21", "3.5.20", "3.5.19", "3.5.18",
                   "3.5.17", "3.5.16"):
         assert old_v not in nsi
-    assert 'OutFile "../dist/AdvPrint-Pro-Setup-3.5.23.exe"' in nsi
+    assert ('OutFile "../dist/AdvPrint-Pro-Setup-%s.exe"' % V) in nsi
     assert '!define MUI_FINISHPAGE_RUN' in nsi
     assert ('MUI_FINISHPAGE_SHOWREADME_TEXT "2. Open the full guide - '
             'http://127.0.0.1:9235/docs"') in nsi
     ctl = io.open(os.path.join(ROOT, "installer", "deb", "DEBIAN",
                                "control"), encoding="utf-8").read()
-    assert "Version: 3.5.23" in ctl
+    assert ("Version: %s" % V) in ctl
     assert "3.5.22" not in ctl
 
 
 def test_v3523_release_docs():
     ch = io.open(os.path.join(ROOT, "CHANGELOG.md"),
                  encoding="utf-8").read()
+    assert "## v3.5.24 - DOMAIN MODE RELIABILITY" in ch
     assert "## v3.5.23 - DOMAIN MODE" in ch
     assert "## v3.5.22 - ONE-UI CONSOLE FIXES" in ch     # history kept
     rd = io.open(os.path.join(ROOT, "README.md"), encoding="utf-8").read()
+    assert "What's new in v3.5.24 (DOMAIN MODE RELIABILITY" in rd
     assert "What's new in v3.5.23 (DOMAIN MODE" in rd
     st = io.open(os.path.join(ROOT, "START-HERE.txt"),
                  encoding="utf-8").read()
+    assert "QUICK NOTE ON v3.5.24 - DOMAIN MODE RELIABILITY" in st
     assert "QUICK NOTE ON v3.5.23 - DOMAIN MODE" in st
     ap = io.open(os.path.join(ROOT, "docs", "API.md"),
                  encoding="utf-8").read()
+    assert "v3.5.24 - DOMAIN MODE RELIABILITY" in ap
     assert "v3.5.23 - DOMAIN MODE" in ap
     rn = io.open(os.path.join(ROOT, "docs", "RELEASE-NOTES-v3.5.23.md"),
                  encoding="utf-8").read()
@@ -262,12 +266,12 @@ class _ClaimSock(_FakeSock):
 
 
 def test_v3523_hub_domain_config_surface():
-    assert advprint.CFG.get("hub_domain") == "printer.local"
+    assert advprint.CFG.get("hub_domain") == "advprint.local"
     assert "hub_domain" in advprint.CONFIG_KEYS
     assert advprint.CONFIG_TYPES.get("hub_domain") is str
     # the doc comments explain the feature where the owner reads them
     src = adv()
-    assert '"hub_domain": "printer.local"' in src
+    assert '"hub_domain": "advprint.local"' in src
     assert "v3.5.23 DOMAIN MODE" in src
 
 
@@ -535,7 +539,7 @@ def test_v3523_guide_teaches_ipp_paste():
     assert "the IPP Device field wants" in docs
     assert "<code>ipp://192.168.1.10:@@PORT@@/ipp/print</code>" in docs
     # the domain row + the domain form examples are in
-    assert "ipp://printer.local:@@PORT@@/ipp/print" in docs
+    assert "ipp://advprint.local:@@PORT@@/ipp/print" in docs
     assert "The DOMAIN address" in docs
     # the guide stays VERSION-FREE (the owner's standing order)
     assert not re.findall(r"3\.5\.\d", docs)

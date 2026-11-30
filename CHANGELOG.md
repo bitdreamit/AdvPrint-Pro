@@ -1,6 +1,65 @@
 # Changelog - AdvPrint Pro (Advanced Printer)
 by Bit Dream IT - Innovative Healthcare Solutions
 
+## v3.5.24 - DOMAIN MODE RELIABILITY - THE NAME RESOLVES ON OTHER DEVICES + DEFAULT advprint.local + THE QR/CAPTION MATCH (2026-11-30)
+
+The owner ordered: "printer.local's DNS address could not be found.
+Diagnosing the problem. DNS_PROBE_POSSIBLE
+http://printer.local:9235/send?token=... only access same pc not
+access from other pc. phone etc but http://192.168.0.121:9235 work
+but not http://printer.local:9235 any access domain not work for same
+network. QR code show different on qrcode and bottom text both is
+different. domain name default be advprint.local fixed".
+
+(1) THE RESOLVER DRAIN FIX - why other devices could not resolve the
+name: the mDNS responder loop ran its maintenance tick AND read at
+most ONE packet per 3 s window (settimeout(2.0) + a single recvfrom).
+On a real LAN that one slot was almost always consumed by the hub's
+own looped-back announcements (IP_MULTICAST_LOOP is on by default) or
+other devices' mDNS chatter - the actual A query for the domain
+arriving from another PC/phone was dropped and nothing ever answered
+it. The OS caches on the hub PC itself stayed warm from the looped
+announcements, which is exactly why the name resolved on the same PC
+and nowhere else. Now the tick only runs when the line is quiet (>=
+2.5 s since the last tick) and the blocking recv answers EVERY packet
+the moment it arrives - a burst of queries (Windows fires 2-3, phones
+retry) is all answered.
+
+(2) RFC 6762 ANSWER POLISH: a question with the QU bit (top QCLASS
+bit) gets a UNICAST reply straight to the asker even when it listens
+on 5353; legacy clients (source port != 5353) keep the unicast reply
+WITH the echoed question; multicast replies now carry NO echoed
+questions (QDCOUNT 0); the socket joins the multicast group on EVERY
+non-loopback IPv4 interface (the kernel used to pick only the
+default-route NIC), pins IP_MULTICAST_IF to the LAN IP with TTL 255;
+a DHCP IP change reopens the socket so membership + the outbound
+interface follow the NEW IP, then a goodbye + the startup burst
+(2 announces ~1 s apart, RFC 6762 8.3) republish every record.
+
+(3) THE DEFAULT DOMAIN IS advprint.local: the config default changed
+and a one-time .domain-migrated-3524 migration upgrades a stored
+printer.local on the first 3.5.24 boot (a deliberately set custom
+name - including "" = off - is never touched). The LAN tab, the
+add-printer card chips and the /ipp/print landing page all say
+advprint.local; the claim probe + passive watch still keep ONE unique
+name per network (advprint.local taken -> advprint-2.local ...).
+
+(4) THE QR/CAPTION MATCH: the big line under the QR in the modal is
+EXACTLY the link the QR encodes (the http:// page any phone camera
+opens); the ipp:// add-printer URL and the domain form sit in their
+own labelled rows with a clearly labelled Copy add-printer URL
+button.
+
+(5) READABLE BLOCKED-MDNS DIAGNOSIS: /health carries hub_mdns_fw (the
+'AdvPrint Pro mDNS' UDP 5353 firewall-rule state on Windows) and the
+LAN Domain card says when Windows Firewall blocks mDNS (ip:port still
+works); the card note carries the AP-isolation hint; a stale conflict
+message can never stick any more.
+
+CARRIED UNCHANGED: the 3.5.23 DOMAIN MODE (custom unique domain,
+claim probe, passive watch), the ONE-UI console fixes, FAST PRINT,
+the IPP job status fix and every older story.
+
 ## v3.5.23 - DOMAIN MODE - ip:port AND domain:port AT THE SAME TIME + THE ipp:// DOC FIX (2026-11-30)
 
 The owner ordered: "thanks 3.5.22 is now base extra ipp feature

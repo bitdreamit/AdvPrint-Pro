@@ -96,8 +96,10 @@ if _HUB_DIR not in sys.path:
     sys.path.insert(0, _HUB_DIR)
 
 
-VERSION = "3.5.23"
-VERSION_NAME = ("v3.5.23 (CRX SIGNATURE VERIFIED + DOMAIN MODE - ip:port AND domain:port WORK AT THE SAME TIME + THE ipp:// DOC FIX - fresh clean base carried from the 3.5.22 release, the owner: \"thanks 3.5.22 is now base extra ipp feature privious working + add extra domain:port printer.local:port same time ip:port so that when ip of center pc change it also work domain be customabae some network one unique domain must otherwise it conflect,so custom domain also support ,so any time new ip same network can acceess and print 192.168.x.x now ip:port and domain:port both working for hub so tools be pore profetional ,doc ipp:// but in doc it show httpp:// that not work ipp, now ip and domain both mode same time workable .update 3.5.23\" - WHAT SHIPPED IN v3.5.23 - (1) THE DOMAIN MODE - ip:port AND domain:port AT THE SAME TIME: the hub answers on <hub_domain>:port (default printer.local) NEXT TO 192.168.x.x:port - ONE extra A record (+ AAAA) riding the EXISTING pure-stdlib mDNS responder, so the name resolves on every phone/PC/TV that speaks mDNS (.local); the console AND the ipp:// printer URL both work by NAME, and when the center PC's DHCP IP changes the responder's existing IP-change re-announce publishes the name with the NEW IP automatically - any time a new IP on the same network, access and print; ip:port keeps working the whole time. (2) THE CUSTOM UNIQUE DOMAIN: config.json \"hub_domain\" (console LAN tab -> the Domain address card -> type + Save) accepts any unique DNS name - office-printer.local, hub.print.local ... - lowercase letters/digits/hyphens/dots validated in POST /config BEFORE it reaches config.json, \"\" turns the extra name off; names ending .local resolve everywhere without a DNS server, other names need a router/DNS entry. (3) ONE UNIQUE DOMAIN PER NETWORK - OR THE HUB RENAMES ITSELF: before claiming a NEW name the responder PROBES the LAN three times (RFC 6762 section 6 simplified - a response that actually NAMES the candidate from another host = taken; unrelated answers are ignored) and when the name is already used it auto-switches to printer-2.local / -3 / -4 ... (never re-claiming a dead name) with a readable log line; a PASSIVE WATCH also scans every received mDNS response for another responder announcing OUR live name with a DIFFERENT A record (two centers both left on the default printer.local) and after two sightings this hub renames itself the same way; /health carries hub_domain (the LIVE name) + hub_domain_cfg + hub_domain_conflict and the console LAN card shows ON AIR / CONFLICT / OFF with the readable reason. (4) THE ipp:// DOC FIX (the owner: \"doc ipp:// but in doc it show httpp:// that not work ipp\"): every place the product taught PASTING a printer URL now shows the ipp:// scheme the OS add-printer boxes actually accept - the guide's Windows-paste tip, Windows 11 step 6, Windows 10 step 5 + both example boxes, the /ipp/print landing page (\"paste THIS one\" beside the ipp:// URL, the http:// form demoted to a labelled browser-test link, the Windows step now pastes ipp://), the ONE UI add-printer card (ippGuideWin filled with ippUrl() now, the http:// chip labelled \"browser test only\"), the built-in quick-start fallback and the legacy dashboard's add-by-URL. (5) THE DOMAIN ADDRESS CARD IN THE LAN TAB: the live name + port as copyable chips (domain console URL + ipp:// domain printer URL), a Save-domain input through the same POST /config gate, the ON AIR / CONFLICT / OFF chip, domain URL chips inside the add-printer card (Windows / macOS / Android rows name the domain form) and the ipp QR note lists the domain printer-add URL when the extra name is live. CARRIED FROM v3.5.22 UNCHANGED - THE ONE-UI CONSOLE FIXES (the owner: \"fix Hub offline - retrying every 3 s ... when history filter any status then All status select it not show any more without relaod fullpage i think fileter has problem/bug. Job History hub SQLite bulk reprint manager waiting jobs are never touched (no needed same line this sub nuder this title for all sub), most importernt linkup docs ouwn section in all tab right div button of doc modal and modal bellow full guidepage. quick start guide modal alter some time it show old guide it also fixed needed. now 3.5.21 as base then update 3.5.22 give.\"): THE HISTORY FILTER ANSWERS INSTANTLY (bindHistoryFilters - the Job History status select, the search box and the load-limit select re-render the table the MOMENT they change, even while the hub is offline; the pristine _histRowTmpl/_queueRowTmpl + guarded checkbox access killed the dead-table root cause where the zero-match placeholder row poisoned the row template), ONE FLAKY ANSWER CAN NO LONGER DARKEN THE WHOLE CONSOLE (the poll's secondary endpoints soft-fail onto last-known mirrors _lastStats/_lastQueue/_lastPrinters/_lastCfg - only /health + /jobs are required, so the \"Hub offline - retrying every 3 s ...\" card shows only for a hub that really does not answer), THE SUBTITLE UNDER THE TITLE in every one of the 17 tabs (pure CSS order + flex-basis), DOCS IN EVERY TAB (all 17 tab headers carry a Docs button - data-docs - that opens the docs modal with the FULL live guide scrolled to that tab's own section) and THE QUICK-START GUIDE NEVER GOES STALE (openDocs() generation guard _docsGen, cache-busted iframe URL v=<version> + timestamp, the 8 s fallback CLEARLY LABELLED as the built-in quick start). CARRIED FROM v3.5.21 UNCHANGED - THE FAST PRINT RELEASE - SHARED IPP PRINTING: 1-5 MINUTES -> INSTANT (the owner: \"Printing Time Faster needed when from other phpne pc ipp it take many time more then 1mim some time 5min but needed instant faster this process some timereceipt two pc in one itserve needed faster but this process very bad . how profetionaly it faster printing hub update 3.5.21 fastest improvement profetionaly and standard processing better improvment this speed.thanks\"): the WARN-AND-GO STATUS MAP (Windows' DetectedErrorState 3 Low Paper / 5 Low Toner are LEVEL WARNINGS - READY, they never hold a job, the real blockers stay blocking), the HOLD GRACE (hold_grace_seconds, default 45 - a local spooler-backed job past the grace prints anyway through the OS spooler buffer, direct IP destinations keep the strict wait), the print path reading the NEVER-blocking cached status map (printer_ready_fast) with ONE fresh re-check before an actual hold, retry_base_seconds default 10 (10/20/40 s backoff) with the one-time .fastprint-migrated-3521 migration, and the 8 s held-release pass on the cached map. CARRIED FROM v3.5.20 UNCHANGED - THE IPP JOB STATUS FIX - THE SENDER DEVICE SEES THE PRINT FINISH (the owner: \"When print through ipp complete print by hub but sender device it not show complete status it has simple bug for all Share Printing ipp related update 3.5.20 on base 3.5.19\"): every IPP job group carries the FULL RFC 8011 job description - job-printer-uri (REQUIRED by RFC 8011 4.3.2 - the Microsoft IPP Class Driver, Android's Default Print Service, iOS PrintKit and CUPS correlate the polled job by printer uri) + time-at-creation / time-at-processing / time-at-completed in PRINTER-UP-TIME units ride EVERY group the hub emits (Print-Job / Print-URI / Send-Document / Create-Job / Get-Job-Attributes / Get-Jobs / Cancel-Job), the db state map is complete (forwarded maps to COMPLETED + job-completed-successfully, held reports job-hold-until-specified, scheduled a proper pending), and the submit responses report the job's REAL state read back from the db. CARRIED FROM v3.5.19 UNCHANGED - THE MODERN VERSION-FREE GUIDE + INSTALL FINISH PAGE 1-RUN 2-OPEN-THE-GUIDE (the owner: \"ui doc like this modarn design in guide you can designed like this or more beter no version related info needed fresh document (Hide - v3.5.17: no need like this) more profetional\" + \"when install complate 1.run 2.open doc goes http://127.0.0.1:9235/docs\" + \"update 3.5.18 to 3.5.19\"), THE NO-BLINK HIDDEN CARD (the grey Hidden-printers card renders CHANGE-ONLY: unchanged rows never touch the DOM), THE COMPACT LOCKED PREVIEW (the locked ?view=1 page keeps the details in the <title> + ONE muted bar line; the v3.5.13 HISTORY VIEW LOCK + HISTORY REFRESH themselves untouched: the locked ?view=1 HTML viewer answers every print attempt with the readable \"view is locked\" message while ?raw=1 serves the PDF inline, reprint via the \"Reprint button in the History tab\", window.print override, CSP + no-store), THE GUIDE REBUILT INSIDE THE PRODUCT, EVERY GUIDE SECTION AT ITS OWN /docs/<slug> ADDRESS + the /content/<slug> alias + THE CONNECT WALKTHROUGH (Windows 11 / Windows 10 / macOS / Ubuntu / Android / iPhone step-by-step). CARRIED BASE: this release keeps the FRESH CLEAN 3.5.13 BASE with ALL v3.5.14/v3.5.15 IP-LOCK FEATURES REMOVED and the FIX-MY-NETWORK DHCP REPAIR TOOL (the v3.5.16 release story, unchanged): the hub still NEVER touches Windows IP/DNS settings - the only netsh calls in the whole product remain the advfirewall inbound-allow rules. CARRIED FEATURE - the 3.5.17 HIDE PRINTERS engine (Hide button on every printer card, the grey Hidden printers card + one-click \"Hide common virtuals (PDF / XPS / OneNote / Fax)\" preset, hidden printers leave GET /printers / IPP queues / mDNS-Bonjour, queue names stop resolving, still printable by exact name, CLI printer-hide NAME / printer-show NAME, audited, printers_hidden capped at 64) AND the owner follow-up \"HIDDEN PRINTERS ARE NEVER LOADED AGAIN\": once hidden, the status scan drops the name from the result AND the standing cache so nothing probes or tracks a hidden printer - hide/show/preset flush the cached status map the moment they run (no rescan, zero load), GET /printers?all=1 answers hidden rows STATICALLY (status literally \"hidden\", NO ipp_queue, NO ipp_path), the name self-heal never \"corrects\" a hidden name, and the manual Unhide is the only thing that loads a printer again. KEEPS the v3.5.12 PAGE-TRIGGERED SILENT PRINT RATE LIMIT, OWNER-CONTROLLED + AUTOMATIC EXTENSION UPDATES BY DEFAULT: hookPrintAllow(tabId) limits PAGE-triggered silent printing as two REAL SETTINGS (hookPrintRateMax / hookPrintWindowSec, defaults unchanged: max 3 silent jobs / 10 s per tab) tuned in Console > Power Switches, riding the ext_prefs mirror; at the limit the page gets a READABLE \"rate limited ...\" error, never a silent refusal, and prints the USER starts are never rate-limited; manifest.json keeps update_url -> http://127.0.0.1:9235/extension/updates.xml (Chrome's own updater via /extension/updates.xml) and the service worker checks every 6 h with a click-to-update notification, ON by default (the \"Automatic extension updates\" switch, managed.json can pin it) - a normal user never needs chrome://extensions to receive the fixed extension. KEEPS the v3.5.10 ipp:// printer URL display (every printer URL the hub shows for OS/Android manual add still DISPLAYS ipp://ip:631/ipp/print, the scheme Android's manual-add screen actually accepts) - KEEPS the v3.5.6 LAN ADMIN CONSOLE (ui_admin_mode=lan, the factory default, with the extra admin_ips allow-list for trusted admin devices on any other network - every remote console session lands in the audit trail) - KEEPS the v3.5.11 SECURITY HARDENING (THE v3.5.10 SOURCE AUDIT FIXES, APPLIED WITHOUT CHANGING ANY FEATURE): the external audit of the v3.5.10 tree found eight security issues and one API bug - this release applies every fix that can land WITHOUT breaking a single existing client or workflow. (1) Chunked request bodies can no longer bypass MAX_BODY - the chunk-size header must now be 1-8 hex digits (the old int(b'-5',16) accepted a NEGATIVE size that lowered the running total and made rfile.read(-5) read until EOF) and a Transfer-Encoding: chunked request is treated as a LARGE body by the pre-auth gate, so an unauthenticated caller can no longer feed the hub an unbounded stream before the token check (native IPP routes keep their exemption). (2) /print answers auto_queued as a REAL BOOLEAN again (the old `a and b` expression returned the hold-reason STRING when a job was held - typed clients like the Laravel integration got \"auto_queued\": \"printer X is offline...\" - the text now travels in its own held_reason response field). (3) config.json (which holds the API token) is written 0600 via os.open+fsync+os.replace and the data folder is created/tightened 0700, so on a multi-user machine other local users can no longer read the token, plus the Linux user-unit gains NoNewPrivileges + PrivateTmp. (4) Every response now carries Referrer-Policy: no-referrer so token-bearing pages and PDFs cannot leak the hub URL through the Referer header (token_header_only stays opt-in for old installs on purpose - flipping it would break existing QR /send links). (5) Raw CUPS printing spools through tempfile.mkstemp instead of the predictable advprint-raw-<pid>.prn that every raw job in the process SHARED (two concurrent raw jobs raced on one filename and a shared /tmp allowed a symlink pre-create), deleted in finally. (6) A web page can no longer feed paper to the printer without a real user gesture - the window.print hook now requires navigator.userActivation.isActive and the service worker adds a per-tab rate limit (max 3 print jobs / 10 s), while Ctrl+P keeps working because it IS a user gesture. (7) db_update() validates UPDATE column names against a JOB_UPDATE_COLUMNS allow-list (values were always parameterised - this removes the identifier foot-gun for future callers). (8) The no-op identity placeholder that only looked like escaping is gone from the console and the signing key folder is now git-ignored (key rotation + history purge remain an explicit owner decision - documented in RELEASE-NOTES-v3.5.11.md). KEEPS the v3.5.10 ONE POWER SWITCH (POPUP + CONSOLE + OPTIONS = THE SAME SWITCH): the popup master switch could turn itself back ON - it wrote only the browser's local storage while the hub sync copied the STALE console value back over it on the 5-minute alarm, and the hub never even learned about popup changes (popup switch and console switch performed DIFFERENT operations). Fixed in depth: every local power-key change is PUSHED into the hub ext_prefs mirror within a second (debounced, full-object POST that preserves print_defaults) and retried every minute / on popup open / on startup while the hub is offline, adoption SKIPS the stale hub copy while a local push is pending (last writer wins - nothing flips itself back any more), a fast 1-minute ext-pref sync alarm plus getCfg-sync and a popup storage listener make every flip visible on every other surface within seconds, and the Queue tab status card is LIVE now (it was static demo HTML - Queue mode ON / hub #2047 hardcoded - so the Queue-mode switch had no visible effect anywhere; it now renders the real queueMode + the real pause state + the real printing count on every poll). Keeps the v3.5.9 UNBREAKABLE DEB BUILD (SCANNER-PROOF STAGING), the v3.5.8 REAL WINDOW BUTTONS + BRAND + TAB MEMORY console and the v3.5.7 SILENT WINDOWS guarantee: CREATE_NO_WINDOW on every helper the hub launches, zero flicker. Keeps the full v3.5.5 build kit: build.cmd / scripts/build-all.py packs the CRX with the stable key, syncs + Chrome-verifies every embedded copy, builds the extension zip, a WSL-free pure-Python DEB and the NSIS Setup EXE, and hard-fails on any missing source file, any drifted unix/windows twin copy or any setup.nsi File reference that does not resolve. - AND THE OWNER FOLLOW-UP FIX (stays v3.5.17, the owner: \"no need try every time load call and load - no need load once hide it\"): HIDDEN PRINTERS ARE NEVER LOADED AGAIN - the status scan DROPS every hidden name (result AND standing cache) so nothing probes or tracks a hidden printer's state, GET /printers ?all=1 answers hidden rows STATICALLY (status literally \"hidden\", NO ipp_queue, NO ipp_path), hide/show/preset flush the cached status map THE MOMENT they run (no rescan, zero load), the name self-heal never \"corrects\" a hidden name, and a job naming a hidden printer still prints by exact name because unknown printers never block - the manual Unhide is the ONLY thing that loads a printer again. The grey Hidden printers card shows NAMES only and the console loads it once per visit, never per poll. AND THE OWNER FOLLOW-UP (still v3.5.20, the owner: \"LAN Sharing - let other PCs and phones print doc more details need in window/unix/android screenshot how to connect step by step where add ipp or other so normal nontech user show this and connect easly . rule also indevidual url /content example add every document more easly with example\"): (4) EVERY GUIDE SECTION HAS ITS OWN ADDRESS - /docs/lan-sharing, /docs/windows-11, /docs/android, /docs/rules ... every heading carries a copy-link chip, the table of contents is a grid of address cards, /content/<slug> answers the same page, an individual address opens the guide scrolled + flashed to that exact section and a mistyped slug gets a friendly page listing every valid address; the console Docs modal passes the token so the deep links work inside it too. (5) THE CONNECT WALKTHROUGH: the LAN Sharing / IPP part of the guide grew into a step-by-step, click-by-click connect course for non-technical users - first FIND your hub's printer URL (real screenshots of the printer card COPY chip and the IPP QR dialog), then one illustrated subsection per device: Windows 11 (Settings > Printers & scanners > Add device > Add manually > IPP Device), Windows 10 (Add a printer using an IP address), macOS (Printers & Scanners > IP > IPP), Ubuntu/Linux (Settings > Printers > Add + CUPS), Android (Default Print Service / add printer by IP with the ipp:// URL) and iPhone/iPad (AirPrint) - plus one-queue-per-printer slugs, the RAW 9100 port and a connect troubleshooting checklist; EVERY guide section now also carries a worked EXAMPLE box so anyone can learn and implement, and the whole guide still rebuilds with every release from the hub file.")
+VERSION = "3.5.24"
+VERSION_NAME = ("v3.5.24 (CRX SIGNATURE VERIFIED + DOMAIN MODE RELIABILITY - THE NAME NOW RESOLVES ON OTHER DEVICES + DEFAULT advprint.local + THE QR/CAPTION MATCH - fresh clean base carried from the 3.5.23 release, the owner: \"printer.local's DNS address could not be found. Diagnosing the problem. DNS_PROBE_POSSIBLE http://printer.local:9235/send?token=... only access same pc not access from other pc. phone etc but http://192.168.0.121:9235 work but not http://printer.local:9235 any access domain not work for same network. QR code show different on qrcode and bottom text both is different. domain name default be advprint.local fixed\" - WHAT SHIPPED IN v3.5.24 - (1) THE RESOLVER DRAIN FIX (why OTHER devices could not resolve the name): the mDNS responder loop used to run its maintenance tick AND read at most ONE packet per 3 s window (settimeout(2.0) + a single recvfrom) - on a real LAN that one slot was almost always consumed by the hub's own looped-back announcements (IP_MULTICAST_LOOP is on by default) or other devices' mDNS chatter, so the actual A query for <hub_domain> arriving from another PC/phone was DROPPED and nothing ever answered it - the OS caches on the hub PC itself were still filled by the looped announcements, which is EXACTLY why the name resolved on the same PC and nowhere else; now the tick only runs when the line is quiet (>= 2.5 s since the last tick) and the blocking recv answers EVERY packet the moment it arrives - a burst of queries (Windows fires 2-3, phones retry) is all answered. (2) RFC 6762 ANSWER POLISH: a question with the QU bit (top QCLASS bit set) gets a UNICAST reply straight to the asker even when it listens on 5353, legacy clients (source port != 5353) keep the unicast reply WITH the echoed question, multicast replies now carry NO echoed questions (QDCOUNT 0), the socket joins the multicast group on EVERY non-loopback IPv4 interface (the kernel used to pick only the default-route NIC, so a query arriving on another NIC was never seen), pins IP_MULTICAST_IF to the LAN IP and TTL 255, and a DHCP IP change REOPENS the socket so membership + the outbound interface follow the NEW IP before a goodbye + the startup burst (2 announces ~1 s apart, RFC 6762 8.3) republish every record. (3) THE DEFAULT DOMAIN IS advprint.local (the owner: \"doamin name default be advprint.local fixed\"): the config default + a one-time .domain-migrated-3524 migration upgrades a stored printer.local to advprint.local on the first 3.5.24 boot (a deliberately set custom name - including \"\" = off - is never touched, and setting printer.local back by hand keeps it); the LAN tab placeholder + notes, the add-printer card domain chips and the /ipp/print landing page all say advprint.local now; the claim probe + the passive conflict watch still keep ONE unique name per network (advprint.local taken -> advprint-2.local / -3 ...). (4) THE QR/CAPTION MATCH (the owner: \"QR code show different on qrcode and bottom text both is different\"): in the QR modal the big line under the QR is EXACTLY the link the QR encodes (the http:// printer page any phone camera opens), the ipp:// add-printer URL and the domain form sit in their OWN labelled rows below with a clearly labelled Copy add-printer URL button - no more seemingly contradictory text. (5) READABLE BLOCKED-MDNS DIAGNOSIS: /health carries hub_mdns_fw (the installer's 'AdvPrint Pro mDNS' UDP 5353 firewall-rule state on Windows) and the LAN Domain card says \"Windows Firewall is BLOCKING mDNS (UDP 5353 inbound) ...\" when the rule is gone (ip:port still works), the card note carries the AP-isolation hint, and a stale conflict message can never stick any more (the note RESTORES to the default text when the state is clean). CARRIED FROM v3.5.23 UNCHANGED - v3.5.23 (CRX SIGNATURE VERIFIED + DOMAIN MODE - ip:port AND domain:port WORK AT THE SAME TIME + THE ipp:// DOC FIX - fresh clean base carried from the 3.5.22 release, the owner: \"thanks 3.5.22 is now base extra ipp feature privious working + add extra domain:port printer.local:port same time ip:port so that when ip of center pc change it also work domain be customabae some network one unique domain must otherwise it conflect,so custom domain also support ,so any time new ip same network can acceess and print 192.168.x.x now ip:port and domain:port both working for hub so tools be pore profetional ,doc ipp:// but in doc it show httpp:// that not work ipp, now ip and domain both mode same time workable .update 3.5.23\" - WHAT SHIPPED IN v3.5.23 - (1) THE DOMAIN MODE - ip:port AND domain:port AT THE SAME TIME: the hub answers on <hub_domain>:port (default printer.local) NEXT TO 192.168.x.x:port - ONE extra A record (+ AAAA) riding the EXISTING pure-stdlib mDNS responder, so the name resolves on every phone/PC/TV that speaks mDNS (.local); the console AND the ipp:// printer URL both work by NAME, and when the center PC's DHCP IP changes the responder's existing IP-change re-announce publishes the name with the NEW IP automatically - any time a new IP on the same network, access and print; ip:port keeps working the whole time. (2) THE CUSTOM UNIQUE DOMAIN: config.json \"hub_domain\" (console LAN tab -> the Domain address card -> type + Save) accepts any unique DNS name - office-printer.local, hub.print.local ... - lowercase letters/digits/hyphens/dots validated in POST /config BEFORE it reaches config.json, \"\" turns the extra name off; names ending .local resolve everywhere without a DNS server, other names need a router/DNS entry. (3) ONE UNIQUE DOMAIN PER NETWORK - OR THE HUB RENAMES ITSELF: before claiming a NEW name the responder PROBES the LAN three times (RFC 6762 section 6 simplified - a response that actually NAMES the candidate from another host = taken; unrelated answers are ignored) and when the name is already used it auto-switches to printer-2.local / -3 / -4 ... (never re-claiming a dead name) with a readable log line; a PASSIVE WATCH also scans every received mDNS response for another responder announcing OUR live name with a DIFFERENT A record (two centers both left on the default printer.local) and after two sightings this hub renames itself the same way; /health carries hub_domain (the LIVE name) + hub_domain_cfg + hub_domain_conflict and the console LAN card shows ON AIR / CONFLICT / OFF with the readable reason. (4) THE ipp:// DOC FIX (the owner: \"doc ipp:// but in doc it show httpp:// that not work ipp\"): every place the product taught PASTING a printer URL now shows the ipp:// scheme the OS add-printer boxes actually accept - the guide's Windows-paste tip, Windows 11 step 6, Windows 10 step 5 + both example boxes, the /ipp/print landing page (\"paste THIS one\" beside the ipp:// URL, the http:// form demoted to a labelled browser-test link, the Windows step now pastes ipp://), the ONE UI add-printer card (ippGuideWin filled with ippUrl() now, the http:// chip labelled \"browser test only\"), the built-in quick-start fallback and the legacy dashboard's add-by-URL. (5) THE DOMAIN ADDRESS CARD IN THE LAN TAB: the live name + port as copyable chips (domain console URL + ipp:// domain printer URL), a Save-domain input through the same POST /config gate, the ON AIR / CONFLICT / OFF chip, domain URL chips inside the add-printer card (Windows / macOS / Android rows name the domain form) and the ipp QR note lists the domain printer-add URL when the extra name is live. CARRIED FROM v3.5.22 UNCHANGED - THE ONE-UI CONSOLE FIXES (the owner: \"fix Hub offline - retrying every 3 s ... when history filter any status then All status select it not show any more without relaod fullpage i think fileter has problem/bug. Job History hub SQLite bulk reprint manager waiting jobs are never touched (no needed same line this sub nuder this title for all sub), most importernt linkup docs ouwn section in all tab right div button of doc modal and modal bellow full guidepage. quick start guide modal alter some time it show old guide it also fixed needed. now 3.5.21 as base then update 3.5.22 give.\"): THE HISTORY FILTER ANSWERS INSTANTLY (bindHistoryFilters - the Job History status select, the search box and the load-limit select re-render the table the MOMENT they change, even while the hub is offline; the pristine _histRowTmpl/_queueRowTmpl + guarded checkbox access killed the dead-table root cause where the zero-match placeholder row poisoned the row template), ONE FLAKY ANSWER CAN NO LONGER DARKEN THE WHOLE CONSOLE (the poll's secondary endpoints soft-fail onto last-known mirrors _lastStats/_lastQueue/_lastPrinters/_lastCfg - only /health + /jobs are required, so the \"Hub offline - retrying every 3 s ...\" card shows only for a hub that really does not answer), THE SUBTITLE UNDER THE TITLE in every one of the 17 tabs (pure CSS order + flex-basis), DOCS IN EVERY TAB (all 17 tab headers carry a Docs button - data-docs - that opens the docs modal with the FULL live guide scrolled to that tab's own section) and THE QUICK-START GUIDE NEVER GOES STALE (openDocs() generation guard _docsGen, cache-busted iframe URL v=<version> + timestamp, the 8 s fallback CLEARLY LABELLED as the built-in quick start). CARRIED FROM v3.5.21 UNCHANGED - THE FAST PRINT RELEASE - SHARED IPP PRINTING: 1-5 MINUTES -> INSTANT (the owner: \"Printing Time Faster needed when from other phpne pc ipp it take many time more then 1mim some time 5min but needed instant faster this process some timereceipt two pc in one itserve needed faster but this process very bad . how profetionaly it faster printing hub update 3.5.21 fastest improvement profetionaly and standard processing better improvment this speed.thanks\"): the WARN-AND-GO STATUS MAP (Windows' DetectedErrorState 3 Low Paper / 5 Low Toner are LEVEL WARNINGS - READY, they never hold a job, the real blockers stay blocking), the HOLD GRACE (hold_grace_seconds, default 45 - a local spooler-backed job past the grace prints anyway through the OS spooler buffer, direct IP destinations keep the strict wait), the print path reading the NEVER-blocking cached status map (printer_ready_fast) with ONE fresh re-check before an actual hold, retry_base_seconds default 10 (10/20/40 s backoff) with the one-time .fastprint-migrated-3521 migration, and the 8 s held-release pass on the cached map. CARRIED FROM v3.5.20 UNCHANGED - THE IPP JOB STATUS FIX - THE SENDER DEVICE SEES THE PRINT FINISH (the owner: \"When print through ipp complete print by hub but sender device it not show complete status it has simple bug for all Share Printing ipp related update 3.5.20 on base 3.5.19\"): every IPP job group carries the FULL RFC 8011 job description - job-printer-uri (REQUIRED by RFC 8011 4.3.2 - the Microsoft IPP Class Driver, Android's Default Print Service, iOS PrintKit and CUPS correlate the polled job by printer uri) + time-at-creation / time-at-processing / time-at-completed in PRINTER-UP-TIME units ride EVERY group the hub emits (Print-Job / Print-URI / Send-Document / Create-Job / Get-Job-Attributes / Get-Jobs / Cancel-Job), the db state map is complete (forwarded maps to COMPLETED + job-completed-successfully, held reports job-hold-until-specified, scheduled a proper pending), and the submit responses report the job's REAL state read back from the db. CARRIED FROM v3.5.19 UNCHANGED - THE MODERN VERSION-FREE GUIDE + INSTALL FINISH PAGE 1-RUN 2-OPEN-THE-GUIDE (the owner: \"ui doc like this modarn design in guide you can designed like this or more beter no version related info needed fresh document (Hide - v3.5.17: no need like this) more profetional\" + \"when install complate 1.run 2.open doc goes http://127.0.0.1:9235/docs\" + \"update 3.5.18 to 3.5.19\"), THE NO-BLINK HIDDEN CARD (the grey Hidden-printers card renders CHANGE-ONLY: unchanged rows never touch the DOM), THE COMPACT LOCKED PREVIEW (the locked ?view=1 page keeps the details in the <title> + ONE muted bar line; the v3.5.13 HISTORY VIEW LOCK + HISTORY REFRESH themselves untouched: the locked ?view=1 HTML viewer answers every print attempt with the readable \"view is locked\" message while ?raw=1 serves the PDF inline, reprint via the \"Reprint button in the History tab\", window.print override, CSP + no-store), THE GUIDE REBUILT INSIDE THE PRODUCT, EVERY GUIDE SECTION AT ITS OWN /docs/<slug> ADDRESS + the /content/<slug> alias + THE CONNECT WALKTHROUGH (Windows 11 / Windows 10 / macOS / Ubuntu / Android / iPhone step-by-step). CARRIED BASE: this release keeps the FRESH CLEAN 3.5.13 BASE with ALL v3.5.14/v3.5.15 IP-LOCK FEATURES REMOVED and the FIX-MY-NETWORK DHCP REPAIR TOOL (the v3.5.16 release story, unchanged): the hub still NEVER touches Windows IP/DNS settings - the only netsh calls in the whole product remain the advfirewall inbound-allow rules. CARRIED FEATURE - the 3.5.17 HIDE PRINTERS engine (Hide button on every printer card, the grey Hidden printers card + one-click \"Hide common virtuals (PDF / XPS / OneNote / Fax)\" preset, hidden printers leave GET /printers / IPP queues / mDNS-Bonjour, queue names stop resolving, still printable by exact name, CLI printer-hide NAME / printer-show NAME, audited, printers_hidden capped at 64) AND the owner follow-up \"HIDDEN PRINTERS ARE NEVER LOADED AGAIN\": once hidden, the status scan drops the name from the result AND the standing cache so nothing probes or tracks a hidden printer - hide/show/preset flush the cached status map the moment they run (no rescan, zero load), GET /printers?all=1 answers hidden rows STATICALLY (status literally \"hidden\", NO ipp_queue, NO ipp_path), the name self-heal never \"corrects\" a hidden name, and the manual Unhide is the only thing that loads a printer again. KEEPS the v3.5.12 PAGE-TRIGGERED SILENT PRINT RATE LIMIT, OWNER-CONTROLLED + AUTOMATIC EXTENSION UPDATES BY DEFAULT: hookPrintAllow(tabId) limits PAGE-triggered silent printing as two REAL SETTINGS (hookPrintRateMax / hookPrintWindowSec, defaults unchanged: max 3 silent jobs / 10 s per tab) tuned in Console > Power Switches, riding the ext_prefs mirror; at the limit the page gets a READABLE \"rate limited ...\" error, never a silent refusal, and prints the USER starts are never rate-limited; manifest.json keeps update_url -> http://127.0.0.1:9235/extension/updates.xml (Chrome's own updater via /extension/updates.xml) and the service worker checks every 6 h with a click-to-update notification, ON by default (the \"Automatic extension updates\" switch, managed.json can pin it) - a normal user never needs chrome://extensions to receive the fixed extension. KEEPS the v3.5.10 ipp:// printer URL display (every printer URL the hub shows for OS/Android manual add still DISPLAYS ipp://ip:631/ipp/print, the scheme Android's manual-add screen actually accepts) - KEEPS the v3.5.6 LAN ADMIN CONSOLE (ui_admin_mode=lan, the factory default, with the extra admin_ips allow-list for trusted admin devices on any other network - every remote console session lands in the audit trail) - KEEPS the v3.5.11 SECURITY HARDENING (THE v3.5.10 SOURCE AUDIT FIXES, APPLIED WITHOUT CHANGING ANY FEATURE): the external audit of the v3.5.10 tree found eight security issues and one API bug - this release applies every fix that can land WITHOUT breaking a single existing client or workflow. (1) Chunked request bodies can no longer bypass MAX_BODY - the chunk-size header must now be 1-8 hex digits (the old int(b'-5',16) accepted a NEGATIVE size that lowered the running total and made rfile.read(-5) read until EOF) and a Transfer-Encoding: chunked request is treated as a LARGE body by the pre-auth gate, so an unauthenticated caller can no longer feed the hub an unbounded stream before the token check (native IPP routes keep their exemption). (2) /print answers auto_queued as a REAL BOOLEAN again (the old `a and b` expression returned the hold-reason STRING when a job was held - typed clients like the Laravel integration got \"auto_queued\": \"printer X is offline...\" - the text now travels in its own held_reason response field). (3) config.json (which holds the API token) is written 0600 via os.open+fsync+os.replace and the data folder is created/tightened 0700, so on a multi-user machine other local users can no longer read the token, plus the Linux user-unit gains NoNewPrivileges + PrivateTmp. (4) Every response now carries Referrer-Policy: no-referrer so token-bearing pages and PDFs cannot leak the hub URL through the Referer header (token_header_only stays opt-in for old installs on purpose - flipping it would break existing QR /send links). (5) Raw CUPS printing spools through tempfile.mkstemp instead of the predictable advprint-raw-<pid>.prn that every raw job in the process SHARED (two concurrent raw jobs raced on one filename and a shared /tmp allowed a symlink pre-create), deleted in finally. (6) A web page can no longer feed paper to the printer without a real user gesture - the window.print hook now requires navigator.userActivation.isActive and the service worker adds a per-tab rate limit (max 3 print jobs / 10 s), while Ctrl+P keeps working because it IS a user gesture. (7) db_update() validates UPDATE column names against a JOB_UPDATE_COLUMNS allow-list (values were always parameterised - this removes the identifier foot-gun for future callers). (8) The no-op identity placeholder that only looked like escaping is gone from the console and the signing key folder is now git-ignored (key rotation + history purge remain an explicit owner decision - documented in RELEASE-NOTES-v3.5.11.md). KEEPS the v3.5.10 ONE POWER SWITCH (POPUP + CONSOLE + OPTIONS = THE SAME SWITCH): the popup master switch could turn itself back ON - it wrote only the browser's local storage while the hub sync copied the STALE console value back over it on the 5-minute alarm, and the hub never even learned about popup changes (popup switch and console switch performed DIFFERENT operations). Fixed in depth: every local power-key change is PUSHED into the hub ext_prefs mirror within a second (debounced, full-object POST that preserves print_defaults) and retried every minute / on popup open / on startup while the hub is offline, adoption SKIPS the stale hub copy while a local push is pending (last writer wins - nothing flips itself back any more), a fast 1-minute ext-pref sync alarm plus getCfg-sync and a popup storage listener make every flip visible on every other surface within seconds, and the Queue tab status card is LIVE now (it was static demo HTML - Queue mode ON / hub #2047 hardcoded - so the Queue-mode switch had no visible effect anywhere; it now renders the real queueMode + the real pause state + the real printing count on every poll). Keeps the v3.5.9 UNBREAKABLE DEB BUILD (SCANNER-PROOF STAGING), the v3.5.8 REAL WINDOW BUTTONS + BRAND + TAB MEMORY console and the v3.5.7 SILENT WINDOWS guarantee: CREATE_NO_WINDOW on every helper the hub launches, zero flicker. Keeps the full v3.5.5 build kit: build.cmd / scripts/build-all.py packs the CRX with the stable key, syncs + Chrome-verifies every embedded copy, builds the extension zip, a WSL-free pure-Python DEB and the NSIS Setup EXE, and hard-fails on any missing source file, any drifted unix/windows twin copy or any setup.nsi File reference that does not resolve. - AND THE OWNER FOLLOW-UP FIX (stays v3.5.17, the owner: \"no need try every time load call and load - no need load once hide it\"): HIDDEN PRINTERS ARE NEVER LOADED AGAIN - the status scan DROPS every hidden name (result AND standing cache) so nothing probes or tracks a hidden printer's state, GET /printers ?all=1 answers hidden rows STATICALLY (status literally \"hidden\", NO ipp_queue, NO ipp_path), hide/show/preset flush the cached status map THE MOMENT they run (no rescan, zero load), the name self-heal never \"corrects\" a hidden name, and a job naming a hidden printer still prints by exact name because unknown printers never block - the manual Unhide is the ONLY thing that loads a printer again. The grey Hidden printers card shows NAMES only and the console loads it once per visit, never per poll. AND THE OWNER FOLLOW-UP (still v3.5.20, the owner: \"LAN Sharing - let other PCs and phones print doc more details need in window/unix/android screenshot how to connect step by step where add ipp or other so normal nontech user show this and connect easly . rule also indevidual url /content example add every document more easly with example\"): (4) EVERY GUIDE SECTION HAS ITS OWN ADDRESS - /docs/lan-sharing, /docs/windows-11, /docs/android, /docs/rules ... every heading carries a copy-link chip, the table of contents is a grid of address cards, /content/<slug> answers the same page, an individual address opens the guide scrolled + flashed to that exact section and a mistyped slug gets a friendly page listing every valid address; the console Docs modal passes the token so the deep links work inside it too. (5) THE CONNECT WALKTHROUGH: the LAN Sharing / IPP part of the guide grew into a step-by-step, click-by-click connect course for non-technical users - first FIND your hub's printer URL (real screenshots of the printer card COPY chip and the IPP QR dialog), then one illustrated subsection per device: Windows 11 (Settings > Printers & scanners > Add device > Add manually > IPP Device), Windows 10 (Add a printer using an IP address), macOS (Printers & Scanners > IP > IPP), Ubuntu/Linux (Settings > Printers > Add + CUPS), Android (Default Print Service / add printer by IP with the ipp:// URL) and iPhone/iPad (AirPrint) - plus one-queue-per-printer slugs, the RAW 9100 port and a connect troubleshooting checklist; EVERY guide section now also carries a worked EXAMPLE box so anyone can learn and implement, and the whole guide still rebuilds with every release from the hub file.")
+
+
 
 
 
@@ -268,12 +270,12 @@ CFG = {
                                       #  for ports < 1024; on macOS/Linux
                                       #  the hub logs a hint when the bind
                                       #  is refused. 0 = off.
-    "hub_domain": "printer.local",    # v3.5.23 DOMAIN MODE: the hub ALSO
+    "hub_domain": "advprint.local",   # v3.5.24 DOMAIN MODE: the hub ALSO
                                       #  answers on <domain>:port - a mDNS
                                       #  A record the hub announces on the
                                       #  LAN next to its ip:port, so BOTH
                                       #  192.168.x.x:port AND
-                                      #  printer.local:port reach the hub
+                                      #  advprint.local:port reach the hub
                                       #  AT THE SAME TIME. When the center
                                       #  PC's DHCP IP changes, the hub
                                       #  re-announces the domain with the
@@ -621,6 +623,35 @@ def fastprint_migrate():
         log("[MIGRATE] fastprint skipped: %r" % (e,))
 
 
+def domain_default_migrate():
+    """v3.5.24 DOMAIN MODE one-time default rename (the owner: "printer.local
+    ... any access domain not work for same network ... doamin name default
+    be advprint.local fixed"). 3.5.23 configs carry the OLD default
+    "printer.local" explicitly (every save writes every CONFIG_KEYS value),
+    so changing the DEFAULT alone would never reach existing installs. The
+    first 3.5.24 boot upgrades a stored "printer.local" to the new default
+    "advprint.local" - once, gated by a marker file in the data folder (a
+    domain the owner set DELIBERATELY to anything else - including "" = off
+    - is never touched, and setting printer.local back by hand afterwards
+    keeps it)."""
+    try:
+        marker = os.path.join(CFG["data_dir"], ".domain-migrated-3524")
+        ensure_dirs()
+        if os.path.isfile(marker):
+            return
+        with open(marker, "w", encoding="utf-8") as f:
+            f.write("v3.5.24 one-time hub_domain default printer.local -> "
+                    "advprint.local\n")
+        if str(CFG.get("hub_domain") or "") == "printer.local":
+            CFG["hub_domain"] = "advprint.local"
+            write_config_file({k: CFG[k] for k in CONFIG_KEYS})
+            log("[MIGRATE] hub_domain default printer.local -> advprint.local"
+                " (v3.5.24 - set any unique name in the console LAN tab or"
+                " POST /config if you prefer another)")
+    except Exception as e:          # never block startup on migration
+        log("[MIGRATE] domain skipped: %r" % (e,))
+
+
 def init_config():
     """Merge config.json into CFG (env vars keep winning) and bootstrap the
     v2.0 token policy:
@@ -657,6 +688,7 @@ def init_config():
     # v3.5.21 FAST PRINT: one-time retry-backoff speed-up for configs
     # that still carry the old 30 s default on disk
     fastprint_migrate()
+    domain_default_migrate()
     env_token = _env("TOKEN") or None
     if "token" not in disk and not env_token:
         if fresh:
@@ -2430,6 +2462,10 @@ def build_health_snapshot():
         "hub_domain": (_mdns_state.get("dom") or None),
         "hub_domain_cfg": (CFG.get("hub_domain") or ""),
         "hub_domain_conflict": (_mdns_state.get("dom_conflict") or ""),
+        # v3.5.24: is the installer's UDP 5353 mDNS firewall rule in
+        # place? False on Windows = other devices cannot resolve the
+        # name (ip:port still works) - the LAN card says so.
+        "hub_mdns_fw": mdns_fw_rule_ok(),
         "ipp_std": {"up": bool(_IPP631_STATE.get("up")),
                     "port": int(_IPP631_STATE.get("port") or 0),
                     "err": _IPP631_STATE.get("err") or "",
@@ -8788,7 +8824,7 @@ embed,object,iframe{width:100%;height:100%;border:0}
                     # (1-63 chars each, 8 labels max, 253 total). "" turns
                     # the extra name off. Bare "local" is the mDNS zone
                     # itself and is refused - the name must be unique per
-                    # network (e.g. printer.local, office-printer.local).
+                    # network (e.g. advprint.local, office-printer.local).
                     d = str(val if val is not None else "").strip().lower()
                     while d.endswith("."):
                         d = d[:-1]
@@ -8800,7 +8836,7 @@ embed,object,iframe{width:100%;height:100%;border:0}
                         return self._send(400, {
                             "ok": False,
                             "error": "hub_domain must be a UNIQUE network "
-                                     "name like printer.local or "
+                                     "name like advprint.local or "
                                      "office-printer.local (letters, "
                                      "digits, hyphens, dots) - or empty "
                                      "to turn the extra name off"})
@@ -11345,7 +11381,7 @@ html[data-frame="flush"] .window{max-width:none;border-radius:0;border:none;box-
             <div class="stat g"><div class="d">7d 17 ok / 1 fail</div><div class="v">94.7%</div><div class="l">Success Rate</div></div>
             <div class="stat w"><div class="d">live</div><div class="v">4</div><div class="l">In Queue</div></div>
             <div class="stat r"><div class="d">1 offline</div><div class="v">3/4</div><div class="l">Printers Ready</div></div>
-            <div class="stat"><div class="d">hub</div><div class="v">v3.5.23</div><div class="l">Version</div></div>
+            <div class="stat"><div class="d">hub</div><div class="v">v3.5.24</div><div class="l">Version</div></div>
           </div>
 
           <!-- v3.2.3: the Quick-actions card is GONE - all six of its
@@ -11708,15 +11744,15 @@ html[data-frame="flush"] .window{max-width:none;border-radius:0;border:none;box-
             <div class="card-b" style="font-size:11.5px;color:var(--ink-2);line-height:1.7">
               <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;align-items:center">
                 <span class="chip info" id="hubDomainChip">STARTING</span>
-                <span class="mono" id="hubDomainUrl" style="background:#f1f5f9;border:1px solid #e2e8f0;border-radius:4px;padding:2px 8px;color:var(--blue-deep)">printer.local:9235</span>
+                <span class="mono" id="hubDomainUrl" style="background:#f1f5f9;border:1px solid #e2e8f0;border-radius:4px;padding:2px 8px;color:var(--blue-deep)">advprint.local:9235</span>
                 <button class="btn small blue" data-act="copy-domain-url">Copy domain console URL</button>
                 <button class="btn small blue" data-act="copy-domain-ipp">Copy ipp:// domain printer URL</button>
               </div>
               <div class="frow" style="margin-bottom:6px;align-items:center">
-                <input class="inp mono" id="hubDomainInput" placeholder="custom domain — e.g. printer.local or office-printer.local (UNIQUE on this network; empty = off)" style="flex:1;min-width:260px;font-size:11.5px">
+                <input class="inp mono" id="hubDomainInput" placeholder="custom domain — e.g. advprint.local (the default) or office-printer.local (UNIQUE on this network; empty = off)" style="flex:1;min-width:260px;font-size:11.5px">
                 <button class="btn small blue" id="hubDomainSave">Save domain</button>
               </div>
-              <div class="note" id="hubDomainMsg" style="margin:6px 0 0">The hub announces this name on your network (mDNS). Any device on the same Wi-Fi/LAN reaches the hub by <span class="mono">domain:port</span> — the console AND the <span class="mono">ipp://</span> printer URL — even after the center PC's DHCP IP changes; <span class="mono">ip:port</span> keeps working at the same time. Default <span class="mono">printer.local</span>: before claiming the name the hub PROBES the network — if another device already answers, it auto-switches to <span class="mono">printer-2.local</span> and says so here. Names ending in <span class="mono">.local</span> resolve everywhere without a DNS server; other names need a router/DNS entry.</div>
+              <div class="note" id="hubDomainMsg" style="margin:6px 0 0">The hub announces this name on your network (mDNS). Any device on the same Wi-Fi/LAN reaches the hub by <span class="mono">domain:port</span> — the console AND the <span class="mono">ipp://</span> printer URL — even after the center PC's DHCP IP changes; <span class="mono">ip:port</span> keeps working at the same time. Default <span class="mono">advprint.local</span>: before claiming the name the hub PROBES the network — if another device already answers, it auto-switches to <span class="mono">advprint-2.local</span> and says so here. Names ending in <span class="mono">.local</span> resolve everywhere without a DNS server; other names need a router/DNS entry. If OTHER devices still cannot open the name: a firewall must allow inbound <span class="mono">UDP 5353</span> (the Setup installer adds the rule), and some Wi-Fi routers block multicast between devices (AP isolation) — use <span class="mono">ip:port</span> there; the hub never touches your IP/DNS settings.</div>
             </div>
           </div>
 
@@ -11726,7 +11762,7 @@ html[data-frame="flush"] .window{max-width:none;border-radius:0;border:none;box-
               <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">
                 <span class="mono" id="ippUrlIpp" style="background:#f1f5f9;border:1px solid #e2e8f0;border-radius:4px;padding:2px 8px;color:var(--blue-deep)">ipp://10.26.94.206:9235/ipp/print</span>
                 <button class="btn small blue" data-act="copy-ipp-url">Copy ipp:// URL</button>
-                <span class="mono" id="ippUrlDomain" style="background:#f1f5f9;border:1px solid #e2e8f0;border-radius:4px;padding:2px 8px;color:var(--blue-deep)">ipp://printer.local:9235/ipp/print</span>
+                <span class="mono" id="ippUrlDomain" style="background:#f1f5f9;border:1px solid #e2e8f0;border-radius:4px;padding:2px 8px;color:var(--blue-deep)">ipp://advprint.local:9235/ipp/print</span>
                 <button class="btn small blue" data-act="copy-ipp-domain">Copy ipp:// domain URL</button>
                 <span class="mono" id="ippUrlHttp" style="background:#f1f5f9;border:1px solid #e2e8f0;border-radius:4px;padding:2px 8px;color:#64748b">http://10.26.94.206:9235/ipp/print</span>
                 <button class="btn small blue" data-act="copy-ipp-http">Copy http:// URL (browser test only)</button>
@@ -11736,15 +11772,15 @@ html[data-frame="flush"] .window{max-width:none;border-radius:0;border:none;box-
                 <tr><th style="width:110px">Device</th><th>How to add this printer</th></tr>
                 <tr><td><b>Windows 10 / 11</b></td><td>
                   Settings &#8594; Bluetooth &amp; devices &#8594; Printers &amp; scanners &#8594; <b>Add device</b> — the printer appears by itself (mDNS discovery), click it.
-                  Or: <b>Add manually</b> &#8594; &ldquo;Add a printer using an IP address or hostname&rdquo; &#8594; Device type <b>IPP Device</b> &#8594; paste <span class="mono" id="ippGuideWin">ipp://10.26.94.206:9235/ipp/print</span> (or the domain form <span class="mono" id="ippGuideWinDomain">ipp://printer.local:9235/ipp/print</span> — survives IP changes) &#8594; Next — Windows installs it with the built-in <b>IPP Class Driver</b>.</td></tr>
+                  Or: <b>Add manually</b> &#8594; &ldquo;Add a printer using an IP address or hostname&rdquo; &#8594; Device type <b>IPP Device</b> &#8594; paste <span class="mono" id="ippGuideWin">ipp://10.26.94.206:9235/ipp/print</span> (or the domain form <span class="mono" id="ippGuideWinDomain">ipp://advprint.local:9235/ipp/print</span> — survives IP changes) &#8594; Next — Windows installs it with the built-in <b>IPP Class Driver</b>.</td></tr>
                 <tr><td><b>macOS</b></td><td>
                   System Settings &#8594; Printers &amp; Scanners &#8594; it appears in the <b>Bonjour list</b> — click it.
-                  Or: IP tab &#8594; Protocol <b>IPP</b> &#8594; Address <span class="mono" id="ippGuideMacHost">10.26.94.206:9235</span> (or the domain <span class="mono" id="ippGuideMacDomain">printer.local:9235</span>) &#8594; Queue <span class="mono">ipp/print</span>.</td></tr>
+                  Or: IP tab &#8594; Protocol <b>IPP</b> &#8594; Address <span class="mono" id="ippGuideMacHost">10.26.94.206:9235</span> (or the domain <span class="mono" id="ippGuideMacDomain">advprint.local:9235</span>) &#8594; Queue <span class="mono">ipp/print</span>.</td></tr>
                 <tr><td><b>iPhone / iPad</b></td><td>
                   Open anything printable &#8594; Share &#8594; <b>Print</b> &#8594; Select Printer — <b>AdvPrint Pro appears by itself</b> (AirPrint) while the phone is on the same Wi-Fi.</td></tr>
                 <tr><td><b>Android</b></td><td>
                   Print from any app &#8594; <b>Default Print Service / Mopria</b> — the printer is discovered automatically (mDNS).
-                  Manual add: Default Print Service &#8594; &#8942; &#8594; Add printer &#8594; <b>IP address</b> &#8594; <span class="mono" id="ippGuideAndroid">10.26.94.206</span> — Android assumes port <b>631</b> and <b>/ipp/print</b> by itself, where this hub mirrors <span class="mono" id="ippGuideAndroid631">ipp://10.26.94.206:631/ipp/print</span>. Paste the <b>ipp://</b> URI or just the IP — an <b>http://</b> URL keeps Android's Save button disabled (the hub still speaks plain HTTP/IPP underneath; only the displayed scheme changed). The domain form <span class="mono" id="ippGuideAndroidDomain">ipp://printer.local:631/ipp/print</span> works too and survives IP changes.</td></tr>
+                  Manual add: Default Print Service &#8594; &#8942; &#8594; Add printer &#8594; <b>IP address</b> &#8594; <span class="mono" id="ippGuideAndroid">10.26.94.206</span> — Android assumes port <b>631</b> and <b>/ipp/print</b> by itself, where this hub mirrors <span class="mono" id="ippGuideAndroid631">ipp://10.26.94.206:631/ipp/print</span>. Paste the <b>ipp://</b> URI or just the IP — an <b>http://</b> URL keeps Android's Save button disabled (the hub still speaks plain HTTP/IPP underneath; only the displayed scheme changed). The domain form <span class="mono" id="ippGuideAndroidDomain">ipp://advprint.local:631/ipp/print</span> works too and survives IP changes.</td></tr>
               </table></div>
               <div class="note" style="margin:10px 0 0">RAW / JetDirect lovers: add a <b>Standard TCP/IP port</b> — IP <span class="mono" id="ippGuideRawIp">10.26.94.206</span>, port <span class="mono">9100</span>, device type <b>Generic Network Card</b>. Prints go to THIS PC's printer through the AdvPrint Pro hub — 100% local, no cloud.</div>
             </div>
@@ -12855,7 +12891,7 @@ var QR_KINDS = {
             /* v3.2.6 BUG FIX 5: the QR ENCODES the http:// URL (phone
                browsers cannot open ipp:// - they Google-search it); the
                display + Copy below stay ipp:// for printer setup. */
-            note: "The QR contains the http:// printer URL - scanning opens it in any phone or PC browser (ipp:// would just trigger a Google search). The Copy button keeps the standard ipp:// URL that Windows, macOS and CUPS expect when ADDING the printer." }
+            note: "The QR carries the http:// printer page - scanning opens it in any phone or PC camera/browser (ipp:// would just trigger a Google search). The line under the QR is EXACTLY the link inside it; the add-printer URL(s) below are what you paste into the OS add-printer box." }
 };
 /* v3.2.9 BUG 3: EVERY device gets ITS OWN hub ip:port. The old lanBase()
    always used BOOT.lan_ip (the hub PC's own default-route address, e.g. a
@@ -12898,7 +12934,7 @@ function ippUrl(){
      Windows "IPP device", macOS, iOS AirPrint and CUPS expect. */
   return lanBase().replace(/^http:/, "ipp:") + "/ipp/print";
 }
-/* v3.5.23 DOMAIN MODE: the extra name the hub answers on next to
+/* v3.5.24 DOMAIN MODE: the extra name the hub answers on next to
    ip:port ("" = off). BOOT.hub_domain arrives with the page itself;
    _lastHealth.hub_domain is the LIVE claimed name - possibly the
    conflict auto-fallback printer-2.local - so the LIVE value wins. */
@@ -12938,16 +12974,29 @@ function openQR(kind){
   var d = QR_KINDS[kind]; if (!d) return;
   $("qr-title").textContent = d.title;
   var box = $("qr-box"); box.innerHTML = ""; box.appendChild(qrImgEl(kind));
-  $("qr-url").textContent = (kind === "ipp") ? ippUrl() : shareUrl(kind);
-  $("qr-note").textContent = (kind === "ipp")
-    ? d.note + "  QR code contains: " + lanBase() +
-      "/ipp/print  \u00b7  printer-add URL (copy): " + ippUrl() +
-      (ippUrlDomain() ? "  \u00b7  domain printer-add URL: " + ippUrlDomain()
-                      : "")
-    : d.note;
-  $("qr-copy").onclick = function(){
-    var u = (kind === "ipp") ? ippUrl() : shareUrl(kind);
-    copyText(u); toast("Link copied \u2014 " + u, "ok"); };
+  /* v3.5.24 QR/CAPTION MATCH (the owner: "QR code show different on
+     qrcode and bottom text both is different"): the big line under the
+     QR is now EXACTLY the link the QR encodes (shareUrl - for the IPP
+     tile that is the http:// form every phone camera can open), and
+     the ipp:// add-printer forms get their OWN labelled rows below. */
+  var payload = shareUrl(kind);
+  $("qr-url").textContent = payload;
+  if (kind === "ipp") {
+    var domU = ippUrlDomain();
+    var rows = ["Add-printer URL (paste in Windows / macOS / Android): " +
+      ippUrl()];
+    if (domU) rows.push("domain printer-add URL (survives IP changes): " +
+      domU);
+    $("qr-note").textContent = d.note + "  " + rows.join("  \u00b7  ");
+    $("qr-copy").textContent = "\uD83D\uDCCB Copy add-printer URL";
+    $("qr-copy").onclick = function(){
+      copyText(ippUrl()); toast("Link copied \u2014 " + ippUrl(), "ok"); };
+  } else {
+    $("qr-note").textContent = d.note;
+    $("qr-copy").textContent = "\uD83D\uDCCD Copy link";
+    $("qr-copy").onclick = function(){
+      copyText(payload); toast("Link copied \u2014 " + payload, "ok"); };
+  }
   openModal("qrmodal");
 }
 document.addEventListener("click", function(e){
@@ -13230,6 +13279,10 @@ function renderDashConn(){
 /* ---- v3.2.1 r2 LAN tab: fill the lrows with REAL values (the
    approved markup ships with design-demo values; the hub replaces
    them live - including the STANDARD ipp:// printer URL) ---- */
+/* v3.5.24: the DEFAULT Domain-card note (mirrors the static HTML) -
+   the render restores it when the state is clean so a stale conflict
+   message can never stick. */
+var DOM_NOTE_DEFAULT = "The hub announces this name on your network (mDNS). Any device on the same Wi-Fi/LAN reaches the hub by domain:port \u2014 the console AND the ipp:// printer URL \u2014 even after the center PC's DHCP IP changes; ip:port keeps working at the same time. Default advprint.local: before claiming the name the hub PROBES the network \u2014 if another device already answers, it auto-switches to advprint-2.local and says so here. Names ending in .local resolve everywhere without a DNS server; other names need a router/DNS entry. If OTHER devices still cannot open the name: a firewall must allow inbound UDP 5353 (the Setup installer adds the rule), and some Wi-Fi routers block multicast between devices (AP isolation) \u2014 use ip:port there; the hub never touches your IP/DNS settings.";
 function renderLanRows(){
   /* v3.2.2: fill every IPP URL / IP on the panel from the LIVE hub
      v3.2.9 BUG 3: all URLs are built per DEVICE (hubIp()/hubPort() -
@@ -13239,7 +13292,7 @@ function renderLanRows(){
   var ipEl = function(id, val){ var e = $(id); if (e) e.textContent = val; };
   ipEl("ippUrlIpp", ippUrl());
   ipEl("ippUrlHttp", lanBase() + "/ipp/print");
-  /* v3.5.23: the Windows IPP Device field wants the ipp:// scheme -
+  /* v3.5.24: the Windows IPP Device field wants the ipp:// scheme -
      an http:// URL is refused there (the owner: "doc ipp:// but in
      doc it show httpp:// that not work ipp"). The http:// chip above
      stays for a quick BROWSER test of the endpoint only. */
@@ -13248,7 +13301,7 @@ function renderLanRows(){
   ipEl("ippGuideAndroid", hubIp());
   ipEl("ippGuideAndroid631", "ipp://" + hubIp() + ":631/ipp/print");
   ipEl("ippGuideRawIp", hubIp());
-  /* v3.5.23 DOMAIN MODE: the domain chips in the add-printer card +
+  /* v3.5.24 DOMAIN MODE: the domain chips in the add-printer card +
      the Domain-address card. The live name (possibly the conflict
      fallback printer-2.local) wins over the configured one. */
   var domLive = hubDomain();
@@ -13277,7 +13330,17 @@ function renderLanRows(){
     if (dUrl) dUrl.textContent = domLive
       ? (domLive + ":" + hubPort())
       : "(extra name off — set one below)";
-    if (dMsg && confl) dMsg.textContent = confl;
+    if (dMsg) {
+      /* v3.5.24: the note RESTORES to the default text when the state
+         is clean (a stale conflict message used to stick), and the
+         blocked-mDNS firewall state gets its own readable line. */
+      var fwD = window._lastHealth ? window._lastHealth.hub_mdns_fw : null;
+      var fwBlocked = (fwD === false);
+      if (confl) dMsg.textContent = confl;
+      else if (fwBlocked) dMsg.textContent =
+        "Windows Firewall on this PC is BLOCKING mDNS (UDP 5353 inbound) - other PCs/phones cannot resolve the name while ip:port still works. Run the latest Setup exe over this install to re-add the rule (netsh rule 'AdvPrint Pro mDNS'). Some Wi-Fi routers also block multicast between devices (AP isolation) - use ip:port there; the hub never touches your IP/DNS settings.";
+      else dMsg.textContent = DOM_NOTE_DEFAULT;
+    }
     /* never stomp the input while the owner is typing in it */
     if (dInp && document.activeElement !== dInp && dInp.value !== domLive)
       dInp.value = domLive;
@@ -13534,7 +13597,7 @@ function renderAcl(){
     if (e.key === "Enter") { e.preventDefault(); addOne(); } });
 })();
 
-/* ---- v3.5.23 DOMAIN MODE: save the custom domain name ----
+/* ---- v3.5.24 DOMAIN MODE: save the custom domain name ----
    Same pattern as the Allowed-IPs card: POST /config { hub_domain }
    - the hub validates the shape (unique DNS name, "" = off), the
    mDNS responder notices the change on its next 3 s tick, PROBES
@@ -15041,7 +15104,7 @@ function renderExt(audit){
     rows.slice(0, 6).forEach(function(r2){
       var tr = tmpl.cloneNode(true), td = tr.querySelectorAll("td");
       td[0].innerHTML = "<b>" + esc(r2.who) + "</b>";
-      td[1].textContent = "v" + (BOOT.version || "3.5.23");
+      td[1].textContent = "v" + (BOOT.version || "3.5.24");
       td[2].textContent = r2.at ? r2.at.slice(11, 19) : "\u2014";
       td[3].innerHTML = '<span class="chip ok"><span class="d"></span>PAIRED</span>';
       tbl.appendChild(tr);
@@ -15063,7 +15126,7 @@ function renderExt(audit){
       m2.textContent = BASE + "/extension/updates.xml";
   });
   var crxChip = document.querySelector("#p-extension .frow .chip.ok");
-  if (crxChip) crxChip.innerHTML = '<span class="d"></span>CRX v' + (BOOT.version || "3.5.23") + " READY";
+  if (crxChip) crxChip.innerHTML = '<span class="d"></span>CRX v' + (BOOT.version || "3.5.24") + " READY";
   /* v3.2.8 STALE-CRX GUARD: ask the hub which package it really
    * serves (/extension/info is open, no token). Older than the hub
    * itself -> Chrome never updates -> browsers keep the old bugs.
@@ -15276,11 +15339,11 @@ async function renderUpdate(res){
    builder stays as the fallback when the guide cannot load.
    ============================================================ */
 function docsHtml(){
-  var v = esc(BOOT.version || "3.5.23");
+  var v = esc(BOOT.version || "3.5.24");
   var ip = esc(BOOT.lan_ip || location.hostname || "127.0.0.1");
   var port = esc(String(BOOT.port || location.port || "9235"));
   var base = "http://" + ip + ":" + port;
-  /* v3.5.23 DOMAIN MODE: the extra name this hub answers on ("" = off) */
+  /* v3.5.24 DOMAIN MODE: the extra name this hub answers on ("" = off) */
   var dom = esc(String((window._lastHealth && window._lastHealth.hub_domain)
     || BOOT.hub_domain || ""));
   var domLi = dom ? ('<li><b>Domain address:</b> <code>ipp://' + dom + ':'
@@ -18102,7 +18165,7 @@ figure.shot figcaption{padding:11px 16px 12px;font-size:13px;line-height:1.55;co
        <td><code>ipp://192.168.1.10:631/ipp/print</code></td></tr>
    <tr><td>The DOMAIN address (any device &#8212; survives IP
        changes)</td>
-       <td><code>ipp://printer.local:@@PORT@@/ipp/print</code></td></tr>
+       <td><code>ipp://advprint.local:@@PORT@@/ipp/print</code></td></tr>
   </table></div>
  <div class="tip"><b>Windows paste form:</b> the IPP Device field wants
   the <code>ipp://</code> URL &#8212; exactly what the COPY chip shows:
@@ -18110,7 +18173,7 @@ figure.shot figcaption{padding:11px 16px 12px;font-size:13px;line-height:1.55;co
   <code>http://</code> form of the same address is ONLY for opening the
   endpoint in a browser to test it &#8212; OS add-printer boxes refuse
   it as a printer URL, and Android's Save button stays disabled with
-  it. The domain form (<code>ipp://printer.local:@@PORT@@/ipp/print</code>)
+  it. The domain form (<code>ipp://advprint.local:@@PORT@@/ipp/print</code>)
   reaches the same hub and keeps working when its DHCP IP changes.</div>
 
  <h3 id="ipp-win11">5.1 Windows 11 &#8212; connect in 8 clicks<button
@@ -22698,77 +22761,130 @@ def _mdns_announce(ip, ttl=_MDNS_TTL, ip6=None):
 
 def _ipp_mdns_loop():
     """Responder thread: opens the socket while discovery is wanted,
-    answers queries, re-announces periodically, says goodbye (TTL 0)
+    answers EVERY query, re-announces periodically, says goodbye (TTL 0)
     when LAN sharing turns off. Any error silently downgrades to
-    "no discovery" - printing itself never depends on this."""
+    "no discovery" - printing itself never depends on this.
+    v3.5.24 THE DRAIN FIX (the owner: "printer.local ... only access
+    same pc not access from other pc, phone etc"): the loop used to run
+    its maintenance tick AND read at most ONE packet per 3 s window
+    (settimeout(2.0) + a single recvfrom). On a real LAN that one slot
+    is almost always consumed by chatter - the hub's own looped-back
+    announcements (IP_MULTICAST_LOOP is on by default) or other
+    devices' mDNS traffic - so the actual query for <hub_domain> was
+    DROPPED and nothing ever answered it. The OS caches on the hub PC
+    itself were still filled by the looped announcements, which is
+    exactly why the name resolved on the same PC and nowhere else.
+    Now the maintenance tick runs only when the line is quiet (>= 2.5 s
+    since the last tick) and the blocking recv answers EVERY packet the
+    moment it arrives; queries in a burst (Windows fires 2-3, phones
+    retry) are all answered."""
     while True:
         try:
-            want = (ipp_printer_enabled() and
-                    bool(CFG.get("ipp_mdns", True)))
-                    # v3.2.2: decoupled from share_lan - IPP printer mode
-                    # owns discovery (lan_listen_ensure now starts the
-                    # LAN listener for ipp_printer too, so advertising
-                    # without a listener can no longer happen)
-            ip = lan_ip() if want else None
-            if ip in ("127.0.0.1", "::1", ""):
-                want, ip = False, None
-            # v3.3.0 BUG 2: one usable IPv6 for the AAAA record
-            ip6 = (list_lan_ips6() or [None])[0] if want else None
-            sock = _mdns_state["sock"]
-            if want and sock is None:
-                _mdns_state["announced"] = False
-                _mdns_state["last_announce"] = 0.0
-                try:
-                    _mdns_state["sock"] = _mdns_socket_open()
-                    _mdns_state["err_logged"] = False
-                    log("[MDNS] AirPrint discovery UP on %s (%s) - the"
-                        " hub now shows up in phone/PC printer lists"
-                        % (ip, _mdns_instance_name()))
-                except OSError as e:
-                    if not _mdns_state["err_logged"]:
-                        log("[MDNS] cannot join multicast group (%s) -"
-                            " phones will need the manual IPP URL" % e)
-                        _mdns_state["err_logged"] = True
-                    _mdns_state["sock"] = None
-            elif not want and sock is not None:
-                _mdns_announce(ip or "0.0.0.0", ttl=0, ip6=ip6)   # goodbye
-                try:
-                    sock.close()
-                except OSError:
-                    pass
-                _mdns_state["sock"] = None
-                _mdns_state["announced"] = False
-                log("[MDNS] discovery stopped")
-            sock = _mdns_state["sock"]
-            if sock is not None:
-                if ip and (_mdns_state["ip"] != ip or
-                           _mdns_state.get("ip6") != ip6):
-                    _mdns_announce(ip, ttl=0, ip6=ip6)   # IP changed
+            now = time.time()
+            if now - float(_mdns_state.get("last_tick") or 0.0) >= 2.5 \
+                    or _mdns_state["sock"] is None:
+                _mdns_state["last_tick"] = now
+                want = (ipp_printer_enabled() and
+                        bool(CFG.get("ipp_mdns", True)))
+                        # v3.2.2: decoupled from share_lan - IPP printer
+                        # mode owns discovery (lan_listen_ensure now
+                        # starts the LAN listener for ipp_printer too,
+                        # so advertising without a listener can no
+                        # longer happen)
+                ip = lan_ip() if want else None
+                if ip in ("127.0.0.1", "::1", ""):
+                    want, ip = False, None
+                # v3.3.0 BUG 2: one usable IPv6 for the AAAA record
+                ip6 = (list_lan_ips6() or [None])[0] if want else None
+                sock = _mdns_state["sock"]
+                if want and sock is None:
                     _mdns_state["announced"] = False
-                _mdns_state["ip"] = ip
-                _mdns_state["ip6"] = ip6
-                # v3.5.23 DOMAIN MODE: probe/claim (or conflict-rename)
-                # the extra name BEFORE the announce decision, so a
-                # freshly won name rides the very next announce packet
-                if ip:
-                    _mdns_domain_tick(sock, ip, ip6)
-                if ip and (not _mdns_state["announced"] or
-                           time.time() - _mdns_state["last_announce"]
-                           >= _MDNS_ANNOUNCE_EVERY):
-                    _mdns_announce(ip, ip6=ip6)
-                sock.settimeout(2.0)
-                try:
-                    pkt, addr = sock.recvfrom(9000)
-                    # v3.5.23: passive conflict watch BEFORE answering
-                    _mdns_watch_domain_claim(pkt, addr, ip)
-                    _mdns_answer_query(pkt, addr, ip, ip6=ip6)
-                except socket.timeout:
-                    pass
-                except OSError:
-                    pass
+                    _mdns_state["last_announce"] = 0.0
+                    _mdns_state["burst"] = 2   # RFC 6762 8.3: 2x ~1 s apart
+                    try:
+                        _mdns_state["sock"] = _mdns_socket_open(ip)
+                        _mdns_state["err_logged"] = False
+                        log("[MDNS] AirPrint discovery UP on %s (%s) - the"
+                            " hub now shows up in phone/PC printer lists"
+                            % (ip, _mdns_instance_name()))
+                    except OSError as e:
+                        if not _mdns_state["err_logged"]:
+                            log("[MDNS] cannot join multicast group (%s) -"
+                                " phones will need the manual IPP URL" % e)
+                            _mdns_state["err_logged"] = True
+                        _mdns_state["sock"] = None
+                elif not want and sock is not None:
+                    _mdns_announce(ip or "0.0.0.0", ttl=0, ip6=ip6)  # goodbye
+                    try:
+                        sock.close()
+                    except OSError:
+                        pass
+                    _mdns_state["sock"] = None
+                    _mdns_state["announced"] = False
+                    log("[MDNS] discovery stopped")
+                sock = _mdns_state["sock"]
+                if sock is not None:
+                    if ip and _mdns_state.get("ip") and \
+                            (_mdns_state["ip"] != ip or
+                             _mdns_state.get("ip6") != ip6):
+                        # v3.5.24: the multicast membership + the outbound
+                        # interface must follow the NEW IP - reopen the
+                        # socket, kill the OLD cached records with a
+                        # goodbye in the old address's shape, and let the
+                        # startup burst republish everything (the extra
+                        # <hub_domain> record rides the rrset) with the
+                        # fresh address
+                        try:
+                            sock.close()
+                        except OSError:
+                            pass
+                        _mdns_state["sock"] = None
+                        try:
+                            _mdns_state["sock"] = _mdns_socket_open(ip)
+                        except OSError:
+                            _mdns_state["sock"] = None
+                        _mdns_announce(_mdns_state["ip"], ttl=0,
+                                       ip6=_mdns_state.get("ip6"))
+                        _mdns_state["announced"] = False
+                        _mdns_state["burst"] = 2
+                    _mdns_state["ip"] = ip
+                    _mdns_state["ip6"] = ip6
+                    # v3.5.23 DOMAIN MODE: probe/claim (or conflict-rename)
+                    # the extra name BEFORE the announce decision, so a
+                    # freshly won name rides the very next announce packet
+                    if ip and _mdns_state["sock"] is not None:
+                        _mdns_domain_tick(_mdns_state["sock"], ip, ip6)
+                    if ip and _mdns_state["sock"] is not None:
+                        if _mdns_state.get("burst", 0) > 0 and \
+                                time.time() - \
+                                _mdns_state["last_announce"] >= 1.0:
+                            _mdns_state["burst"] -= 1
+                            _mdns_announce(ip, ip6=ip6)
+                        elif not _mdns_state["announced"] or \
+                                time.time() - _mdns_state["last_announce"] \
+                                >= _MDNS_ANNOUNCE_EVERY:
+                            _mdns_announce(ip, ip6=ip6)
+            sock = _mdns_state["sock"]
+            if sock is None:
+                time.sleep(0.5)
+                continue
+            # v3.5.24 THE DRAIN: the blocking recv returns the moment a
+            # packet arrives, so a burst of queries is all answered; the
+            # tick above only runs when the line stays quiet for 0.5 s.
+            sock.settimeout(0.5)
+            try:
+                pkt, addr = sock.recvfrom(9000)
+                # v3.5.23: passive conflict watch BEFORE answering
+                _mdns_watch_domain_claim(pkt, addr,
+                                         _mdns_state.get("ip"))
+                _mdns_answer_query(pkt, addr, _mdns_state.get("ip"),
+                                   ip6=_mdns_state.get("ip6"))
+            except socket.timeout:
+                pass
+            except OSError:
+                pass
         except Exception:
             pass                    # discovery must never break the hub
-        time.sleep(3.0)
 
 
 def ipp_mdns_ensure():
@@ -22782,15 +22898,43 @@ def ipp_mdns_ensure():
     t.start()
 
 
-def _mdns_socket_open():
+def _mdns_socket_open(lan_ip=""):
+    """The responder socket. v3.5.24: joins the group on EVERY non-
+    loopback IPv4 interface (the kernel only picked the default-route
+    NIC before, so a query arriving on another NIC of a multi-homed PC
+    was never seen) and pins IP_MULTICAST_IF to the LAN IP so the
+    announcements leave via the SAME NIC the hub serves, with the
+    RFC 6762 TTL 255."""
     s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
     s.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
     try:
         s.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEPORT, 1)
     except (AttributeError, OSError):
         pass
-    mreq = socket.inet_aton(_MDNS_GROUP) + socket.inet_aton("0.0.0.0")
-    s.setsockopt(socket.IPPROTO_IP, socket.IP_ADD_MEMBERSHIP, mreq)
+    try:
+        s.setsockopt(socket.IPPROTO_IP, socket.IP_MULTICAST_TTL, 255)
+    except OSError:
+        pass
+    joined = 0
+    for ifip in (list_lan_ips() or [])[:16]:
+        if not ifip or ifip.startswith("127."):
+            continue
+        try:
+            s.setsockopt(socket.IPPROTO_IP, socket.IP_ADD_MEMBERSHIP,
+                         socket.inet_aton(_MDNS_GROUP) +
+                         socket.inet_aton(ifip))
+            joined += 1
+        except OSError:
+            pass
+    if not joined:
+        mreq = socket.inet_aton(_MDNS_GROUP) + socket.inet_aton("0.0.0.0")
+        s.setsockopt(socket.IPPROTO_IP, socket.IP_ADD_MEMBERSHIP, mreq)
+    if lan_ip:
+        try:
+            s.setsockopt(socket.IPPROTO_IP, socket.IP_MULTICAST_IF,
+                         socket.inet_aton(lan_ip))
+        except OSError:
+            pass
     try:
         s.bind(("", _MDNS_PORT))
     except OSError:
@@ -22830,6 +22974,12 @@ def _mdns_answer_query(pkt, addr, ip, ip6=None):
     echoed = b""
     qdcount = 0
     full_set_sent = False
+    # v3.5.24 RFC 6762 6.7: a question with the top QCLASS bit set (QU)
+    # asks for a UNICAST response - reply directly to the asker even
+    # when it listens on 5353. Legacy clients (source port != 5353)
+    # always get a unicast reply. Multicast replies carry NO echoed
+    # questions (RFC 6762 12: only legacy unicast responses echo them).
+    want_unicast = addr[1] != _MDNS_PORT
     for name, qtype, qclass, raw in qs:
         matched = False
         for svc, want in services.items():
@@ -22841,7 +22991,11 @@ def _mdns_answer_query(pkt, addr, ip, ip6=None):
             if not (dom and name == dom):
                 continue
         qdcount += 1
-        echoed += raw
+        if qclass & 0x8000:
+            want_unicast = True
+            echoed += raw[:-2] + (qclass & 0x7FFF).to_bytes(2, "big")
+        else:
+            echoed += raw
         if qtype in (_MDNS_QTYPE_PTR, _MDNS_QTYPE_ANY):
             answers += [r for r in _mdns_rrset(ip, ip6=ip6) if r]
             full_set_sent = True
@@ -22877,11 +23031,13 @@ def _mdns_answer_query(pkt, addr, ip, ip6=None):
                 pass
     if not answers:
         return
-    reply = _mdns_packet(answers, questions=echoed, qdcount=qdcount)
+    reply = _mdns_packet(answers,
+                         questions=(echoed if want_unicast else b""),
+                         qdcount=(qdcount if want_unicast else 0))
     try:
-        # legacy unicast clients (source port != 5353) get a unicast
-        # reply; mDNS-capable clients get multicast (RFC 6762 §18)
-        if addr[1] != _MDNS_PORT:
+        # legacy/QU clients get a unicast reply; mDNS-capable clients
+        # get multicast (RFC 6762 18)
+        if want_unicast:
             sock.sendto(reply, addr)
         else:
             sock.sendto(reply, (_MDNS_GROUP, _MDNS_PORT))
@@ -22918,6 +23074,35 @@ def firewall_rule_ok():
         ok = None
     _FW_CACHE["t"] = now
     _FW_CACHE["ok"] = ok
+    return ok
+
+
+_MDNS_FW_CACHE = {"t": 0.0, "ok": None}
+
+def mdns_fw_rule_ok():
+    """True/False = the installer's 'AdvPrint Pro mDNS' inbound UDP 5353
+    rule present/absent (Windows only; None = other OS or the netsh
+    query failed). A blocked mDNS is the OTHER reason other devices
+    cannot resolve <hub_domain> while ip:port still works - the Setup
+    installer adds the rule, but a port change, a cleanup tool or a
+    portable install can leave it missing. Cached for 30 s like
+    firewall_rule_ok()."""
+    if not IS_WIN:
+        return None
+    now = time.time()
+    if now - _MDNS_FW_CACHE["t"] < 30:
+        return _MDNS_FW_CACHE["ok"]
+    ok = None
+    try:
+        p = subprocess.run(
+            ["netsh", "advfirewall", "firewall", "show", "rule",
+             "name=AdvPrint Pro mDNS"],
+            capture_output=True, timeout=8, creationflags=HIDE)
+        ok = (p.returncode == 0)
+    except Exception:
+        ok = None
+    _MDNS_FW_CACHE["t"] = now
+    _MDNS_FW_CACHE["ok"] = ok
     return ok
 
 def firewall_allow():
@@ -24510,7 +24695,7 @@ def cmd_help():
   serve                     Start the hub (default) - listens on port %d
   testprint [a4|thermal]    Send a test page to the default printer
   printers                  List installed printers (+ status;
-                            [hidden] marks hidden ones - v3.5.23)
+                            [hidden] marks hidden ones - v3.5.24)
   printer-hide NAME         v3.5.17 HIDE PRINTERS: hide a printer -
                             it leaves every picker (console, popup,
                             child PCs), its IPP queue and Bonjour;

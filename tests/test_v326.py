@@ -188,8 +188,15 @@ def test_v326_qr_ipp_encodes_http_url(hub):
 
 
 def test_v326_qr_modal_shows_both_urls():
-    assert "QR code contains: " in CONSOLE
-    assert "printer-add URL (copy): " in CONSOLE
+    # v3.5.24 QR/CAPTION MATCH reworded the modal (the owner: "QR code
+    # show different on qrcode and bottom text both is different") - the
+    # line under the QR is the payload itself, the ipp:// printer-add
+    # forms have their own labelled rows; the intent is unchanged: the
+    # modal documents BOTH the http:// page the QR opens and the ipp://
+    # URL the OS add-printer box wants.
+    assert "The QR carries the http:// printer page" in CONSOLE
+    assert "Add-printer URL (paste in Windows / macOS / Android): " \
+        in CONSOLE
     assert "Google search" in CONSOLE   # the reason is documented
 
 

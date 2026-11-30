@@ -13,6 +13,22 @@ Web page ──► Chrome extension ──► AdvPrint Pro hub (localhost:9235) 
 
 ---
 
+## What's new in v3.5.24 (DOMAIN MODE RELIABILITY - the name resolves on OTHER devices, default advprint.local, the QR/caption match)
+
+**The fix you asked for:** `printer.local` resolved only on the hub PC
+itself - the responder read at most ONE mDNS packet per 3 s window and
+on a real LAN that slot was always consumed by chatter, so queries
+from other PCs/phones were never answered. The responder now answers
+EVERY packet the moment it arrives (plus RFC 6762 QU-bit unicast
+replies, per-interface multicast joins and the RFC startup burst), so
+`advprint.local:9235` resolves on the phone, the other PC, the TV.
+**The default domain is now `advprint.local`** (a one-time migration
+renames a stored `printer.local`; a custom name you set is kept), the
+QR modal's caption is now EXACTLY the link inside the QR with the
+`ipp://` add-printer forms in their own labelled rows, and /health +
+the LAN card diagnose a blocked UDP 5353 firewall rule. Full details:
+RELEASE-NOTES-v3.5.24.md.
+
 ## What's new in v3.5.23 (DOMAIN MODE - domain:port + ip:port at the same time, the ipp:// doc fix)
 
 Based on the 3.5.22 working code, exactly as ordered:

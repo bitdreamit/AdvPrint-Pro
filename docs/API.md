@@ -4,6 +4,16 @@ Base URL: `http://127.0.0.1:9235` (default)
 Auth: header `X-AdvPrint-Token: <token>` (fresh installs: a private random token - read it with `python advprint.py token`; legacy `X-PrintHub-Token` header accepted), or `?token=` query on GET navigation, or `"token"` JSON field.
 All responses are JSON with an `"ok"` field. The API is CORS-open; `Access-Control-Allow-Private-Network` is answered only to origins on the `allowed_origins` list (v2.9.1).
 
+**v3.5.24 - DOMAIN MODE RELIABILITY:** `/health` adds `hub_mdns_fw`
+(the "AdvPrint Pro mDNS" UDP 5353 firewall-rule state on Windows -
+`false` means other devices cannot resolve the domain while `ip:port`
+still works). The default `hub_domain` is `advprint.local` (a one-time
+`.domain-migrated-3524` migration renames a stored `printer.local`);
+the mDNS responder answers EVERY query now (QU-bit questions get
+unicast replies, multicast replies carry no echoed questions) and
+re-binds per interface on an IP change. Everything else is unchanged.
+
+
 **v3.5.23 - DOMAIN MODE + THE ipp:// DOC FIX:** the hub answers on
 `domain:port` (config `hub_domain`, default `printer.local`) next to
 `ip:port` at the same time - one mDNS A/AAAA record, re-announced on

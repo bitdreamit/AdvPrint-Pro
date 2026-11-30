@@ -964,7 +964,7 @@ html[data-frame="flush"] .window{max-width:none;border-radius:0;border:none;box-
             <div class="stat g"><div class="d">7d 17 ok / 1 fail</div><div class="v">94.7%</div><div class="l">Success Rate</div></div>
             <div class="stat w"><div class="d">live</div><div class="v">4</div><div class="l">In Queue</div></div>
             <div class="stat r"><div class="d">1 offline</div><div class="v">3/4</div><div class="l">Printers Ready</div></div>
-            <div class="stat"><div class="d">hub</div><div class="v">v3.5.23</div><div class="l">Version</div></div>
+            <div class="stat"><div class="d">hub</div><div class="v">v3.5.24</div><div class="l">Version</div></div>
           </div>
 
           <!-- v3.2.3: the Quick-actions card is GONE - all six of its
@@ -1327,15 +1327,15 @@ html[data-frame="flush"] .window{max-width:none;border-radius:0;border:none;box-
             <div class="card-b" style="font-size:11.5px;color:var(--ink-2);line-height:1.7">
               <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;align-items:center">
                 <span class="chip info" id="hubDomainChip">STARTING</span>
-                <span class="mono" id="hubDomainUrl" style="background:#f1f5f9;border:1px solid #e2e8f0;border-radius:4px;padding:2px 8px;color:var(--blue-deep)">printer.local:9235</span>
+                <span class="mono" id="hubDomainUrl" style="background:#f1f5f9;border:1px solid #e2e8f0;border-radius:4px;padding:2px 8px;color:var(--blue-deep)">advprint.local:9235</span>
                 <button class="btn small blue" data-act="copy-domain-url">Copy domain console URL</button>
                 <button class="btn small blue" data-act="copy-domain-ipp">Copy ipp:// domain printer URL</button>
               </div>
               <div class="frow" style="margin-bottom:6px;align-items:center">
-                <input class="inp mono" id="hubDomainInput" placeholder="custom domain — e.g. printer.local or office-printer.local (UNIQUE on this network; empty = off)" style="flex:1;min-width:260px;font-size:11.5px">
+                <input class="inp mono" id="hubDomainInput" placeholder="custom domain — e.g. advprint.local (the default) or office-printer.local (UNIQUE on this network; empty = off)" style="flex:1;min-width:260px;font-size:11.5px">
                 <button class="btn small blue" id="hubDomainSave">Save domain</button>
               </div>
-              <div class="note" id="hubDomainMsg" style="margin:6px 0 0">The hub announces this name on your network (mDNS). Any device on the same Wi-Fi/LAN reaches the hub by <span class="mono">domain:port</span> — the console AND the <span class="mono">ipp://</span> printer URL — even after the center PC's DHCP IP changes; <span class="mono">ip:port</span> keeps working at the same time. Default <span class="mono">printer.local</span>: before claiming the name the hub PROBES the network — if another device already answers, it auto-switches to <span class="mono">printer-2.local</span> and says so here. Names ending in <span class="mono">.local</span> resolve everywhere without a DNS server; other names need a router/DNS entry.</div>
+              <div class="note" id="hubDomainMsg" style="margin:6px 0 0">The hub announces this name on your network (mDNS). Any device on the same Wi-Fi/LAN reaches the hub by <span class="mono">domain:port</span> — the console AND the <span class="mono">ipp://</span> printer URL — even after the center PC's DHCP IP changes; <span class="mono">ip:port</span> keeps working at the same time. Default <span class="mono">advprint.local</span>: before claiming the name the hub PROBES the network — if another device already answers, it auto-switches to <span class="mono">advprint-2.local</span> and says so here. Names ending in <span class="mono">.local</span> resolve everywhere without a DNS server; other names need a router/DNS entry. If OTHER devices still cannot open the name: a firewall must allow inbound <span class="mono">UDP 5353</span> (the Setup installer adds the rule), and some Wi-Fi routers block multicast between devices (AP isolation) — use <span class="mono">ip:port</span> there; the hub never touches your IP/DNS settings.</div>
             </div>
           </div>
 
@@ -1345,7 +1345,7 @@ html[data-frame="flush"] .window{max-width:none;border-radius:0;border:none;box-
               <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">
                 <span class="mono" id="ippUrlIpp" style="background:#f1f5f9;border:1px solid #e2e8f0;border-radius:4px;padding:2px 8px;color:var(--blue-deep)">ipp://10.26.94.206:9235/ipp/print</span>
                 <button class="btn small blue" data-act="copy-ipp-url">Copy ipp:// URL</button>
-                <span class="mono" id="ippUrlDomain" style="background:#f1f5f9;border:1px solid #e2e8f0;border-radius:4px;padding:2px 8px;color:var(--blue-deep)">ipp://printer.local:9235/ipp/print</span>
+                <span class="mono" id="ippUrlDomain" style="background:#f1f5f9;border:1px solid #e2e8f0;border-radius:4px;padding:2px 8px;color:var(--blue-deep)">ipp://advprint.local:9235/ipp/print</span>
                 <button class="btn small blue" data-act="copy-ipp-domain">Copy ipp:// domain URL</button>
                 <span class="mono" id="ippUrlHttp" style="background:#f1f5f9;border:1px solid #e2e8f0;border-radius:4px;padding:2px 8px;color:#64748b">http://10.26.94.206:9235/ipp/print</span>
                 <button class="btn small blue" data-act="copy-ipp-http">Copy http:// URL (browser test only)</button>
@@ -1355,15 +1355,15 @@ html[data-frame="flush"] .window{max-width:none;border-radius:0;border:none;box-
                 <tr><th style="width:110px">Device</th><th>How to add this printer</th></tr>
                 <tr><td><b>Windows 10 / 11</b></td><td>
                   Settings &#8594; Bluetooth &amp; devices &#8594; Printers &amp; scanners &#8594; <b>Add device</b> — the printer appears by itself (mDNS discovery), click it.
-                  Or: <b>Add manually</b> &#8594; &ldquo;Add a printer using an IP address or hostname&rdquo; &#8594; Device type <b>IPP Device</b> &#8594; paste <span class="mono" id="ippGuideWin">ipp://10.26.94.206:9235/ipp/print</span> (or the domain form <span class="mono" id="ippGuideWinDomain">ipp://printer.local:9235/ipp/print</span> — survives IP changes) &#8594; Next — Windows installs it with the built-in <b>IPP Class Driver</b>.</td></tr>
+                  Or: <b>Add manually</b> &#8594; &ldquo;Add a printer using an IP address or hostname&rdquo; &#8594; Device type <b>IPP Device</b> &#8594; paste <span class="mono" id="ippGuideWin">ipp://10.26.94.206:9235/ipp/print</span> (or the domain form <span class="mono" id="ippGuideWinDomain">ipp://advprint.local:9235/ipp/print</span> — survives IP changes) &#8594; Next — Windows installs it with the built-in <b>IPP Class Driver</b>.</td></tr>
                 <tr><td><b>macOS</b></td><td>
                   System Settings &#8594; Printers &amp; Scanners &#8594; it appears in the <b>Bonjour list</b> — click it.
-                  Or: IP tab &#8594; Protocol <b>IPP</b> &#8594; Address <span class="mono" id="ippGuideMacHost">10.26.94.206:9235</span> (or the domain <span class="mono" id="ippGuideMacDomain">printer.local:9235</span>) &#8594; Queue <span class="mono">ipp/print</span>.</td></tr>
+                  Or: IP tab &#8594; Protocol <b>IPP</b> &#8594; Address <span class="mono" id="ippGuideMacHost">10.26.94.206:9235</span> (or the domain <span class="mono" id="ippGuideMacDomain">advprint.local:9235</span>) &#8594; Queue <span class="mono">ipp/print</span>.</td></tr>
                 <tr><td><b>iPhone / iPad</b></td><td>
                   Open anything printable &#8594; Share &#8594; <b>Print</b> &#8594; Select Printer — <b>AdvPrint Pro appears by itself</b> (AirPrint) while the phone is on the same Wi-Fi.</td></tr>
                 <tr><td><b>Android</b></td><td>
                   Print from any app &#8594; <b>Default Print Service / Mopria</b> — the printer is discovered automatically (mDNS).
-                  Manual add: Default Print Service &#8594; &#8942; &#8594; Add printer &#8594; <b>IP address</b> &#8594; <span class="mono" id="ippGuideAndroid">10.26.94.206</span> — Android assumes port <b>631</b> and <b>/ipp/print</b> by itself, where this hub mirrors <span class="mono" id="ippGuideAndroid631">ipp://10.26.94.206:631/ipp/print</span>. Paste the <b>ipp://</b> URI or just the IP — an <b>http://</b> URL keeps Android's Save button disabled (the hub still speaks plain HTTP/IPP underneath; only the displayed scheme changed). The domain form <span class="mono" id="ippGuideAndroidDomain">ipp://printer.local:631/ipp/print</span> works too and survives IP changes.</td></tr>
+                  Manual add: Default Print Service &#8594; &#8942; &#8594; Add printer &#8594; <b>IP address</b> &#8594; <span class="mono" id="ippGuideAndroid">10.26.94.206</span> — Android assumes port <b>631</b> and <b>/ipp/print</b> by itself, where this hub mirrors <span class="mono" id="ippGuideAndroid631">ipp://10.26.94.206:631/ipp/print</span>. Paste the <b>ipp://</b> URI or just the IP — an <b>http://</b> URL keeps Android's Save button disabled (the hub still speaks plain HTTP/IPP underneath; only the displayed scheme changed). The domain form <span class="mono" id="ippGuideAndroidDomain">ipp://advprint.local:631/ipp/print</span> works too and survives IP changes.</td></tr>
               </table></div>
               <div class="note" style="margin:10px 0 0">RAW / JetDirect lovers: add a <b>Standard TCP/IP port</b> — IP <span class="mono" id="ippGuideRawIp">10.26.94.206</span>, port <span class="mono">9100</span>, device type <b>Generic Network Card</b>. Prints go to THIS PC's printer through the AdvPrint Pro hub — 100% local, no cloud.</div>
             </div>
@@ -2474,7 +2474,7 @@ var QR_KINDS = {
             /* v3.2.6 BUG FIX 5: the QR ENCODES the http:// URL (phone
                browsers cannot open ipp:// - they Google-search it); the
                display + Copy below stay ipp:// for printer setup. */
-            note: "The QR contains the http:// printer URL - scanning opens it in any phone or PC browser (ipp:// would just trigger a Google search). The Copy button keeps the standard ipp:// URL that Windows, macOS and CUPS expect when ADDING the printer." }
+            note: "The QR carries the http:// printer page - scanning opens it in any phone or PC camera/browser (ipp:// would just trigger a Google search). The line under the QR is EXACTLY the link inside it; the add-printer URL(s) below are what you paste into the OS add-printer box." }
 };
 /* v3.2.9 BUG 3: EVERY device gets ITS OWN hub ip:port. The old lanBase()
    always used BOOT.lan_ip (the hub PC's own default-route address, e.g. a
@@ -2517,7 +2517,7 @@ function ippUrl(){
      Windows "IPP device", macOS, iOS AirPrint and CUPS expect. */
   return lanBase().replace(/^http:/, "ipp:") + "/ipp/print";
 }
-/* v3.5.23 DOMAIN MODE: the extra name the hub answers on next to
+/* v3.5.24 DOMAIN MODE: the extra name the hub answers on next to
    ip:port ("" = off). BOOT.hub_domain arrives with the page itself;
    _lastHealth.hub_domain is the LIVE claimed name - possibly the
    conflict auto-fallback printer-2.local - so the LIVE value wins. */
@@ -2557,16 +2557,29 @@ function openQR(kind){
   var d = QR_KINDS[kind]; if (!d) return;
   $("qr-title").textContent = d.title;
   var box = $("qr-box"); box.innerHTML = ""; box.appendChild(qrImgEl(kind));
-  $("qr-url").textContent = (kind === "ipp") ? ippUrl() : shareUrl(kind);
-  $("qr-note").textContent = (kind === "ipp")
-    ? d.note + "  QR code contains: " + lanBase() +
-      "/ipp/print  \u00b7  printer-add URL (copy): " + ippUrl() +
-      (ippUrlDomain() ? "  \u00b7  domain printer-add URL: " + ippUrlDomain()
-                      : "")
-    : d.note;
-  $("qr-copy").onclick = function(){
-    var u = (kind === "ipp") ? ippUrl() : shareUrl(kind);
-    copyText(u); toast("Link copied \u2014 " + u, "ok"); };
+  /* v3.5.24 QR/CAPTION MATCH (the owner: "QR code show different on
+     qrcode and bottom text both is different"): the big line under the
+     QR is now EXACTLY the link the QR encodes (shareUrl - for the IPP
+     tile that is the http:// form every phone camera can open), and
+     the ipp:// add-printer forms get their OWN labelled rows below. */
+  var payload = shareUrl(kind);
+  $("qr-url").textContent = payload;
+  if (kind === "ipp") {
+    var domU = ippUrlDomain();
+    var rows = ["Add-printer URL (paste in Windows / macOS / Android): " +
+      ippUrl()];
+    if (domU) rows.push("domain printer-add URL (survives IP changes): " +
+      domU);
+    $("qr-note").textContent = d.note + "  " + rows.join("  \u00b7  ");
+    $("qr-copy").textContent = "\uD83D\uDCCB Copy add-printer URL";
+    $("qr-copy").onclick = function(){
+      copyText(ippUrl()); toast("Link copied \u2014 " + ippUrl(), "ok"); };
+  } else {
+    $("qr-note").textContent = d.note;
+    $("qr-copy").textContent = "\uD83D\uDCCD Copy link";
+    $("qr-copy").onclick = function(){
+      copyText(payload); toast("Link copied \u2014 " + payload, "ok"); };
+  }
   openModal("qrmodal");
 }
 document.addEventListener("click", function(e){
@@ -2849,6 +2862,10 @@ function renderDashConn(){
 /* ---- v3.2.1 r2 LAN tab: fill the lrows with REAL values (the
    approved markup ships with design-demo values; the hub replaces
    them live - including the STANDARD ipp:// printer URL) ---- */
+/* v3.5.24: the DEFAULT Domain-card note (mirrors the static HTML) -
+   the render restores it when the state is clean so a stale conflict
+   message can never stick. */
+var DOM_NOTE_DEFAULT = "The hub announces this name on your network (mDNS). Any device on the same Wi-Fi/LAN reaches the hub by domain:port \u2014 the console AND the ipp:// printer URL \u2014 even after the center PC's DHCP IP changes; ip:port keeps working at the same time. Default advprint.local: before claiming the name the hub PROBES the network \u2014 if another device already answers, it auto-switches to advprint-2.local and says so here. Names ending in .local resolve everywhere without a DNS server; other names need a router/DNS entry. If OTHER devices still cannot open the name: a firewall must allow inbound UDP 5353 (the Setup installer adds the rule), and some Wi-Fi routers block multicast between devices (AP isolation) \u2014 use ip:port there; the hub never touches your IP/DNS settings.";
 function renderLanRows(){
   /* v3.2.2: fill every IPP URL / IP on the panel from the LIVE hub
      v3.2.9 BUG 3: all URLs are built per DEVICE (hubIp()/hubPort() -
@@ -2858,7 +2875,7 @@ function renderLanRows(){
   var ipEl = function(id, val){ var e = $(id); if (e) e.textContent = val; };
   ipEl("ippUrlIpp", ippUrl());
   ipEl("ippUrlHttp", lanBase() + "/ipp/print");
-  /* v3.5.23: the Windows IPP Device field wants the ipp:// scheme -
+  /* v3.5.24: the Windows IPP Device field wants the ipp:// scheme -
      an http:// URL is refused there (the owner: "doc ipp:// but in
      doc it show httpp:// that not work ipp"). The http:// chip above
      stays for a quick BROWSER test of the endpoint only. */
@@ -2867,7 +2884,7 @@ function renderLanRows(){
   ipEl("ippGuideAndroid", hubIp());
   ipEl("ippGuideAndroid631", "ipp://" + hubIp() + ":631/ipp/print");
   ipEl("ippGuideRawIp", hubIp());
-  /* v3.5.23 DOMAIN MODE: the domain chips in the add-printer card +
+  /* v3.5.24 DOMAIN MODE: the domain chips in the add-printer card +
      the Domain-address card. The live name (possibly the conflict
      fallback printer-2.local) wins over the configured one. */
   var domLive = hubDomain();
@@ -2896,7 +2913,17 @@ function renderLanRows(){
     if (dUrl) dUrl.textContent = domLive
       ? (domLive + ":" + hubPort())
       : "(extra name off — set one below)";
-    if (dMsg && confl) dMsg.textContent = confl;
+    if (dMsg) {
+      /* v3.5.24: the note RESTORES to the default text when the state
+         is clean (a stale conflict message used to stick), and the
+         blocked-mDNS firewall state gets its own readable line. */
+      var fwD = window._lastHealth ? window._lastHealth.hub_mdns_fw : null;
+      var fwBlocked = (fwD === false);
+      if (confl) dMsg.textContent = confl;
+      else if (fwBlocked) dMsg.textContent =
+        "Windows Firewall on this PC is BLOCKING mDNS (UDP 5353 inbound) - other PCs/phones cannot resolve the name while ip:port still works. Run the latest Setup exe over this install to re-add the rule (netsh rule 'AdvPrint Pro mDNS'). Some Wi-Fi routers also block multicast between devices (AP isolation) - use ip:port there; the hub never touches your IP/DNS settings.";
+      else dMsg.textContent = DOM_NOTE_DEFAULT;
+    }
     /* never stomp the input while the owner is typing in it */
     if (dInp && document.activeElement !== dInp && dInp.value !== domLive)
       dInp.value = domLive;
@@ -3153,7 +3180,7 @@ function renderAcl(){
     if (e.key === "Enter") { e.preventDefault(); addOne(); } });
 })();
 
-/* ---- v3.5.23 DOMAIN MODE: save the custom domain name ----
+/* ---- v3.5.24 DOMAIN MODE: save the custom domain name ----
    Same pattern as the Allowed-IPs card: POST /config { hub_domain }
    - the hub validates the shape (unique DNS name, "" = off), the
    mDNS responder notices the change on its next 3 s tick, PROBES
@@ -4660,7 +4687,7 @@ function renderExt(audit){
     rows.slice(0, 6).forEach(function(r2){
       var tr = tmpl.cloneNode(true), td = tr.querySelectorAll("td");
       td[0].innerHTML = "<b>" + esc(r2.who) + "</b>";
-      td[1].textContent = "v" + (BOOT.version || "3.5.23");
+      td[1].textContent = "v" + (BOOT.version || "3.5.24");
       td[2].textContent = r2.at ? r2.at.slice(11, 19) : "\u2014";
       td[3].innerHTML = '<span class="chip ok"><span class="d"></span>PAIRED</span>';
       tbl.appendChild(tr);
@@ -4682,7 +4709,7 @@ function renderExt(audit){
       m2.textContent = BASE + "/extension/updates.xml";
   });
   var crxChip = document.querySelector("#p-extension .frow .chip.ok");
-  if (crxChip) crxChip.innerHTML = '<span class="d"></span>CRX v' + (BOOT.version || "3.5.23") + " READY";
+  if (crxChip) crxChip.innerHTML = '<span class="d"></span>CRX v' + (BOOT.version || "3.5.24") + " READY";
   /* v3.2.8 STALE-CRX GUARD: ask the hub which package it really
    * serves (/extension/info is open, no token). Older than the hub
    * itself -> Chrome never updates -> browsers keep the old bugs.
@@ -4895,11 +4922,11 @@ async function renderUpdate(res){
    builder stays as the fallback when the guide cannot load.
    ============================================================ */
 function docsHtml(){
-  var v = esc(BOOT.version || "3.5.23");
+  var v = esc(BOOT.version || "3.5.24");
   var ip = esc(BOOT.lan_ip || location.hostname || "127.0.0.1");
   var port = esc(String(BOOT.port || location.port || "9235"));
   var base = "http://" + ip + ":" + port;
-  /* v3.5.23 DOMAIN MODE: the extra name this hub answers on ("" = off) */
+  /* v3.5.24 DOMAIN MODE: the extra name this hub answers on ("" = off) */
   var dom = esc(String((window._lastHealth && window._lastHealth.hub_domain)
     || BOOT.hub_domain || ""));
   var domLi = dom ? ('<li><b>Domain address:</b> <code>ipp://' + dom + ':'

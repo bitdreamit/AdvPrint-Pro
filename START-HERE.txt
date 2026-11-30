@@ -1,6 +1,19 @@
-AdvPrint Pro (Advanced Printer) v3.5.23 - START HERE
+AdvPrint Pro (Advanced Printer) v3.5.24 - START HERE
 ====================================================
 by Bit Dream IT - Innovative Healthcare Solutions
+
+QUICK NOTE ON v3.5.24 - DOMAIN MODE RELIABILITY
+The domain name now resolves on OTHER devices too (the responder used
+to answer at most ONE mDNS packet per 3 s - real LANs eat that slot
+with chatter, so your phone/other PC never got an answer). The default
+domain is now advprint.local (a stored printer.local is renamed once,
+automatically; your own custom name is never touched). The QR dialog
+shows the exact link the QR carries, with the ipp:// add-printer URLs
+in their own labelled rows. If the name still does not resolve from
+another device: Windows Firewall must allow inbound UDP 5353 (the LAN
+card tells you when it is blocked) and some Wi-Fi routers block
+multicast between devices (AP isolation) - use ip:port there.
+
 
 QUICK NOTE ON v3.5.23 - DOMAIN MODE + THE ipp:// DOC FIX
 ----------------------------------------------------------------
