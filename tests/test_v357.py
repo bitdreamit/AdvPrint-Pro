@@ -193,7 +193,7 @@ def test_v357_cups_lp_popen_hidden():
 
 def test_v357_existing_hidden_sites_untouched():
     a = adv()
-    assert a.count("creationflags=HIDE") == 22
+    assert a.count("creationflags=HIDE") == 23
     assert "creationflags=DETACHED, startupinfo=si" in a   # relaunch
     assert "AUTOCRX" in a and a.count('creationflags=HIDE)') >= 1
     assert "creationflags=HIDE, stdout=subprocess.DEVNULL" in a
@@ -257,9 +257,10 @@ def test_v357_sweep_totals():
         for first, _ in _console_binary_calls(src, path):
             counts[first] = counts.get(first, 0) + 1
     # per 4-file sweep (2 hub twins + 2 tool twins), all guarded:
-    # hub reg x3 + powershell x12 + schtasks x1 + netsh x1 + sc x1
-    # + taskkill x3 | tool.py: tasklist x1 + taskkill x2 + powershell x1
-    assert counts == {"reg": 6, "powershell": 24, "schtasks": 2,
+    # hub reg x3 + powershell x14 (x12 + the v3.5.25 mdns_firewall_allow
+    # UAC pass + the fw-allow thread's elevated pass) + schtasks x1 + netsh x1 + sc x1 + taskkill x3 |
+    # tool.py: tasklist x1 + taskkill x2 + powershell x1
+    assert counts == {"reg": 6, "powershell": 26, "schtasks": 2,
                       "netsh": 4, "sc": 2, "taskkill": 6, "tasklist": 2}
 
 

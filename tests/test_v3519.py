@@ -478,7 +478,8 @@ def test_v3519_release_docs_updated():
     assert os.path.exists(tpl)
     tb = io.open(tpl, encoding="utf-8").read()
     assert not re.search(r"3\.5\.\d", tb)
-    assert tb.count("@@PORT@@") == 31 and tb.count("@@CFGPATH@@") == 2
+    # v3.5.25: +1 token - the ZIP-way install line carries @@PORT@@ too
+    assert tb.count("@@PORT@@") == 37 and tb.count("@@CFGPATH@@") == 2
     for s in ("scripts/build_guide_3519.py", "scripts/smoke_v3519.py",
               "scripts/bump_3519.py"):
         assert os.path.exists(os.path.join(ROOT, *s.split("/"))), s

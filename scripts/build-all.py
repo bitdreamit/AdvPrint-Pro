@@ -285,6 +285,25 @@
 #      the ipp:// forms sit in their own labelled rows. (5) /health
 #      hub_mdns_fw + the LAN card diagnose a blocked UDP 5353.
 # ============================================================
+#  22. v3.5.25 EXTENSION DELIVERY FIX (the owner: "advprint.local
+#      only same pc work diffrentpc not work. but main problem
+#      download extention crx automatically block by browser not
+#      installed and nor download complete browser auto delete this
+#      extention .crx fixed 3.5.25 based on 3.5.24").
+#      (1) THE EXTENSION ZIP DELIVERY - the hub embeds the unpacked
+#      extension as a ZIP (EXT_ZIP_B64 via the embed step) and serves
+#      it OPEN at /extension/advprint-pro-extension.zip - Chrome
+#      DELETES a downloaded .crx (Safe Browsing), so humans install
+#      via ZIP + Load unpacked; the .crx endpoints stay for the
+#      policy installer + Chrome's updater. (2) the ONE UI Extension
+#      tab leads with "Install on this PC - the ZIP way" (one-click
+#      Download extension ZIP + the 4-step Load-unpacked guide), the
+#      Download CRX button is re-labelled (policy only). (3) the
+#      ONE-CLICK mDNS FIREWALL FIX - POST /tool fix-mdns-firewall
+#      (one elevated netsh, single UAC) re-adds the 'AdvPrint Pro
+#      mDNS' UDP 5353 rule; the LAN Domain card grows the Fix
+#      firewall (UAC) button; the note says Android browsers do not
+#      resolve .local names.
 import argparse
 import base64
 import filecmp

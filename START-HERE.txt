@@ -1,6 +1,22 @@
-AdvPrint Pro (Advanced Printer) v3.5.24 - START HERE
+AdvPrint Pro (Advanced Printer) v3.5.25 - START HERE
 ====================================================
 by Bit Dream IT - Innovative Healthcare Solutions
+
+QUICK NOTE ON v3.5.25 - EXTENSION DELIVERY FIX + THE mDNS FIREWALL FIX
+Chrome DELETES a downloaded .crx (Safe Browsing: "This file may be
+dangerous") and refuses to open one by hand - that is why the
+extension never installed from the .crx link. The .crx is only for the
+policy installer / Chrome's updater. THE HUMAN WAY IS THE ZIP: Console
+> Extension > "Download extension ZIP" (or open
+http://127.0.0.1:9235/extension/advprint-pro-extension.zip) -> unzip
+-> chrome://extensions -> Developer mode ON -> Load unpacked -> pick
+the unzipped folder. Works on Chrome / Edge / Brave / Vivaldi /
+Chromium / Opera, from ANY PC on the LAN. If advprint.local still only
+opens on the hub PC, press the new "Fix firewall (UAC)" button on the
+LAN tab (re-adds the UDP 5353 rule, one UAC prompt) - and note Android
+browsers do not resolve .local names at all: on Android use the
+ip:port link or the QR.
+
 
 QUICK NOTE ON v3.5.24 - DOMAIN MODE RELIABILITY
 The domain name now resolves on OTHER devices too (the responder used

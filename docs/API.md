@@ -4,6 +4,15 @@ Base URL: `http://127.0.0.1:9235` (default)
 Auth: header `X-AdvPrint-Token: <token>` (fresh installs: a private random token - read it with `python advprint.py token`; legacy `X-PrintHub-Token` header accepted), or `?token=` query on GET navigation, or `"token"` JSON field.
 All responses are JSON with an `"ok"` field. The API is CORS-open; `Access-Control-Allow-Private-Network` is answered only to origins on the `allowed_origins` list (v2.9.1).
 
+**v3.5.25 - EXTENSION DELIVERY FIX:** the hub serves the unpacked
+extension as a ZIP at the open endpoint
+`GET /extension/advprint-pro-extension.zip` (Content-Type
+`application/zip`, `Content-Disposition: attachment`) - Chrome deletes
+a downloaded `.crx`, so humans install via ZIP + *Load unpacked*;
+`/extension/info` adds `zip_url`. New `POST /tool` action
+`fix-mdns-firewall` (Windows): one elevated netsh re-adds the
+"AdvPrint Pro mDNS" UDP 5353 inbound rule and resets the check cache.
+
 **v3.5.24 - DOMAIN MODE RELIABILITY:** `/health` adds `hub_mdns_fw`
 (the "AdvPrint Pro mDNS" UDP 5353 firewall-rule state on Windows -
 `false` means other devices cannot resolve the domain while `ip:port`

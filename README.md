@@ -13,6 +13,25 @@ Web page ──► Chrome extension ──► AdvPrint Pro hub (localhost:9235) 
 
 ---
 
+## What's new in v3.5.25 (EXTENSION DELIVERY FIX - the ZIP way in, the auto-deleted .CRX out, the one-click mDNS firewall fix)
+
+- **Chrome no longer eats the extension install.** Chrome's Safe
+  Browsing flags a `.crx` downloaded from outside the Web Store as
+  dangerous and deletes it on completion - so the hub now serves the
+  unpacked extension as a **ZIP** at
+  `/extension/advprint-pro-extension.zip`, and the Console Extension
+  tab leads with a one-click **Download extension ZIP** button plus
+  the 4-step *Load unpacked* guide (chrome://extensions -> Developer
+  mode -> Load unpacked). The `.crx` endpoints stay for the policy
+  installer and Chrome's updater - the machine paths that work.
+- **One-click mDNS firewall fix.** If other devices still cannot
+  resolve `advprint.local`, the LAN Domain card shows a **Fix firewall
+  (UAC)** button (POST /tool `fix-mdns-firewall`) that re-adds the
+  "AdvPrint Pro mDNS" UDP 5353 rule with one elevated netsh - no
+  Setup re-run needed. The note also says Android browsers do not
+  resolve `.local` names (use the IP link or the QR there).
+- Details: RELEASE-NOTES-v3.5.25.md.
+
 ## What's new in v3.5.24 (DOMAIN MODE RELIABILITY - the name resolves on OTHER devices, default advprint.local, the QR/caption match)
 
 **The fix you asked for:** `printer.local` resolved only on the hub PC

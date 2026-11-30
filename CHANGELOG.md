@@ -1,6 +1,54 @@
 # Changelog - AdvPrint Pro (Advanced Printer)
 by Bit Dream IT - Innovative Healthcare Solutions
 
+## v3.5.25 - EXTENSION DELIVERY FIX - THE ZIP WAY IN, THE AUTO-DELETED .CRX OUT + THE ONE-CLICK mDNS FIREWALL FIX (2026-11-30)
+
+The owner: "advprint.local only same pc work diffrentpc not work. but
+main problem download extention crx automatically block by browser not
+installed and nor download complete browser auto delete this extention
+.crx fixed 3.5.25 based on 3.5.24".
+
+- THE EXTENSION ZIP DELIVERY: Chrome's Safe Browsing flags a .crx
+  downloaded from outside the Chrome Web Store as a dangerous file and
+  DELETES it the moment the download completes, and Chrome refuses to
+  open a .crx by hand at all - the .crx was never meant for humans.
+  The hub now embeds the unpacked extension as a ZIP (EXT_ZIP_B64,
+  filled by the same embed step that carries the ONE UI) and serves it
+  OPEN at `/extension/advprint-pro-extension.zip` (attachment; a newer
+  `AdvPrint-Pro-Extension-*.zip` dropped next to the crx wins, a
+  source-tree run zips `extension/` on the fly). Any PC on the LAN
+  downloads the ZIP over ip:port, unzips and Load-unpacked it - the
+  install that works on Chrome / Edge / Brave / Vivaldi / Chromium /
+  Opera with Developer mode, no Store, no policy.
+- THE CONSOLE LEADS WITH THE ZIP WAY: the Extension tab's first card
+  is "Install on this PC - the ZIP way" (one-click Download extension
+  ZIP + the 4-step Load-unpacked guide + the Firefox temporary note);
+  the old Download CRX button is re-labelled "Download CRX (policy
+  only)" with a readable warning that Chrome DELETES .crx downloads -
+  the .crx endpoints stay for the ExtensionInstallForcelist policy
+  installer and Chrome's updater (the machine paths that DO work);
+  /extension/info carries zip_url and the /extension landing page
+  leads with the ZIP + steps.
+- THE ONE-CLICK mDNS FIREWALL FIX: POST /tool action
+  `fix-mdns-firewall` runs ONE elevated netsh (single UAC prompt, the
+  fw-allow shape) that deletes + re-adds the "AdvPrint Pro mDNS"
+  UDP 5353 inbound rule, resets the 30 s check cache, re-checks and
+  audits; the LAN Domain card grows a "Fix firewall (UAC)" button
+  shown whenever hub_mdns_fw is false - a portable install, a cleanup
+  tool or a deleted rule no longer requires re-running Setup.
+- ANDROID NOTE: the Domain card note now also says Android browsers do
+  not resolve .local names at all (use the ip:port link or the QR on
+  Android - the OS add-printer path DOES speak mDNS).
+- Carried unchanged: the 3.5.24 DOMAIN MODE RELIABILITY (resolver
+  drain fix, RFC 6762 answer polish, default advprint.local +
+  migration, QR/caption match, hub_mdns_fw diagnosis), the 3.5.23
+  DOMAIN MODE (ip:port AND domain:port, custom unique domain, conflict
+  rename, ipp:// doc fix) and every older feature.
+
+CARRIED UNCHANGED: the 3.5.24 DOMAIN MODE RELIABILITY (the name
+resolves on OTHER devices - the drain fix; default advprint.local; the
+QR/caption match) and the full history below.
+
 ## v3.5.24 - DOMAIN MODE RELIABILITY - THE NAME RESOLVES ON OTHER DEVICES + DEFAULT advprint.local + THE QR/CAPTION MATCH (2026-11-30)
 
 The owner ordered: "printer.local's DNS address could not be found.
