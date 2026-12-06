@@ -257,7 +257,7 @@ def test_v358_window_button_css():
 def test_v358_silent_windows_carried():
     a, t = adv(), open(TOOL_PATHS[0], encoding="utf-8").read()
     assert "HIDE = 0x08000000 if IS_WIN else 0" in a
-    assert a.count("creationflags=HIDE") == 23
+    assert a.count("creationflags=HIDE") == 24
     assert t.count("creationflags=HIDE") == 6
     assert "CREATE_NO_WINDOW" in advprint.VERSION_NAME
     assert advprint.HIDE == 0              # POSIX: the flag is a no-op

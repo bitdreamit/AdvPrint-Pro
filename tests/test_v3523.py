@@ -74,7 +74,7 @@ def test_v3523_hub_version_and_name():
     for p in ADV_PATHS:
         t = io.open(p, encoding="utf-8").read()
         assert ('VERSION = "%s"' % V) in t
-        assert ('VERSION_NAME = ("v%s (CRX SIGNATURE VERIFIED' % V) in t
+        assert ('VERSION_NAME = ("v%s (THE ONE PRINTER IP' % V) in t
         # the release narrative names the DOMAIN MODE work AND carries
         # every older story
         assert "DOMAIN MODE" in t

@@ -13,6 +13,22 @@ Web page ──► Chrome extension ──► AdvPrint Pro hub (localhost:9235) 
 
 ---
 
+## What's new in v3.5.26 (THE ONE PRINTER IP - the URL you type stays - multihomed mDNS)
+
+- **One printer address everywhere.** The QR codes, the IPP answer
+  Windows saves, the mDNS discovery record and the console now all
+  carry ONE canonical address (`printer_ip()`: the `hub_ip` pin, else
+  the IPv4 on the default gateway's subnet, else the old probe) - so
+  a manually typed `ipp://192.168.1.101:...` queue no longer "auto
+  goes" `ipp://192.168.1.102:...` on a Wi-Fi+Ethernet (or VPN) hub PC.
+- **The URL you type stays.** The hub echoes the EXACT URI a client
+  asked for FIRST in every IPP answer - the queue Windows creates
+  keeps the address YOU typed.
+- **Pick the printer IP in the console.** The add-printer card lists
+  every interface IP as a copyable chip and lets you pin one
+  (Printer IP picker, `hub_ip`) when this PC has two network cards.
+- Details: RELEASE-NOTES-v3.5.26.md.
+
 ## What's new in v3.5.25 (EXTENSION DELIVERY FIX - the ZIP way in, the auto-deleted .CRX out, the one-click mDNS firewall fix)
 
 - **Chrome no longer eats the extension install.** Chrome's Safe

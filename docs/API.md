@@ -4,6 +4,13 @@ Base URL: `http://127.0.0.1:9235` (default)
 Auth: header `X-AdvPrint-Token: <token>` (fresh installs: a private random token - read it with `python advprint.py token`; legacy `X-PrintHub-Token` header accepted), or `?token=` query on GET navigation, or `"token"` JSON field.
 All responses are JSON with an `"ok"` field. The API is CORS-open; `Access-Control-Allow-Private-Network` is answered only to origins on the `allowed_origins` list (v2.9.1).
 
+**v3.5.26 - THE ONE PRINTER IP:** new `hub_ip` config key (POST
+`/config`, validated against this PC's own IPv4 addresses, empty =
+auto) pins the address every printer URL carries; `/health` and the
+boot JSON add `printer_ip`, `hub_ip_cfg` and `gateway_ip`; the IPP
+`printer-uri-supported` list leads with the EXACT URI the client
+asked for; mDNS announce/answer carry every hub IPv4 as an A record.
+
 **v3.5.25 - EXTENSION DELIVERY FIX:** the hub serves the unpacked
 extension as a ZIP at the open endpoint
 `GET /extension/advprint-pro-extension.zip` (Content-Type

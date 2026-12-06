@@ -84,7 +84,7 @@ def test_v3524_version_surface():
     for p in ADV_PATHS:
         t = io.open(p, encoding="utf-8").read()
         assert ('VERSION = "%s"' % V) in t
-        assert ('VERSION_NAME = ("v%s (CRX SIGNATURE VERIFIED' % V) in t
+        assert ('VERSION_NAME = ("v%s (THE ONE PRINTER IP' % V) in t
         # the new release story + every carried story
         assert "DOMAIN MODE RELIABILITY" in t
         assert "THE RESOLVER DRAIN FIX" in t

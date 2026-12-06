@@ -1,6 +1,19 @@
-AdvPrint Pro (Advanced Printer) v3.5.25 - START HERE
+AdvPrint Pro (Advanced Printer) v3.5.26 - START HERE
 ====================================================
 by Bit Dream IT - Innovative Healthcare Solutions
+
+QUICK NOTE ON v3.5.26 - THE ONE PRINTER IP + THE URL YOU TYPE STAYS
+If the printer URL on ANOTHER PC (or inside Windows after adding the
+printer) showed a DIFFERENT IP than the one you typed - both on the
+same 192.168.1.x network - that was the hub advertising its SECOND
+network card's address in the QR / the IPP answer / the mDNS record.
+v3.5.26 picks ONE printer address the way the LAN actually reaches
+the hub (the IP on the default gateway's network - or your own pick:
+Console > LAN > Printer IP picker) and uses it EVERYWHERE, and the
+hub echoes the URI YOU typed FIRST in every IPP answer, so a manual
+add keeps its address. Windows can no longer silently rewrite
+ipp://192.168.1.101 into ipp://192.168.1.102.
+
 
 QUICK NOTE ON v3.5.25 - EXTENSION DELIVERY FIX + THE mDNS FIREWALL FIX
 Chrome DELETES a downloaded .crx (Safe Browsing: "This file may be

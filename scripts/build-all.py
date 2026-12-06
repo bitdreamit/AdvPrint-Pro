@@ -304,6 +304,22 @@
 #      mDNS' UDP 5353 rule; the LAN Domain card grows the Fix
 #      firewall (UAC) button; the note says Android browsers do not
 #      resolve .local names.
+#  23. v3.5.26 THE ONE PRINTER IP (the owner: "ipp off diffrent pc
+#      show own pc ip or own network ip auto suppos
+#      ipp:/192.168.1.101:5235/ipp/print add but this pc ip
+#      192.168.1.102 whenthis pc ipp:/192.168.1.101:5235/ipp/print
+#      menualy this it auto goes ipp:/192.168.1.102:5235/ipp/print
+#      need fixed version 3.5.26"). (1) def printer_ip() - ONE
+#      canonical printer address (the hub_ip pin, else the IPv4 on
+#      the default gateway's subnet, else the old probe) used by
+#      EVERY server-side surface: IPP printer-uri-supported, queue
+#      URLs, send/invite, both QR payloads, selftest, landing page,
+#      mDNS A record, boot JSON, /health. (2) THE URL YOU TYPE STAYS
+#      - the client-requested URI LEADS printer-uri-supported so a
+#      manually added queue keeps its address. (3) the console
+#      add-printer card leads with the canonical URL row + per-IP
+#      ipp:// chips + the hub_ip picker (POST /config). (4) mDNS
+#      announce/answer carry MULTIHOMED A records (every hub IPv4).
 import argparse
 import base64
 import filecmp

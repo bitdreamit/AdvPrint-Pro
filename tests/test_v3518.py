@@ -82,7 +82,7 @@ def test_v3518_hub_version_and_name():
     for p in ADV_PATHS:
         t = io.open(p, encoding="utf-8").read()
         assert 'VERSION = "%s"' % V in t
-        assert ('VERSION_NAME = ("v%s (CRX SIGNATURE VERIFIED' % V) in t
+        assert ('VERSION_NAME = ("v%s (THE ONE PRINTER IP' % V) in t
         # v3.5.19: the narrative is rebuilt every release - these pins
         # follow the CURRENT intro (the features stay locked below)
         assert "THE MODERN VERSION-FREE GUIDE" in t

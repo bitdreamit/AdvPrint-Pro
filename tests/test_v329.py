@@ -207,12 +207,14 @@ def test_get_printer_attributes_echoes_queue(monkeypatch):
     assert status == 0 and rid == 7
     printer = groups[1]
     uris = [v[1] for v in _vals(printer, "printer-uri-supported")]
-    # the canonical slug pair leads
-    assert uris[0] == "http://10.26.94.206:%d/ipp/print/hp-laser-103" % port
-    assert uris[1] == "ipp://10.26.94.206:%d/ipp/print/hp-laser-103" % port
-    # and the EXACT URI the client asked for is echoed (both schemes)
-    assert "http://10.26.94.55:%d/ipp/print/HP-Laser-103" % port in uris
-    assert "ipp://10.26.94.55:%d/ipp/print/HP-Laser-103" % port in uris
+    # v3.5.26 THE URL YOU TYPE STAYS: the EXACT URI the client asked
+    # for LEADS printer-uri-supported (both schemes) - the queue
+    # Windows saves keeps the address THE USER typed; the canonical
+    # slug pair follows right behind it
+    assert uris[0] == "http://10.26.94.55:%d/ipp/print/HP-Laser-103" % port
+    assert uris[1] == "ipp://10.26.94.55:%d/ipp/print/HP-Laser-103" % port
+    assert "http://10.26.94.206:%d/ipp/print/hp-laser-103" % port in uris
+    assert "ipp://10.26.94.206:%d/ipp/print/hp-laser-103" % port in uris
     # generic URIs still present behind the queue ones
     assert any(u.endswith("/ipp/print") for u in uris)
     names = [v[1] for v in _vals(printer, "printer-name")]

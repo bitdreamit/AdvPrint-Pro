@@ -69,7 +69,7 @@ def test_v3522_hub_version_and_name():
     for p in ADV_PATHS:
         t = io.open(p, encoding="utf-8").read()
         assert ('VERSION = "%s"' % V) in t
-        assert ('VERSION_NAME = ("v%s (CRX SIGNATURE VERIFIED' % V) in t
+        assert ('VERSION_NAME = ("v%s (THE ONE PRINTER IP' % V) in t
         # the release narrative names the ONE-UI fixes AND carries
         # the 3.5.21 FAST PRINT + 3.5.20 + 3.5.19 stories
         assert "ONE-UI CONSOLE FIXES" in t

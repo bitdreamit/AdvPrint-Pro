@@ -1,6 +1,56 @@
 # Changelog - AdvPrint Pro (Advanced Printer)
 by Bit Dream IT - Innovative Healthcare Solutions
 
+## v3.5.26 - THE ONE PRINTER IP - THE URL YOU TYPE STAYS + THE MULTIHOMED mDNS A RECORDS (2026-12-06)
+
+The owner: "ipp off diffrent pc show own pc ip or own network ip auto
+suppos ipp://192.168.1.101:9235/ipp/print add but this pc ip
+192.168.1.102 when this pc ipp://192.168.1.101:9235/ipp/print manually
+this it auto goes ipp://192.168.1.102:9235/ipp/print need fixed
+version 3.5.26".
+
+- THE ONE PRINTER IP: every server-side printer URL used to be built
+  from `lan_ip()` - the address the DEFAULT ROUTE uses. On a hub PC
+  with two live IPv4s on the same subnet (Wi-Fi + Ethernet, or a
+  VPN/virtual adapter) that probe could answer with the OTHER
+  192.168.1.x address than the one the LAN knows the hub by, so the
+  QR codes, the IPP `printer-uri-supported` list, the mDNS A record
+  and the boot JSON all advertised an address different from the one
+  the console showed - and Windows, which binds an added queue to the
+  ADVERTISED URI and merges discovery + manual add by the printer
+  UUID, silently "auto went" from the typed IP to the other one. Now
+  `printer_ip()` is the ONE canonical address: the `hub_ip` pin when
+  set, else the IPv4 sharing the default gateway's subnet (/24, then
+  /16), else the old probe - and EVERY surface uses it (IPP URIs,
+  queue URLs, send/invite links, both QR payloads, selftest, landing
+  page, mDNS A record, boot JSON, /health).
+- THE URL YOU TYPE STAYS: the EXACT URI the client asked for now
+  LEADS `printer-uri-supported` (the echo used to be inserted at
+  index 2, after the canonical pair, so Windows adopted the
+  advertised address). A manually added
+  `ipp://192.168.1.101:9235/ipp/print` keeps that address - the hub
+  echoes it FIRST in every IPP answer.
+- THE PRINTER IP PIN IN THE CONSOLE: the add-printer card leads with
+  the canonical URL row (badged PRINTER IP, server truth from
+  `BOOT.printer_ip`), lists EVERY interface IP as a copyable
+  `ipp://` chip (PRINTER IP + PINNED badges) and grows the
+  Printer-IP picker (`hub_ip` config key, validated against this
+  PC's own IPv4 addresses, empty = auto) for two-NIC PCs.
+- MULTIHOMED mDNS A RECORDS: every announce and answer carries the
+  hub's OTHER IPv4s as additional A records next to the canonical
+  one; the responder tracks the whole address-set and re-announces on
+  any NIC/DHCP change; a client that cannot reach the first address
+  tries the next one.
+- Carried unchanged: the 3.5.25 EXTENSION ZIP DELIVERY (the ZIP way
+  in, the auto-deleted .crx out) + the one-click mDNS firewall fix,
+  the 3.5.24 DOMAIN MODE RELIABILITY (resolver drain fix, default
+  advprint.local + migration, QR/caption match, hub_mdns_fw
+  diagnosis) and every older feature.
+
+CARRIED UNCHANGED: the 3.5.25 EXTENSION DELIVERY FIX (the ZIP way in,
+the auto-deleted .CRX out, the one-click mDNS firewall fix) and the
+full history below.
+
 ## v3.5.25 - EXTENSION DELIVERY FIX - THE ZIP WAY IN, THE AUTO-DELETED .CRX OUT + THE ONE-CLICK mDNS FIREWALL FIX (2026-11-30)
 
 The owner: "advprint.local only same pc work diffrentpc not work. but

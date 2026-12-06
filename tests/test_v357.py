@@ -193,7 +193,7 @@ def test_v357_cups_lp_popen_hidden():
 
 def test_v357_existing_hidden_sites_untouched():
     a = adv()
-    assert a.count("creationflags=HIDE") == 23
+    assert a.count("creationflags=HIDE") == 24
     assert "creationflags=DETACHED, startupinfo=si" in a   # relaunch
     assert "AUTOCRX" in a and a.count('creationflags=HIDE)') >= 1
     assert "creationflags=HIDE, stdout=subprocess.DEVNULL" in a

@@ -448,7 +448,7 @@ def test_v359_tar_modes_are_explicit(tmp_path):
 def test_v359_silent_windows_carried():
     a, t = adv(), open(TOOL_PATHS[0], encoding="utf-8").read()
     assert "HIDE = 0x08000000 if IS_WIN else 0" in a
-    assert a.count("creationflags=HIDE") == 23
+    assert a.count("creationflags=HIDE") == 24
     assert t.count("creationflags=HIDE") == 6
     assert "CREATE_NO_WINDOW" in advprint.VERSION_NAME
     assert advprint.HIDE == 0              # POSIX: the flag is a no-op

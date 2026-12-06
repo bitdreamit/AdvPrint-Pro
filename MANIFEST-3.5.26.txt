@@ -1,7 +1,7 @@
-AdvPrint Pro (Advanced Printer) v3.5.25 - COMPLETE SOURCE MANIFEST
+AdvPrint Pro (Advanced Printer) v3.5.26 - COMPLETE SOURCE MANIFEST
 by Bit Dream IT - Innovative Healthcare Solutions
 
-This file lists EVERY file in the v3.5.25 source tree (the manifest
+This file lists EVERY file in the v3.5.26 source tree (the manifest
 file itself ships in the zip on top of this count). After extracting
 the source zip you can compare: the number of files and the total
 size must match. If anything on this list is missing from your local
@@ -9,40 +9,46 @@ tree, the build will tell you its exact name - re-extract the full
 source zip. (Build intermediates - dist/, installer/stage/, caches -
 are excluded: build-all.py regenerates them.)
 
-v3.5.25 - EXTENSION DELIVERY FIX - THE ZIP WAY IN, THE
-AUTO-DELETED .CRX OUT - on the clean 3.5.24 base. Chrome's Safe
-Browsing deletes a downloaded .crx ("This file may be
-dangerous"), so the hub now embeds the unpacked extension as a
-ZIP (EXT_ZIP_B64, filled by scripts/embed_console.py - the same
-embed step that carries the ONE UI) and serves it OPEN at
-/extension/advprint-pro-extension.zip (application/zip
-attachment); the ONE UI Extension tab leads with the
-"Install on this PC - the ZIP way" card (one-click Download
-extension ZIP + the 4-step Load-unpacked guide + the Firefox
-note) and the Download CRX button is re-labelled (policy only).
-The .crx endpoints stay for the ExtensionInstallForcelist policy
-installer and Chrome's updater. THE ONE-CLICK mDNS FIREWALL FIX:
-POST /tool fix-mdns-firewall re-adds the 'AdvPrint Pro mDNS'
-UDP 5353 inbound rule with ONE elevated netsh (single UAC) and
-the LAN Domain card grew the Fix firewall (UAC) button; the card
-note says Android browsers do not resolve .local names (use the
-IP link or the QR). DOMAIN MODE (ip:port AND domain:port, default
-advprint.local), the resolver drain fix, the QR/caption match and
-every carried feature are untouched.
+v3.5.26 - THE ONE PRINTER IP - THE URL YOU TYPE STAYS - on
+the clean 3.5.25 base. Root cause: every server-side printer
+URL was built from lan_ip() (the DEFAULT-ROUTE address), so on
+a hub PC with two live IPv4s on the same subnet (Wi-Fi +
+Ethernet, or a VPN/virtual adapter) the QR codes, the IPP
+printer-uri-supported list, the mDNS A record and the boot JSON
+advertised the OTHER 192.168.1.x address than the one the LAN
+knows the hub by - and Windows, which binds an added queue to
+the ADVERTISED URI and merges discovery + manual add by the
+printer UUID, silently rewrote a manually typed
+ipp://192.168.1.101 queue into ipp://192.168.1.102. THE FIX:
+def printer_ip() - ONE canonical address (the hub_ip pin when
+set, else the IPv4 sharing the default gateway's subnet /24,
+else the old probe) used by EVERY surface (IPP URIs, queue
+URLs, send/invite, both QR payloads, selftest, landing page,
+mDNS A record, boot JSON, /health). THE URL YOU TYPE STAYS: the
+EXACT URI the client asked for now LEADS printer-uri-supported.
+THE CONSOLE: the add-printer card leads with the canonical URL
+row (PRINTER IP badge), lists every interface IP as a copyable
+ipp:// chip and grows the Printer-IP picker (POST /config
+hub_ip, validated against this PC's own IPv4s). MULTIHOMED mDNS:
+every announce/answer carries the hub's OTHER IPv4s as extra A
+records. Carried: the 3.5.25 EXTENSION ZIP DELIVERY (the ZIP
+way in, the auto-deleted .crx out) + the one-click mDNS
+firewall fix, the 3.5.24 DOMAIN MODE RELIABILITY and every
+older feature.
 
-Files: 429   Total bytes: 77863511
+Files: 434   Total bytes: 78002222
 
        257 .build-bin-makensis
        112 .gitignore
-    220649 CHANGELOG.md
+    223491 CHANGELOG.md
       2807 INSTALL-FIX.txt
       1068 LICENSE
       2127 README-BUILDKIT.txt
-     98331 README.md
-     26682 START-HERE.txt
+     99233 README.md
+     27404 START-HERE.txt
        108 VERSION.txt
       1464 build.cmd
-     32048 docs/API.md
+     32449 docs/API.md
     260046 docs/AdvPrint-Pro-3.1.2-BUILD-and-DEPLOY-Guide.pdf
     152449 docs/AdvPrint-Pro-AllInOne-UI-Design-v3.1.3.html
     394096 docs/AdvPrint-Pro-Console-UI-Template-v3.5.1-ProTheme.html
@@ -148,6 +154,7 @@ Files: 429   Total bytes: 77863511
       7810 docs/RELEASE-NOTES-v3.5.23.md
       4686 docs/RELEASE-NOTES-v3.5.24.md
       4693 docs/RELEASE-NOTES-v3.5.25.md
+      4591 docs/RELEASE-NOTES-v3.5.26.md
       6263 docs/RELEASE-NOTES-v3.5.3.md
       5020 docs/RELEASE-NOTES-v3.5.4.md
       8643 docs/SELF-HOST-DEPLOY.md
@@ -210,11 +217,11 @@ Files: 429   Total bytes: 77863511
      73640 prebuilt/AdvPrint-Pro-Crx-3.5.4.zip
      74453 prebuilt/AdvPrint-Pro-Extension-3.5.4.zip
   10178097 prebuilt/AdvPrint-Pro-Setup-3.5.4.exe
-     79922 prebuilt/AdvPrint-Pro.crx
+     79923 prebuilt/AdvPrint-Pro.crx
     363500 prebuilt/advprint-pro_3.5.4_all.deb
      15513 scripts/_popup_harness.html
       3134 scripts/blink_debug.py
-     98581 scripts/build-all.py
+     99622 scripts/build-all.py
       8705 scripts/build-all.sh
      10906 scripts/build_guide_3518.py
       8057 scripts/build_guide_3519.py
@@ -231,6 +238,7 @@ Files: 429   Total bytes: 77863511
      59821 scripts/bump_3523.py
      32048 scripts/bump_3524.py
      19498 scripts/bump_3525.py
+     19160 scripts/bump_3526.py
      10097 scripts/bump_356.py
     191053 scripts/console-printers-v346.png
       4924 scripts/embed_console.py
@@ -250,6 +258,7 @@ Files: 429   Total bytes: 77863511
      21621 scripts/package_3523.py
      22133 scripts/package_3524.py
      23716 scripts/package_3525.py
+     24829 scripts/package_3526.py
       5625 scripts/patch_3513_console.py
      18831 scripts/patch_3513_hub.py
       5193 scripts/patch_v3517_fix1.py
@@ -286,6 +295,7 @@ Files: 429   Total bytes: 77863511
      15971 scripts/smoke_v3523.py
      16089 scripts/smoke_v3524.py
       9704 scripts/smoke_v3525.py
+     14145 scripts/smoke_v3526.py
       4697 scripts/smoke_v354.py
       3454 scripts/swap_shots_3519.py
     211666 scripts/ui347-dropzone.png
@@ -321,7 +331,7 @@ Files: 429   Total bytes: 77863511
      19831 tests/test_v326.py
      11444 tests/test_v327.py
      15585 tests/test_v328.py
-     19557 tests/test_v329.py
+     19693 tests/test_v329.py
      28226 tests/test_v330.py
      23129 tests/test_v332.py
      23321 tests/test_v333.py
@@ -334,21 +344,22 @@ Files: 429   Total bytes: 77863511
      16745 tests/test_v3510.py
      16421 tests/test_v3511.py
      11243 tests/test_v3512.py
-     10643 tests/test_v3513.py
-     14789 tests/test_v3516.py
-     30719 tests/test_v3517.py
-     25818 tests/test_v3518.py
-     22094 tests/test_v3519.py
-     14865 tests/test_v352.py
-     28095 tests/test_v3520.py
-     25280 tests/test_v3521.py
-     13788 tests/test_v3522.py
-     24214 tests/test_v3523.py
-     16858 tests/test_v3524.py
-     13299 tests/test_v3525.py
-      7382 tests/test_v353.py
-      9216 tests/test_v354.py
-     14577 tests/test_v355.py
+     10635 tests/test_v3513.py
+     14785 tests/test_v3516.py
+     30715 tests/test_v3517.py
+     25814 tests/test_v3518.py
+     22090 tests/test_v3519.py
+     14861 tests/test_v352.py
+     28091 tests/test_v3520.py
+     25276 tests/test_v3521.py
+     13784 tests/test_v3522.py
+     24210 tests/test_v3523.py
+     16854 tests/test_v3524.py
+     13295 tests/test_v3525.py
+     13839 tests/test_v3526.py
+      7378 tests/test_v353.py
+      9212 tests/test_v354.py
+     14573 tests/test_v355.py
      17247 tests/test_v356.py
      13320 tests/test_v357.py
      12221 tests/test_v358.py
@@ -359,24 +370,24 @@ Files: 429   Total bytes: 77863511
      10079 tool/unix/install-unix.sh
       2018 tool/unix/uninstall-unix.sh
      34810 tool/unix/hub/advprint.ico
-   2688899 tool/unix/hub/advprint.py
-    435645 tool/unix/hub/console.html
+   2711089 tool/unix/hub/advprint.py
+    441537 tool/unix/hub/console.html
       8367 tool/unix/hub/gui_app.py
      10559 tool/unix/hub/service_main.py
      29141 tool/unix/hub/tool.py
      36990 tool/unix/hub/tray_windows.py
-     79922 tool/unix/hub/extension/AdvPrint-Pro.crx
+     79923 tool/unix/hub/extension/AdvPrint-Pro.crx
       7433 tool/unix/hub/service/AdvPrintProService.cs
        414 tool/windows/portable/AdvPrint-Tool.bat
     411205 tool/windows/portable/unix-hub-sync-target
      34810 tool/windows/portable/hub/advprint.ico
-   2688899 tool/windows/portable/hub/advprint.py
-    435645 tool/windows/portable/hub/console.html
+   2711089 tool/windows/portable/hub/advprint.py
+    441537 tool/windows/portable/hub/console.html
       8367 tool/windows/portable/hub/gui_app.py
      10559 tool/windows/portable/hub/service_main.py
      29141 tool/windows/portable/hub/tool.py
      36990 tool/windows/portable/hub/tray_windows.py
-     79922 tool/windows/portable/hub/extension/AdvPrint-Pro.crx
+     79923 tool/windows/portable/hub/extension/AdvPrint-Pro.crx
       7433 tool/windows/portable/hub/service/AdvPrintProService.cs
       1028 tool/windows/portable/install/ADVPRINT-LIVETEST.bat
       1923 tool/windows/portable/install/FIX-MY-NETWORK-DHCP.bat
