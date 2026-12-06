@@ -1,6 +1,18 @@
-AdvPrint Pro (Advanced Printer) v3.5.26 - START HERE
+AdvPrint Pro (Advanced Printer) v3.5.27 - START HERE
 ====================================================
 by Bit Dream IT - Innovative Healthcare Solutions
+
+QUICK NOTE ON v3.5.27 - THE FLEET (THE CENTER HUB MANAGES EVERYTHING)
+Until now every PC that used the browser extension needed its own
+AdvPrint hub. v3.5.27 adds FLEET MODE: make ONE PC the central hub
+(Console > Fleet > Central hub), copy the join link and paste it on
+the other PCs (their Console > Fleet > Connect) - they register
+themselves, push their print history and can hand their own LAN
+printer sharing over to the center ("without own setup"). The
+center's History tab shows own + other PCs' jobs in one place, and a
+PC with NO hub at all points its extension at the center's address
+(extension Options > hub address). Every PC can stay fully
+independent (standalone) - the default is unchanged.
 
 QUICK NOTE ON v3.5.26 - THE ONE PRINTER IP + THE URL YOU TYPE STAYS
 If the printer URL on ANOTHER PC (or inside Windows after adding the

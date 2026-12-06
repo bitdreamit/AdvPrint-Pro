@@ -320,6 +320,27 @@
 #      add-printer card leads with the canonical URL row + per-IP
 #      ipp:// chips + the hub_ip picker (POST /config). (4) mDNS
 #      announce/answer carry MULTIHOMED A records (every hub IPv4).
+#  24. v3.5.27 THE FLEET (the owner: "now base 3.5.26 update better
+#      vesrsion every pc needed installed adbprinter hub if use
+#      advprinter extention crx, how hub update so that center hub can
+#      handel extention also and managed, so center pc, or indevidual
+#      pc advprinter hub independent / no indepented both can maanged
+#      setip extra option setting togol seiing to setup diffrent ip
+#      and setting related so option click to connect center hub
+#      with/without own setup on this pc and panged history of own and
+#      other so it be more professional"). (1) FLEET ROLES - config
+#      fleet_role = standalone (default, unchanged) | central | node;
+#      Console > Fleet tab; /health fleet_* fields. (2) THE CENTER -
+#      /fleet/join join page, the fleet_nodes registry, /fleet/nodes +
+#      /fleet/history (merged, F<n> ids, node badges),
+#      /fleet/register + /fleet/heartbeat (token-checked) +
+#      /fleet/remove (management-gated). (3) THE NODE - paste the
+#      join link, 20 s heartbeat pushes printers + history (UPSERT,
+#      caps, fleet_token masked), /jobs?fleet=1 center-proxy.
+#      (4) WITH/WITHOUT OWN SETUP - fleet_share_paused() gate stops
+#      the node's own LAN listener + mDNS + /ipp/print while
+#      connected. (5) THE EXTENSION WITHOUT A LOCAL HUB - the
+#      extension Options page grows the hub-address setting.
 import argparse
 import base64
 import filecmp

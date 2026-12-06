@@ -74,7 +74,7 @@ def test_v3523_hub_version_and_name():
     for p in ADV_PATHS:
         t = io.open(p, encoding="utf-8").read()
         assert ('VERSION = "%s"' % V) in t
-        assert ('VERSION_NAME = ("v%s (THE ONE PRINTER IP' % V) in t
+        assert ('VERSION_NAME = ("v%s (THE FLEET' % V) in t
         # the release narrative names the DOMAIN MODE work AND carries
         # every older story
         assert "DOMAIN MODE" in t
@@ -489,7 +489,7 @@ def test_v3523_console_teaches_ipp_paste():
 
 def test_v3523_console_embedded_in_engine():
     t = adv()
-    assert t.count('data-docs="') == 17
+    assert t.count('data-docs="') == 18   # v3.5.27: + the Fleet tab
     assert 'id="hubDomainInput"' in t
     assert 'id="ippGuideWin">ipp://' in t
     assert "function ippUrlDomain()" in t

@@ -4,6 +4,17 @@ Base URL: `http://127.0.0.1:9235` (default)
 Auth: header `X-AdvPrint-Token: <token>` (fresh installs: a private random token - read it with `python advprint.py token`; legacy `X-PrintHub-Token` header accepted), or `?token=` query on GET navigation, or `"token"` JSON field.
 All responses are JSON with an `"ok"` field. The API is CORS-open; `Access-Control-Allow-Private-Network` is answered only to origins on the `allowed_origins` list (v2.9.1).
 
+**v3.5.27 - THE FLEET:** new `fleet_role` / `fleet_central_url` /
+`fleet_token` / `fleet_node_name` / `fleet_keep_local` /
+`fleet_share_history` config keys (POST `/config`); GET
+`/fleet/join?token=` (join page), GET `/fleet/nodes`, GET
+`/fleet/history`, POST `/fleet/register` + `/fleet/heartbeat`
+(token-checked, LAN-open), POST `/fleet/remove` (management-gated);
+`/jobs?fleet=1` proxies the center's merged history on a node;
+`/health` adds `fleet_role`, `fleet_status`, `fleet_join_url`,
+`fleet_nodes`, `fleet_share_paused`; the central /jobs answer merges
+the ingested fleet rows (id `F<n>`, `node_name` badge).
+
 **v3.5.26 - THE ONE PRINTER IP:** new `hub_ip` config key (POST
 `/config`, validated against this PC's own IPv4 addresses, empty =
 auto) pins the address every printer URL carries; `/health` and the

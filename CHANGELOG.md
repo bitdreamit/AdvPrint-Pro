@@ -1,6 +1,48 @@
 # Changelog - AdvPrint Pro (Advanced Printer)
 by Bit Dream IT - Innovative Healthcare Solutions
 
+## v3.5.27 - THE FLEET - THE CENTER HUB MANAGES EVERYTHING (2026-12-06)
+
+The owner: "now base 3.5.26 update better vesrsion every pc needed
+installed adbprinter hub if use advprinter extention crx, how hub
+update so that center hub can handel extention also and managed, so
+center pc, or indevidual pc advprinter hub independent / no indepented
+both can maanged setip extra option setting togol seiing to setup
+diffrent ip and setting related so option click to connect center hub
+with/without own setup on this pc and panged history of own and other
+so it be more professional".
+
+- THE FLEET ROLES: `fleet_role` = standalone (the default - every
+  existing hub behaves exactly as before, fully independent) |
+  central | node. Console > Fleet switches the role in one click;
+  `/health` carries `fleet_role`, `fleet_status`, `fleet_join_url`,
+  `fleet_nodes`, `fleet_share_paused`.
+- THE CENTER: the ONE-CLICK JOIN PAGE (`/fleet/join?token=...`) hands
+  the operator a copyable join link; the node registry lives in the
+  `fleet_nodes` table; GET `/fleet/nodes` + GET `/fleet/history`
+  (own + every connected PC's rows MERGED, badged with the PC's name,
+  ids `F<n>`) + POST `/fleet/register` / `/fleet/heartbeat` (always
+  token-checked) + POST `/fleet/remove` (management-gated).
+- THE NODE: paste the join link (Console > Fleet > Connect to central
+  hub) and the hub heartbeats every 20 s - printers + recent history
+  push to the center (UPSERT by (node_id, job_local_id), 200
+  events/beat, 5000-row cap, `fleet_token` masked in /config);
+  Disconnect returns to standalone in one click; the node console can
+  show the center's merged history through its own hub
+  (`/jobs?fleet=1` server-to-server proxy).
+- WITH/WITHOUT OWN SETUP: `fleet_keep_local` True = own LAN sharing
+  continues; False = `fleet_share_paused()` - one gate switches the
+  node's own LAN listener, mDNS adverts and /ipp/print OFF while
+  connected (printing on this PC keeps working).
+- THE EXTENSION WITHOUT A LOCAL HUB: the extension Options page grows
+  a real HUB ADDRESS setting (address + token + Use this hub) - a PC
+  with NO AdvPrint hub prints through the center hub directly.
+- Carried unchanged: the 3.5.26 THE ONE PRINTER IP + the 3.5.25 ZIP
+  delivery and every older feature.
+
+CARRIED UNCHANGED: the 3.5.26 THE ONE PRINTER IP (the URL you type
+stays) and the full history below.
+
 ## v3.5.26 - THE ONE PRINTER IP - THE URL YOU TYPE STAYS + THE MULTIHOMED mDNS A RECORDS (2026-12-06)
 
 The owner: "ipp off diffrent pc show own pc ip or own network ip auto

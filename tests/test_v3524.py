@@ -84,7 +84,7 @@ def test_v3524_version_surface():
     for p in ADV_PATHS:
         t = io.open(p, encoding="utf-8").read()
         assert ('VERSION = "%s"' % V) in t
-        assert ('VERSION_NAME = ("v%s (THE ONE PRINTER IP' % V) in t
+        assert ('VERSION_NAME = ("v%s (THE FLEET' % V) in t
         # the new release story + every carried story
         assert "DOMAIN MODE RELIABILITY" in t
         assert "THE RESOLVER DRAIN FIX" in t
@@ -379,7 +379,7 @@ def test_v3524_health_carries_mdns_fw():
 def test_v3524_carried_surfaces_untouched():
     for p in CONSOLE_PATHS:
         t = io.open(p, encoding="utf-8").read()
-        assert t.count('data-docs="') == 17
+        assert t.count('data-docs="') == 18   # v3.5.27: + the Fleet tab
         assert "function bindHistoryFilters()" in t
         assert "var _docsGen = 0;" in t
         assert 'id="hubDomainInput"' in t and 'id="hubDomainSave"' in t

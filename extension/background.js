@@ -2704,7 +2704,17 @@ chrome.notifications.onClicked?.addListener?.((id) => {
       // (same extension ID = signed by the same key, so it UPDATES)
       chrome.tabs.create({ url: base + "/extension/AdvPrint-Pro.crx" });
     } catch (_) {
-      chrome.tabs.create({ url: "http://127.0.0.1:9235/ui" });
+      // v3.5.27 THE FLEET: follow the SAVED hub address - a PC with
+      // no local hub uses the center hub's address (Options > hub
+      // address); the constant stays the last-resort fallback.
+      try {
+        const st2 = await chrome.storage.local.get({ hubUrl: "" });
+        let b2 = (st2.hubUrl || "http://127.0.0.1:9235").replace(/\/+$/, "");
+        if (!/^https?:\/\//i.test(b2)) b2 = "http://" + b2;
+        chrome.tabs.create({ url: b2 + "/ui" });
+      } catch (_e) {
+        chrome.tabs.create({ url: "http://127.0.0.1:9235/ui" });
+      }
     }
   })();
 });

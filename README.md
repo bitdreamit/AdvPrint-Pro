@@ -13,6 +13,21 @@ Web page ──► Chrome extension ──► AdvPrint Pro hub (localhost:9235) 
 
 ---
 
+## What's new in v3.5.27 (THE FLEET - the center hub manages everything)
+
+- **One center hub for the whole fleet.** Switch any hub to "central",
+  copy the join link, paste it on the other PCs - the center hosts the
+  extension, keeps the fleet registry (online chips, printers,
+  versions) and merges every connected PC's print history into its own
+  History tab (badged with the PC's name).
+- **With or without own setup.** A connected PC keeps sharing its own
+  printers - or hands its LAN printer sharing over to the center
+  ("without own setup") with one toggle.
+- **The extension without a hub.** A PC with NO AdvPrint hub installed
+  types the center hub's address in the extension Options and prints -
+  no per-PC hub needed anymore.
+- Details: RELEASE-NOTES-v3.5.27.md.
+
 ## What's new in v3.5.26 (THE ONE PRINTER IP - the URL you type stays - multihomed mDNS)
 
 - **One printer address everywhere.** The QR codes, the IPP answer

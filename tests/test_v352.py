@@ -235,7 +235,10 @@ def test_jobs_route_date_params():
     assert 'date_from = _day((q.get("date_from") or [""])[0])' in a
     assert 'date_to = _day((q.get("date_to") or [""])[0])' in a
     assert 'return v if re.fullmatch(r"\\d{4}-\\d{2}-\\d{2}", v) else None' in a
-    assert 'db_list(limit, status=status,\n                                                    date_from=date_from,\n                                                    date_to=date_to)' in a
+    # v3.5.27 THE FLEET: the /jobs answer merges the center's fleet
+    # rows; own rows still come from db_list with the date filters
+    assert 'jobs = db_list(limit, status=status, date_from=date_from,\n                           date_to=date_to)' in a
+    assert 'if fleet_role() == "central":' in a
 
 
 def test_db_list_accepts_date_range():
@@ -279,7 +282,7 @@ def test_advprint_copies_byte_identical():
 def test_version_everywhere():
     a = adv()
     assert 'VERSION = "' + V + '"' in a
-    assert 'VERSION_NAME = ("v' + V + ' (THE ONE PRINTER IP' in a
+    assert 'VERSION_NAME = ("v' + V + ' (THE FLEET' in a
     vt = open(os.path.join(ROOT, "VERSION.txt"), encoding="utf-8").read()
     assert V in vt
     man = json.load(open(os.path.join(ROOT, "extension", "manifest.json"),

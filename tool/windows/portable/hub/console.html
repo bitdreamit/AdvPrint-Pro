@@ -908,6 +908,10 @@ html[data-frame="flush"] .window{max-width:none;border-radius:0;border:none;box-
           <svg viewBox="0 0 24 24" fill="none" stroke-width="2"><rect x="3" y="4" width="18" height="7" rx="2"/><rect x="3" y="13" width="18" height="7" rx="2"/><path d="M7 8h.01M7 17h.01"/></svg>
           Hub
         </div>
+        <div class="sb-item" data-tab="fleet">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="2"><circle cx="12" cy="5" r="2.5"/><circle cx="5" cy="18.5" r="2.5"/><circle cx="19" cy="18.5" r="2.5"/><path d="M12 7.5v4M12 11.5l-5.3 5M12 11.5l5.3 5"/></svg>
+          Fleet <span class="cnt" id="fleetCnt"></span>
+        </div>
         <div class="sb-group">Automation</div>
         <div class="sb-item" data-tab="rules">
           <svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M13 3l-2 6H7l4 5-1 7 6-8h4l-3-6h-2l2-4z"/></svg>
@@ -964,7 +968,7 @@ html[data-frame="flush"] .window{max-width:none;border-radius:0;border:none;box-
             <div class="stat g"><div class="d">7d 17 ok / 1 fail</div><div class="v">94.7%</div><div class="l">Success Rate</div></div>
             <div class="stat w"><div class="d">live</div><div class="v">4</div><div class="l">In Queue</div></div>
             <div class="stat r"><div class="d">1 offline</div><div class="v">3/4</div><div class="l">Printers Ready</div></div>
-            <div class="stat"><div class="d">hub</div><div class="v">v3.5.26</div><div class="l">Version</div></div>
+            <div class="stat"><div class="d">hub</div><div class="v">v3.5.27</div><div class="l">Version</div></div>
           </div>
 
           <!-- v3.2.3: the Quick-actions card is GONE - all six of its
@@ -1526,6 +1530,107 @@ https://reports.example.com/*</textarea>
           </div>
         </section>
 
+        <!-- ============ FLEET (v3.5.27) ============ -->
+        <section class="panel" id="p-fleet">
+          <div class="p-head">
+            <h2>Fleet</h2><span class="sub">the center hub + the connected PCs — one hub manages the extension, the printers and the history of all</span>
+            <div class="right"><button class="btn" id="fleetHistRefresh">&#8635; Refresh</button><button class="btn" data-docs="d-lan" title="Open the full guide at this tab's own section">&#128218; Docs</button></div>
+          </div>
+
+          <div class="card" id="fleetRoles">
+            <div class="card-h">&#128640; This PC's role in the fleet <span class="r">click a role — it applies immediately, everything else keeps working</span></div>
+            <div class="card-b">
+              <div style="display:flex;gap:10px;flex-wrap:wrap">
+                <button class="btn" data-role="standalone">&#128257; Standalone (independent)</button>
+                <button class="btn" data-role="central">&#127970; Central hub (the center)</button>
+                <button class="btn" data-role="node">&#128279; Connect to central hub</button>
+              </div>
+              <p style="font-size:12.5px;color:var(--muted);margin:8px 0 0">Standalone = this hub is fully independent (the default). <b>Central</b> = this PC is THE center: it hosts the extension for every PC, keeps the fleet registry and merges every connected PC's history into its own. <b>Node</b> = this hub ALSO talks to the center you choose below — with or without keeping its own setup.</p>
+            </div>
+          </div>
+
+          <div class="card" data-mode="central">
+            <div class="card-h">&#128279; Join link for other PCs <span class="r">open it on the other PC — or paste it there</span></div>
+            <div class="card-b">
+              <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+                <input class="inp mono" id="fleetJoinLink" readonly placeholder="the join link appears here when the hub is the central hub" style="flex:1;min-width:260px;font-size:11.5px">
+                <button class="btn small blue" id="fleetJoinCopy">Copy join link</button>
+              </div>
+              <p style="font-size:12.5px;color:var(--muted);margin:8px 0 0">On the OTHER PC: open its console &rarr; <b>Fleet</b> tab &rarr; <b>Connect to central hub</b> &rarr; paste the link &rarr; <b>Connect</b>. The link carries this hub's address AND its token — treat it like a password. (<a id="fleetJoinOpen" href="#" target="_blank" rel="noopener">open the join page</a>)</p>
+            </div>
+          </div>
+
+          <div class="card" data-mode="central">
+            <div class="card-h">&#128101; Connected PCs <span class="r" id="fleetNodesCount">0 connected</span></div>
+            <div class="card-b">
+              <table class="tbl" style="width:100%">
+                <thead><tr><th>PC</th><th>Address</th><th>Version</th><th>Printers</th><th>Last seen</th><th></th></tr></thead>
+                <tbody id="fleetNodesTbl"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card" data-mode="node">
+            <div class="card-h">&#128279; Connection to the central hub <span class="r" id="fleetLastSync">never synced</span></div>
+            <div class="card-b">
+              <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+                <span id="fleetConnState"><span class="chip">OFF</span></span>
+                <b id="fleetCentralName"></b>
+                <button class="btn small danger" id="fleetDisconnectBtn">Disconnect</button>
+              </div>
+              <p id="fleetConnErr" style="font-size:12.5px;color:#b91c1c;margin:6px 0 0"></p>
+              <div class="tgl" style="margin-top:6px"><span class="sw"><span class="switch" id="fleetKeepLocal"></span></span>
+                <div><b>Keep own setup on this PC (share this PC's printers too)</b><p>ON = this hub keeps serving its OWN printers to the LAN while connected. OFF = &ldquo;without own setup&rdquo; — this PC hands its own LAN printer sharing over to the center hub (printing on this PC keeps working; add printers from the center's URLs below).</p></div></div>
+              <div class="tgl"><span class="sw"><span class="switch" id="fleetShareHist"></span></span>
+                <div><b>Share this PC's print history with the center</b><p>ON = the center's History tab shows this PC's jobs badged with this PC's name — own + other PCs in one place. OFF = history stays on this PC.</p></div></div>
+              <div id="fleetPausedNote" style="display:none;background:#fefce8;border:1px solid #fde047;color:#854d0e;border-radius:8px;padding:8px 12px;font-size:12.5px;margin-top:8px">&ldquo;Without own setup&rdquo; is active — this PC's own LAN sharing (IPP + discovery) is paused while connected to the center.</div>
+              <div class="h3sec" style="margin-top:10px">Print through the CENTER hub</div>
+              <p style="font-size:12.5px;color:var(--muted);margin:4px 0">The center hub (<span class="mono" id="fleetCentralUrl"></span>) serves the fleet's printers and the extension:</p>
+              <p style="font-size:12.5px;margin:4px 0"><a id="fleetExtZip" href="#" target="_blank" rel="noopener" style="color:var(--blue)">&#128230; Download the extension ZIP from the center</a> — install it on ANY PC (even one with no AdvPrint hub) and point it at the center's address.</p>
+            </div>
+          </div>
+
+          <div class="card" data-mode="node">
+            <div class="card-h">&#128268; Connect to central hub <span class="r">paste the join link you copied on the center PC</span></div>
+            <div class="card-b">
+              <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+                <input class="inp mono" id="fleetJoinInput" placeholder="http://192.168.1.102:9235/fleet/join?token=&hellip;" style="flex:1;min-width:260px;font-size:11.5px">
+                <button class="btn small blue" id="fleetConnectBtn">Connect</button>
+              </div>
+              <p style="font-size:12.5px;color:var(--muted);margin:8px 0 0">The link is ONE thing to paste — it carries the center's address AND token. (Advanced: paste just the address like http://192.168.1.102:9235 and type the token in the extra field that appears below.)</p>
+              <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:6px">
+                <input class="inp mono" id="fleetTokenInput" placeholder="center hub token (only needed without the join link)" style="flex:1;min-width:200px;font-size:11.5px">
+                <span style="font-size:12px;color:var(--muted)">this PC's name:</span>
+                <input class="inp mono" id="fleetNameInput" placeholder="e.g. Reception-PC" style="font-size:11.5px;max-width:200px">
+                <button class="btn small" id="fleetNameSave">Save name</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="card" data-mode="standalone">
+            <div class="card-h">&#128257; Independent hub <span class="r">everything works on this PC exactly as always</span></div>
+            <div class="card-b">
+              <p style="font-size:13px;margin:0 0 6px">This hub is standalone — fully independent. Two clicks turn it into a managed fleet:</p>
+              <ul style="font-size:13px;margin:0 0 0 20px;line-height:1.8">
+                <li><b>Make this the center:</b> click <b>Central hub</b> above — then copy the join link to every other PC.</li>
+                <li><b>Join another PC's center:</b> click <b>Connect to central hub</b> and paste the join link from that PC. Choose whether this PC keeps its own printer sharing (&ldquo;with own setup&rdquo;) or hands it to the center (&ldquo;without own setup&rdquo;).</li>
+              </ul>
+              <p style="font-size:12.5px;color:var(--muted);margin:8px 0 0">Any PC that only wants to PRINT (no hub needed): install the extension from this hub's Extension tab and set the hub address in its Options — no AdvPrint hub on that PC is required.</p>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-h">&#128218; Fleet history — own + other PCs in one place <span class="r">the History tab shows fleet rows badged with the PC's name too</span></div>
+            <div class="card-b">
+              <table class="tbl" style="width:100%">
+                <thead><tr><th>Time</th><th>Document</th><th>Printer</th><th>PC</th><th>Status</th></tr></thead>
+                <tbody id="fleetHistTbl"></tbody>
+              </table>
+              <p style="font-size:12px;color:var(--muted);margin:8px 0 0">Central hub: every connected PC's synced jobs. Connected PC: the whole fleet through the center. Standalone: this PC only.</p>
+            </div>
+          </div>
+        </section>
+
         <!-- ============ DROPZONE ============ -->
         <section class="panel" id="p-dropzone">
           <div class="p-head">
@@ -1768,7 +1873,7 @@ https://reports.example.com/*</textarea>
               </div>
               <div class="frow" style="margin-bottom:8px">
                 <button class="btn small" style="background:#16a34a;border-color:#16a34a;color:#fff;font-weight:700">Download extension ZIP</button>
-                <span class="mono" style="font-size:11px;color:var(--blue-deep)">AdvPrint-Pro-Extension-v3.5.26.zip</span>
+                <span class="mono" style="font-size:11px;color:var(--blue-deep)">AdvPrint-Pro-Extension-v3.5.27.zip</span>
                 <span style="flex:1"></span>
                 <span style="font-size:10.5px;color:var(--muted)">served by this hub &mdash; works from ANY PC on the LAN</span>
               </div>
@@ -2409,6 +2514,7 @@ function showTab(name){
   if (name === "lan") loadLanHits();   /* v3.4.7 strict-LAN hit list */
   if (name === "printers") loadPrintersAll();   /* v3.5.17 HIDE PRINTERS */
   if (name === "hub") refreshHubPanel();
+  if (name === "fleet" && typeof loadFleetData === "function") loadFleetData();   /* v3.5.27 THE FLEET */
   if (name === "audit") renderAudit(auditRows);
   if (name === "rules") renderRules();
   apTabRemember(name);
@@ -2534,7 +2640,7 @@ function hubIp(){
   var lh = location.hostname || "";
   if (!isLoopHost(lh)) return lh;
   if (BOOT.self_host && !isLoopHost(BOOT.self_host)) return BOOT.self_host;
-  /* v3.5.26 THE ONE PRINTER IP: the server-canonical address (the one
+  /* v3.5.27 THE ONE PRINTER IP: the server-canonical address (the one
      the QR codes, the IPP printer-uri-supported list and the mDNS A
      record all carry) now outranks the interface list - a viewer on
      the hub PC sees the SAME printer URL every other surface shows */
@@ -2561,7 +2667,7 @@ function ippUrl(){
      Windows "IPP device", macOS, iOS AirPrint and CUPS expect. */
   return lanBase().replace(/^http:/, "ipp:") + "/ipp/print";
 }
-/* v3.5.26 DOMAIN MODE: the extra name the hub answers on next to
+/* v3.5.27 DOMAIN MODE: the extra name the hub answers on next to
    ip:port ("" = off). BOOT.hub_domain arrives with the page itself;
    _lastHealth.hub_domain is the LIVE claimed name - possibly the
    conflict auto-fallback printer-2.local - so the LIVE value wins. */
@@ -2578,7 +2684,7 @@ function ippUrlDomain(){
   var d = hubDomain();
   return d ? ("ipp://" + d + ":" + hubPort() + "/ipp/print") : "";
 }
-/* v3.5.26 THE ONE PRINTER IP: the server-canonical add-printer URL -
+/* v3.5.27 THE ONE PRINTER IP: the server-canonical add-printer URL -
    built from BOOT.printer_ip (the hub's own choice), NOT from the
    address this browser happened to open the console with. This is the
    value the QR codes encode, the mDNS A record points at and the IPP
@@ -2614,7 +2720,7 @@ function openQR(kind){
   var d = QR_KINDS[kind]; if (!d) return;
   $("qr-title").textContent = d.title;
   var box = $("qr-box"); box.innerHTML = ""; box.appendChild(qrImgEl(kind));
-  /* v3.5.26 QR/CAPTION MATCH (the owner: "QR code show different on
+  /* v3.5.27 QR/CAPTION MATCH (the owner: "QR code show different on
      qrcode and bottom text both is different"): the big line under the
      QR is now EXACTLY the link the QR encodes (shareUrl - for the IPP
      tile that is the http:// form every phone camera can open), and
@@ -2919,7 +3025,7 @@ function renderDashConn(){
 /* ---- v3.2.1 r2 LAN tab: fill the lrows with REAL values (the
    approved markup ships with design-demo values; the hub replaces
    them live - including the STANDARD ipp:// printer URL) ---- */
-/* v3.5.26: the DEFAULT Domain-card note (mirrors the static HTML) -
+/* v3.5.27: the DEFAULT Domain-card note (mirrors the static HTML) -
    the render restores it when the state is clean so a stale conflict
    message can never stick. */
 var DOM_NOTE_DEFAULT = "The hub announces this name on your network (mDNS). Any device on the same Wi-Fi/LAN reaches the hub by domain:port \u2014 the console AND the ipp:// printer URL \u2014 even after the center PC's DHCP IP changes; ip:port keeps working at the same time. Default advprint.local: before claiming the name the hub PROBES the network \u2014 if another device already answers, it auto-switches to advprint-2.local and says so here. Names ending in .local resolve everywhere without a DNS server; other names need a router/DNS entry. If OTHER devices still cannot open the name: a firewall must allow inbound UDP 5353 (the Setup installer adds the rule), and some Wi-Fi routers block multicast between devices (AP isolation) \u2014 use ip:port there; the hub never touches your IP/DNS settings.";
@@ -2931,7 +3037,7 @@ function renderLanRows(){
      PC/phone can pick its own reachable ip:port. */
   var ipEl = function(id, val){ var e = $(id); if (e) e.textContent = val; };
   ipEl("ippUrlIpp", ippUrl());
-  /* v3.5.26 THE ONE PRINTER IP: the canonical row + the per-IP chips +
+  /* v3.5.27 THE ONE PRINTER IP: the canonical row + the per-IP chips +
      the pin picker follow BOOT (server truth), not this browser */
   ipEl("ippUrlCanon", ippUrlCanon());
   var _pIps = [], _pSeen = {}, _pBoot = BOOT.lan_ips || [];
@@ -2962,7 +3068,7 @@ function renderLanRows(){
     _pSel.innerHTML = _opts.join("");
   }
   ipEl("ippUrlHttp", lanBase() + "/ipp/print");
-  /* v3.5.26: the Windows IPP Device field wants the ipp:// scheme -
+  /* v3.5.27: the Windows IPP Device field wants the ipp:// scheme -
      an http:// URL is refused there (the owner: "doc ipp:// but in
      doc it show httpp:// that not work ipp"). The http:// chip above
      stays for a quick BROWSER test of the endpoint only. */
@@ -2971,7 +3077,7 @@ function renderLanRows(){
   ipEl("ippGuideAndroid", hubIp());
   ipEl("ippGuideAndroid631", "ipp://" + hubIp() + ":631/ipp/print");
   ipEl("ippGuideRawIp", hubIp());
-  /* v3.5.26 DOMAIN MODE: the domain chips in the add-printer card +
+  /* v3.5.27 DOMAIN MODE: the domain chips in the add-printer card +
      the Domain-address card. The live name (possibly the conflict
      fallback printer-2.local) wins over the configured one. */
   var domLive = hubDomain();
@@ -3001,7 +3107,7 @@ function renderLanRows(){
       ? (domLive + ":" + hubPort())
       : "(extra name off — set one below)";
     if (dMsg) {
-      /* v3.5.26: the note RESTORES to the default text when the state
+      /* v3.5.27: the note RESTORES to the default text when the state
          is clean (a stale conflict message used to stick), and the
          blocked-mDNS firewall state gets its own readable line. */
       var fwD = window._lastHealth ? window._lastHealth.hub_mdns_fw : null;
@@ -3011,7 +3117,7 @@ function renderLanRows(){
         "Windows Firewall on this PC is BLOCKING mDNS (UDP 5353 inbound) - other PCs/phones cannot resolve the name while ip:port still works. Press Fix firewall (UAC) below to re-add the rule in one click (netsh rule 'AdvPrint Pro mDNS'), or run the latest Setup exe over this install. Some Wi-Fi routers also block multicast between devices (AP isolation) - use ip:port there; Android browsers do not resolve .local names at all - on Android use the ip:port link or the QR; the hub never touches your IP/DNS settings.";
       else dMsg.textContent = DOM_NOTE_DEFAULT;
     }
-    /* v3.5.26 ONE-CLICK mDNS FIREWALL FIX: the button shows only while
+    /* v3.5.27 ONE-CLICK mDNS FIREWALL FIX: the button shows only while
        the rule is really missing (hub_mdns_fw === false) */
     var dFix = $("hubDomainFwFix");
     if (dFix) dFix.style.display = (fwD === false) ? "" : "none";
@@ -3271,7 +3377,7 @@ function renderAcl(){
     if (e.key === "Enter") { e.preventDefault(); addOne(); } });
 })();
 
-/* ---- v3.5.26 THE ONE PRINTER IP: pin the printer address ----
+/* ---- v3.5.27 THE ONE PRINTER IP: pin the printer address ----
    Same pattern as the domain card: POST /config { hub_ip } - the hub
    validates it is one of its OWN IPv4 addresses ("" = auto), the QR
    codes, the IPP printer-uri-supported list and the mDNS A record all
@@ -3299,7 +3405,7 @@ function renderAcl(){
   });
 })();
 
-/* ---- v3.5.26 DOMAIN MODE: save the custom domain name ----
+/* ---- v3.5.27 DOMAIN MODE: save the custom domain name ----
    Same pattern as the Allowed-IPs card: POST /config { hub_domain }
    - the hub validates the shape (unique DNS name, "" = off), the
    mDNS responder notices the change on its next 3 s tick, PROBES
@@ -3324,7 +3430,7 @@ function renderAcl(){
   dBtn.onclick = saveDom;
   dInp.addEventListener("keydown", function(e){
     if (e.key === "Enter") { e.preventDefault(); saveDom(); } });
-  /* v3.5.26 ONE-CLICK mDNS FIREWALL FIX: one elevated netsh (a single
+  /* v3.5.27 ONE-CLICK mDNS FIREWALL FIX: one elevated netsh (a single
      UAC prompt on the HUB PC's screen) re-adds the 'AdvPrint Pro mDNS'
      UDP 5353 inbound rule - no Setup re-run needed. */
   var dFixB = $("hubDomainFwFix");
@@ -3341,6 +3447,311 @@ function renderAcl(){
         .finally(function(){ dFixB.disabled = false; });
     };
   }
+})();
+
+/* ---- v3.5.27 THE FLEET: center hub management ----
+   Role cards (standalone / central / node), the join link (central),
+   the nodes table + ONLINE chips (central), the connection card with
+   the with/without-own-setup and share-history switches (node), and
+   the fleet history view (own + other PCs in one table). */
+var _fleetNodes = [], _fleetHist = [];
+function fleetRoleNow(){ return (cfgCache.fleet_role || "standalone"); }
+function renderFleet(){
+  var role = fleetRoleNow();
+  qsa("#p-fleet [data-mode]").forEach(function(el){
+    el.style.display = el.getAttribute("data-mode") === role ? "" : "none";
+  });
+  var st = cfgCache.fleet_status || {};
+  var conn = document.getElementById("fleetConnState");
+  if (conn) {
+    var s = st.status || "off";
+    conn.innerHTML = s === "connected"
+      ? '<span class="chip ok">CONNECTED</span>'
+      : s === "error" ? '<span class="chip red">UNREACHABLE</span>'
+      : s === "connecting" ? '<span class="chip warn">CONNECTING</span>'
+      : '<span class="chip">OFF</span>';
+  }
+  var ce = document.getElementById("fleetConnErr");
+  if (ce) ce.textContent = (st.status === "error")
+    ? (st.last_error || "the central hub did not answer") : "";
+  var ls = document.getElementById("fleetLastSync");
+  if (ls) ls.textContent = st.last_sync
+    ? ("last sync " + String(st.last_sync).replace("T", " "))
+    : "never synced";
+  var ci = (st.central_info || {});
+  var cn = document.getElementById("fleetCentralName");
+  if (cn) cn.textContent = ci.name
+    ? (ci.name + " \u00b7 hub v" + (ci.version || "?")
+       + (ci.hub_domain ? " \u00b7 " + ci.hub_domain : ""))
+    : "";
+  var ext = (ci.ext || {});
+  var cu = document.getElementById("fleetCentralUrl");
+  if (cu) cu.textContent = ci.url || "";
+  var zu = document.getElementById("fleetExtZip");
+  if (zu) zu.setAttribute("href", ext.zip_url || "#");
+  var jl = document.getElementById("fleetJoinLink");
+  if (jl && cfgCache.fleet_join_url && document.activeElement !== jl)
+    jl.value = cfgCache.fleet_join_url;
+  var jo = document.getElementById("fleetJoinOpen");
+  if (jo && cfgCache.fleet_join_url)
+    jo.setAttribute("href", cfgCache.fleet_join_url);
+  var nc = document.getElementById("fleetNodesCount");
+  if (nc) nc.textContent = (_fleetNodes || []).length + " connected";
+  /* central: the nodes table */
+  var tb = document.getElementById("fleetNodesTbl");
+  if (tb) {
+    qsa("tr", tb).forEach(function(tr){
+      if (tr.querySelector("td")) tr.remove(); });
+    (_fleetNodes || []).forEach(function(n){
+      var tr = document.createElement("tr");
+      var seen = (n.online
+        ? '<span class="chip ok">ONLINE</span>'
+        : esc(n.age_s >= 3600
+              ? Math.round(n.age_s / 3600) + " h ago"
+              : Math.max(1, Math.round(n.age_s / 60)) + " min ago"));
+      tr.innerHTML = "<td><b>" + esc(n.name || "?") + "</b></td>"
+        + '<td class="mono">' + esc((n.ip || "?") + ":" + (n.port || ""))
+        + "</td>"
+        + "<td>" + esc(n.version || "?") + "</td>"
+        + "<td>" + esc((n.printers || []).join(", ") || "\u2014") + "</td>"
+        + "<td>" + seen + "</td>"
+        + '<td><button class="btn small danger" data-fleetdel="'
+        + esc(n.node_id) + '">Remove</button></td>';
+      tb.appendChild(tr);
+    });
+    if (!(_fleetNodes || []).length) {
+      var tr = document.createElement("tr");
+      tr.innerHTML = "<td>no PCs connected yet</td><td>\u2014</td>"
+        + "<td>\u2014</td>"
+        + "<td>copy the join link above and paste it on the other"
+        + " PC's console (Fleet tab)</td><td>\u2014</td><td></td>";
+      tb.appendChild(tr);
+    }
+  }
+  /* the fleet history table (own + others) */
+  var fh = document.getElementById("fleetHistTbl");
+  if (fh) {
+    qsa("tr", fh).forEach(function(tr){
+      if (tr.querySelector("td")) tr.remove(); });
+    (_fleetHist || []).slice(0, 60).forEach(function(j){
+      var tr = document.createElement("tr");
+      var pc = j.node_name
+        ? '<span class="chip" style="font-size:10px;padding:1px 7px;'
+          + 'background:#eff6ff;border-color:#bfdbfe;color:#1e3a8a">'
+          + esc(j.node_name) + "</span>"
+        : '<span class="chip" style="font-size:10px;padding:1px 7px">'
+          + (j.origin === "fleet" ? esc("remote") : "this hub")
+          + "</span>";
+      tr.innerHTML = "<td>" + esc(String(j.created_at || "")
+        .replace("T", " ").slice(0, 19)) + "</td>"
+        + "<td>" + esc(j.title || "job") + "</td>"
+        + "<td>" + esc(j.printer || "\u2014") + "</td>"
+        + "<td>" + pc + "</td>"
+        + "<td>" + chip(j.status) + "</td>";
+      fh.appendChild(tr);
+    });
+    if (!(_fleetHist || []).length) {
+      var tr2 = document.createElement("tr");
+      tr2.innerHTML = "<td>no history yet</td><td>\u2014</td>"
+        + "<td>\u2014</td><td>\u2014</td><td>\u2014</td>";
+      fh.appendChild(tr2);
+    }
+  }
+  /* the switches */
+  var kl = document.getElementById("fleetKeepLocal");
+  if (kl) kl.classList.toggle("on", cfgCache.fleet_keep_local !== false);
+  var sh = document.getElementById("fleetShareHist");
+  if (sh) sh.classList.toggle("on",
+    cfgCache.fleet_share_history !== false);
+  var paused = document.getElementById("fleetPausedNote");
+  if (paused) paused.style.display = cfgCache.fleet_share_paused
+    ? "" : "none";
+  /* the sidebar count chip */
+  var fc = document.getElementById("fleetCnt");
+  if (fc) {
+    if (role === "central") {
+      fc.textContent = String((_fleetNodes || []).length);
+      fc.className = "cnt";
+    } else if (role === "node") {
+      var on = (cfgCache.fleet_status || {}).status === "connected";
+      fc.textContent = on ? "ON" : "OFF";
+      fc.className = on ? "cnt grn" : "cnt";
+    } else { fc.textContent = ""; fc.className = "cnt"; }
+  }
+}
+function loadFleetData(){
+  var role = fleetRoleNow();
+  var p1 = (role === "central")
+    ? api("/fleet/nodes")
+        .then(function(j){ _fleetNodes = j.nodes || []; })
+        .catch(function(){ _fleetNodes = []; })
+    : Promise.resolve();
+  var histUrl = role === "central" ? "/fleet/history?limit=120"
+    : role === "node" ? "/jobs?fleet=1&limit=120"
+    : "/jobs?limit=60";
+  var p2 = api(histUrl)
+    .then(function(j){ _fleetHist = j.jobs || []; })
+    .catch(function(){ _fleetHist = []; });
+  Promise.all([p1, p2]).then(renderFleet);
+}
+(function(){
+  qsa("#fleetRoles [data-role]").forEach(function(b){
+    if (b.dataset.bound) return;
+    b.dataset.bound = "1";
+    b.onclick = function(){
+      var role = b.getAttribute("data-role");
+      var patch = { fleet_role: role };
+      if (role === "standalone") {
+        patch.fleet_central_url = "";
+        patch.fleet_token = "";
+      }
+      api("/config", { method: "POST", body: patch })
+        .then(function(j){
+          toast(j.note || ("Role saved: " + role), "ok");
+          poll(); loadFleetData();
+        })
+        .catch(function(e){ toast(e.message, "err"); });
+    };
+  });
+  var cb = document.getElementById("fleetConnectBtn");
+  var ci2 = document.getElementById("fleetJoinInput");
+  if (cb && ci2 && !cb.dataset.bound) {
+    cb.dataset.bound = "1";
+    cb.onclick = function(){
+      var link = (ci2.value || "").trim();
+      var m = link.match(/^https?:\/\/[A-Za-z0-9._:\[\]-]+(?::\d+)?\/fleet\/join\?token=([A-Za-z0-9._\-]+)\/?$/);
+      var m2 = link.match(/^(https?:\/\/[A-Za-z0-9._:\[\]-]+(?::\d+)?)\/?$/);
+      var patch = {};
+      if (m) {
+        patch.fleet_central_url = link.split("/fleet/join")[0];
+        patch.fleet_token = m[1];
+      } else if (m2) {
+        patch.fleet_central_url = m2[1];
+        var tk = document.getElementById("fleetTokenInput");
+        patch.fleet_token = tk ? tk.value.trim() : "";
+      } else {
+        toast("Paste the join link from the center PC (it looks like"
+          + " http://192.168.1.102:9235/fleet/join?token=...)",
+          "warn");
+        return;
+      }
+      patch.fleet_role = "node";
+      cb.disabled = true;
+      api("/config", { method: "POST", body: patch })
+        .then(function(j){
+          toast(j.note || "Connecting - the first heartbeat runs"
+            + " within a few seconds", "ok");
+          ci2.value = ""; poll(); loadFleetData();
+        })
+        .catch(function(e){ toast(e.message, "err"); })
+        .finally(function(){ cb.disabled = false; });
+    };
+  }
+  var db = document.getElementById("fleetDisconnectBtn");
+  if (db && !db.dataset.bound) {
+    db.dataset.bound = "1";
+    db.onclick = function(){
+      api("/config", { method: "POST",
+          body: { fleet_role: "standalone",
+                  fleet_central_url: "", fleet_token: "" } })
+        .then(function(){
+          toast("Disconnected - this hub is standalone again", "ok");
+          poll(); loadFleetData();
+        })
+        .catch(function(e){ toast(e.message, "err"); });
+    };
+  }
+  var ns = document.getElementById("fleetNameSave");
+  var ni = document.getElementById("fleetNameInput");
+  if (ns && ni && !ns.dataset.bound) {
+    ns.dataset.bound = "1";
+    function saveName(){
+      api("/config", {
+          method: "POST",
+          body: { fleet_node_name: ni.value.trim() } })
+        .then(function(){
+          toast("PC name saved - the fleet shows it on the next"
+            + " heartbeat", "ok");
+          poll();
+        })
+        .catch(function(e){ toast(e.message, "err"); });
+    }
+    ns.onclick = saveName;
+    ni.addEventListener("keydown", function(e){
+      if (e.key === "Enter") { e.preventDefault(); saveName(); } });
+  }
+  var kb = document.getElementById("fleetKeepLocal");
+  if (kb && !kb.dataset.bound) {
+    kb.dataset.bound = "1";
+    kb.onclick = function(){
+      var want = !(cfgCache.fleet_keep_local !== false);
+      api("/config", { method: "POST",
+          body: { fleet_keep_local: want } })
+        .then(function(){
+          toast(want
+            ? "Own setup ON - this PC keeps sharing its own printers"
+            : "Without own setup - this PC's own LAN printer sharing"
+              + " pauses (the center hub owns the LAN surface)", "ok");
+          poll(); loadFleetData();
+        })
+        .catch(function(e){ toast(e.message, "err"); });
+    };
+  }
+  var sb = document.getElementById("fleetShareHist");
+  if (sb && !sb.dataset.bound) {
+    sb.dataset.bound = "1";
+    sb.onclick = function(){
+      var want = !(cfgCache.fleet_share_history !== false);
+      api("/config", { method: "POST",
+          body: { fleet_share_history: want } })
+        .then(function(){
+          toast(want
+            ? "History sharing ON - this PC's jobs appear on the"
+              + " center hub"
+            : "History sharing OFF - jobs stay on this PC only",
+            "ok");
+          poll(); loadFleetData();
+        })
+        .catch(function(e){ toast(e.message, "err"); });
+    };
+  }
+  var jb = document.getElementById("fleetJoinCopy");
+  var ji = document.getElementById("fleetJoinLink");
+  if (jb && ji && !jb.dataset.bound) {
+    jb.dataset.bound = "1";
+    jb.onclick = function(){
+      var v = ji.value || "";
+      if (navigator.clipboard) {
+        navigator.clipboard.writeText(v).then(function(){
+          toast("Join link copied - paste it on the other PC (its"
+            + " console > Fleet)", "ok");
+        }, function(){});
+      } else {
+        ji.select();
+        document.execCommand("copy");
+        toast("Join link copied", "ok");
+      }
+    };
+  }
+  var rb = document.getElementById("fleetHistRefresh");
+  if (rb && !rb.dataset.bound) {
+    rb.dataset.bound = "1";
+    rb.onclick = function(){
+      loadFleetData();
+      toast("Fleet history reloaded", "ok");
+    };
+  }
+  document.addEventListener("click", function(e){
+    var b = e.target && e.target.closest
+      ? e.target.closest("[data-fleetdel]") : null;
+    if (!b) return;
+    if (!confirm("Remove this PC from the fleet (its synced history"
+        + " is deleted)?")) return;
+    api("/fleet/remove", { method: "POST",
+        body: { node_id: b.getAttribute("data-fleetdel") } })
+      .then(function(){ toast("Node removed", "ok"); loadFleetData(); })
+      .catch(function(e2){ toast(e2.message, "err"); });
+  });
 })();
 
 /* ---- v3.5.6 CONSOLE ADMIN ACCESS ----
@@ -4144,7 +4555,8 @@ function renderJobs(jobs){
         if (want && want.indexOf(j.status) < 0) return false;
       }
       if (q2) {
-        var hay = (j.title || "") + " " + (j.printer || "") + " #" + j.id;
+        var hay = (j.title || "") + " " + (j.printer || "") + " #" + j.id
+          + " " + (j.node_name || "");   /* v3.5.27: search by PC name */
         if (hay.toLowerCase().indexOf(q2.toLowerCase()) < 0) return false;
       }
       return true;
@@ -4154,9 +4566,14 @@ function renderJobs(jobs){
       /* v3.2.5 BUG FIX 2: ticked rows STAY ticked across the 3 s poll
          v3.5.22: the checkbox access is GUARDED - even a poisoned
          template can no longer kill the whole render */
+      /* v3.5.27 THE FLEET: rows synced FROM another PC (origin
+         "fleet") live on the sending PC - the center has no file,
+         so they are read-only here: no selection, no reprint. */
+      var fleetRow = j.origin === "fleet";
       var hcb = td[0] && td[0].firstElementChild;
       if (hcb) {
-        hcb.checked = !!histSel[j.id];
+        hcb.checked = !fleetRow && !!histSel[j.id];
+        hcb.disabled = !!fleetRow;
         hcb.setAttribute("data-hid", j.id);
       }
       td[1].textContent = "#" + j.id;
@@ -4165,7 +4582,14 @@ function renderJobs(jobs){
          today's). Full "YYYY-MM-DD HH:MM:SS" now. */
       td[2].textContent = (j.created_at || "").replace("T", " ").slice(0, 19);
       td[3].textContent = j.title || "job";
-      td[4].textContent = j.printer || "\u2014";
+      /* v3.5.27 THE FLEET: a row synced from another PC carries the
+         PC's name as a badge next to the printer */
+      td[4].innerHTML = (j.node_name
+        ? esc(j.printer || "\u2014")
+          + ' <span class="chip" style="font-size:10px;padding:1px 7px;'
+            + 'background:#eff6ff;border-color:#bfdbfe;color:#1e3a8a">'
+            + esc(j.node_name) + "</span>"
+        : esc(j.printer || "\u2014"));
       td[5].innerHTML = kindChip(jobKind(j));
       td[6].innerHTML = chip(j.status);
       var canStill = ["queued", "held", "printing"].indexOf(j.status) >= 0;
@@ -4177,11 +4601,14 @@ function renderJobs(jobs){
         ? '<a class="btn small" target="_blank" rel="noopener" title="LOCKED preview - view only, never prints (v3.5.13)" href="' +
           esc(viewFileUrl(j)) + '">&#128065; View</a> '
         : "";
-      td[7].innerHTML = vw +
+      td[7].innerHTML = fleetRow
+        ? '<span style="font-size:11px;color:var(--muted)">printed on '
+          + esc(j.node_name || "another PC") + "</span>"
+        : (vw +
         (canStill ? '<button class="btn small danger" data-cancel="' + j.id + '">Cancel</button>'
                   : '<button class="btn small" data-reprint="' + j.id + '"' +
                     (j.file_path || ["printed", "saved"].indexOf(j.status) >= 0 ? "" : " disabled") +
-                    '>\u21BB Reprint</button>');
+                    '>\u21BB Reprint</button>'));
       ht.appendChild(tr);
     });
     if (!hlist.length && htmpl) {
@@ -4823,7 +5250,7 @@ function renderExt(audit){
     rows.slice(0, 6).forEach(function(r2){
       var tr = tmpl.cloneNode(true), td = tr.querySelectorAll("td");
       td[0].innerHTML = "<b>" + esc(r2.who) + "</b>";
-      td[1].textContent = "v" + (BOOT.version || "3.5.26");
+      td[1].textContent = "v" + (BOOT.version || "3.5.27");
       td[2].textContent = r2.at ? r2.at.slice(11, 19) : "\u2014";
       td[3].innerHTML = '<span class="chip ok"><span class="d"></span>PAIRED</span>';
       tbl.appendChild(tr);
@@ -4845,7 +5272,7 @@ function renderExt(audit){
       m2.textContent = BASE + "/extension/updates.xml";
   });
   var crxChip = document.querySelector("#p-extension .frow .chip.ok");
-  if (crxChip) crxChip.innerHTML = '<span class="d"></span>CRX v' + (BOOT.version || "3.5.26") + " READY";
+  if (crxChip) crxChip.innerHTML = '<span class="d"></span>CRX v' + (BOOT.version || "3.5.27") + " READY";
   /* v3.2.8 STALE-CRX GUARD: ask the hub which package it really
    * serves (/extension/info is open, no token). Older than the hub
    * itself -> Chrome never updates -> browsers keep the old bugs.
@@ -5058,11 +5485,11 @@ async function renderUpdate(res){
    builder stays as the fallback when the guide cannot load.
    ============================================================ */
 function docsHtml(){
-  var v = esc(BOOT.version || "3.5.26");
+  var v = esc(BOOT.version || "3.5.27");
   var ip = esc(BOOT.lan_ip || location.hostname || "127.0.0.1");
   var port = esc(String(BOOT.port || location.port || "9235"));
   var base = "http://" + ip + ":" + port;
-  /* v3.5.26 DOMAIN MODE: the extra name this hub answers on ("" = off) */
+  /* v3.5.27 DOMAIN MODE: the extra name this hub answers on ("" = off) */
   var dom = esc(String((window._lastHealth && window._lastHealth.hub_domain)
     || BOOT.hub_domain || ""));
   var domLi = dom ? ('<li><b>Domain address:</b> <code>ipp://' + dom + ':'
@@ -5317,7 +5744,7 @@ var ACTIONS = {
     copyText(u); toast("Console URL copied (token included) \u2014 opens on this PC", "ok"); },
   "copy-send-url": function(){ copyText(lanBase() + "/send?token=" + encodeURIComponent(TOKEN)); toast("Send portal URL copied", "ok"); },
   "copy-invite": function(){ copyText(lanBase() + "/connect?t=" + encodeURIComponent(TOKEN)); toast("Invite link copied", "ok"); },
-  /* v3.5.26: the canonical printer URL (BOOT.printer_ip - the one the
+  /* v3.5.27: the canonical printer URL (BOOT.printer_ip - the one the
      QR + IPP advertise) */
   "copy-ipp-canon": function(){ copyText(ippUrlCanon());
     toast("Printer URL copied \u2014 " + ippUrlCanon(), "ok"); },
@@ -5819,7 +6246,7 @@ function bindButtons(){
      were duplicates and are gone. Keep the ACTION for one-off use. */
   /* extension */
   btnLike("#p-extension", /New Token/i, function(){ ACTIONS["rotate-token"](); });
-  /* v3.5.26 EXTENSION ZIP DELIVERY: the HUMAN install path - Chrome
+  /* v3.5.27 EXTENSION ZIP DELIVERY: the HUMAN install path - Chrome
      deletes a downloaded .crx (Safe Browsing), so people install the
      unpacked extension from this ZIP via chrome://extensions >
      Developer mode > Load unpacked. */
@@ -6607,7 +7034,9 @@ async function poll(){
     var jobs = (await api("/jobs?limit=120")).jobs || [];
     var audit = (await api("/audit?limit=60").catch(function(){ return null; }) || {}).audit || auditRows;
     var cfg = await api("/config").catch(function(){ return null; });
-    if (cfg) { _lastCfg = cfg; cfgCache = Object.assign(cfgCache, cfg); }
+    if (cfg) { _lastCfg = cfg; cfgCache = Object.assign(cfgCache, cfg);
+      try { if (typeof renderFleet === "function") renderFleet(); } catch (_fe) {}
+    }
     auditRows = audit; pausedState = !!(q && q.paused);
     /* v3.5.1 UPTIME FIX: /health carries no uptime_s (only /stats
        does) - the old line never fired, so the statusbar clock stayed

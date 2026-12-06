@@ -90,7 +90,8 @@ def test_v325_history_selection_survives_the_poll():
     # v3.5.22: the apply line is now GUARDED (the poisoned-placeholder
     # template fix) - the remembered selection is still applied
     assert "var hcb = td[0] && td[0].firstElementChild;" in ui
-    assert "hcb.checked = !!histSel[j.id];" in ui
+    # v3.5.27: the fleet rows (origin "fleet") are never selectable
+    assert "hcb.checked = !fleetRow && !!histSel[j.id];" in ui
     assert "hcb.setAttribute(\"data-hid\", j.id);" in ui
 
 

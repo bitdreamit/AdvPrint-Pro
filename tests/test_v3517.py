@@ -109,7 +109,7 @@ def test_v3517_hub_version_and_name():
     for p in ADV_PATHS:
         t = io.open(p, encoding="utf-8").read()
         assert 'VERSION = "%s"' % V in t
-        assert ('VERSION_NAME = ("v%s (THE ONE PRINTER IP' % V) in t
+        assert ('VERSION_NAME = ("v%s (THE FLEET' % V) in t
         # v3.5.18: the narrative is rebuilt every release - these
         # pins follow the CURRENT intro (the features themselves stay
         # locked below and by test_v3518.py)

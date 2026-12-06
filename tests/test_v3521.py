@@ -88,7 +88,7 @@ def test_v3521_hub_version_and_name():
     for p in ADV_PATHS:
         t = io.open(p, encoding="utf-8").read()
         assert ('VERSION = "%s"' % V) in t
-        assert ('VERSION_NAME = ("v%s (THE ONE PRINTER IP' % V) in t
+        assert ('VERSION_NAME = ("v%s (THE FLEET' % V) in t
         # the release narrative names the FAST PRINT fixes AND the
         # carried 3.5.20/3.5.19/3.5.18/3.5.17 features
         assert "FAST PRINT" in t

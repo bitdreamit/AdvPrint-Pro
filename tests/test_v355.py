@@ -265,7 +265,7 @@ def test_stable_key_still_in_tree():
 def test_version_everywhere():
     a = adv()
     assert 'VERSION = "' + V + '"' in a
-    assert 'VERSION_NAME = ("v' + V + ' (THE ONE PRINTER IP' in a
+    assert 'VERSION_NAME = ("v' + V + ' (THE FLEET' in a
     vt = open(os.path.join(ROOT, "VERSION.txt"), encoding="utf-8").read()
     assert V in vt
     man = json.load(open(os.path.join(ROOT, "extension", "manifest.json"),

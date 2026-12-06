@@ -85,7 +85,7 @@ def test_v3519_hub_version_and_name():
     for p in ADV_PATHS:
         t = io.open(p, encoding="utf-8").read()
         assert 'VERSION = "%s"' % V in t
-        assert ('VERSION_NAME = ("v%s (THE ONE PRINTER IP' % V) in t
+        assert ('VERSION_NAME = ("v%s (THE FLEET' % V) in t
         # v3.5.20: the narrative is rebuilt every release - these pins
         # follow the CURRENT intro (the features stay locked below)
         assert "THE IPP JOB STATUS FIX" in t          # v3.5.20 head
