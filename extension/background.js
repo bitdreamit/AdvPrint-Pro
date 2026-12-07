@@ -191,6 +191,26 @@ async function activeHub(cfg) {
            isCenter: true, mode };
 }
 
+/* v3.5.28: the PER-HUB storage key - the ACTIVE hub's host:port.
+ * The printer choice (advPrinterMem) and the extension's OWN history
+ * (advHistoryMem) are SEPARATED BY THE HUB's network ip:port: the
+ * center hub keeps its own remembered printer + its own history
+ * slice, this PC's hub another one. Empty/invalid URLs fall back to
+ * the local default so records are never lost. */
+function hubKeyOfUrl(url) {
+  try {
+    const u = new URL(String(url || ""));
+    return u.host || String(url || "").replace(/^https?:\/\//, "");
+  } catch (_) {
+    return String(url || "").replace(/^https?:\/\//, "").replace(/\/+$/, "");
+  }
+}
+
+async function activeHubKey(cfg) {
+  const act = await activeHub(cfg || (await loadCfg()));
+  return hubKeyOfUrl(act.url || "");
+}
+
 function hubToken(cfg, target) {
   if (target === "lan" && cfg.hubUrlLan) {
     return cfg.hubTokenLan || cfg.token || "";
@@ -299,10 +319,13 @@ chrome.alarms.onAlarm.addListener((alarm) => {
 
 /* v2.2.0: the moment the user fixes the token or hub URL (Options page,
  * popup Connect) clear the KEY state, reset the backoff and retry at
- * once - no need to wait for the next alarm tick. */
+ * once - no need to wait for the next alarm tick. v3.5.28: a hub
+ * switch from the Setup panel (hubMode / centerUrl / centerToken)
+ * releases the parked jobs the same way. */
 chrome.storage.onChanged.addListener((changes, area) => {
   if (area !== "local") return;
-  if (changes.token || changes.hubUrl) {
+  if (changes.token || changes.hubUrl || changes.centerUrl ||
+      changes.hubMode || changes.centerToken) {
     FLUSH_BACKOFF_MIN = 1;
     setAuthProblem(false).then(() => flushRetries("config-changed"));
   } else if (changes.authProblem && !changes.authProblem.newValue) {
@@ -736,10 +759,31 @@ async function flashBadge(ok, text, color) {
 }
 
 async function rememberJob(record) {
-  const st = await chrome.storage.local.get({ history: [] });
+  // v3.5.28 MANAGED OWN HISTORY - PER HUB: the extension keeps its own
+  // print history (updated on EVERY job) in TWO layers:
+  //   flat  chrome.storage "history"        (website API + compat,
+  //                                         newest 100, as always)
+  //   keyed chrome.storage "advHistoryMem"  (v3.5.28: { hubKey:
+  //                                         [records] } - the slice
+  //                                         of the hub the job went
+  //                                         to; the center hub's rows
+  //                                         never mix with this PC's
+  //                                         hub rows)
+  const cfg = await loadCfg();
+  const act = await activeHub(cfg);
+  const key = hubKeyOfUrl(act.url || "");
+  const rec = Object.assign({ at: new Date().toISOString(),
+                              hub: key }, record);
+  const st = await chrome.storage.local.get({ history: [],
+                                              advHistoryMem: {} });
   const history = st.history || [];
-  history.unshift(Object.assign({ at: new Date().toISOString() }, record));
-  await chrome.storage.local.set({ history: history.slice(0, 100) });
+  history.unshift(rec);
+  const mem = st.advHistoryMem || {};
+  const slice = mem[key] || [];
+  slice.unshift(rec);
+  mem[key] = slice;
+  await chrome.storage.local.set({ history: history.slice(0, 100),
+                                   advHistoryMem: mem });
   // v2.2.1: check back on this job so the user learns the TRUTH - the
   // green OK badge only means "the hub accepted it", not "it printed".
   if (record.id && !["saved", "canceled"].includes(record.status)) {
@@ -820,16 +864,22 @@ async function verifyJobs() {
     }
   }
   await chrome.storage.local.set({ verifyIds: keep });
-  // fold the true statuses into the extension history copy
+  // fold the true statuses into the extension history copy (flat AND
+  // v3.5.28 per-hub slices, so every layer shows the truth)
   if (Object.keys(updates).length) {
-    const h = await chrome.storage.local.get({ history: [] });
-    const history = (h.history || []).map((rec) =>
-      updates[rec.id]
-        ? Object.assign({}, rec, { status: updates[rec.id].status,
-                                   error: updates[rec.id].error,
-                                   printer: updates[rec.id].printer || rec.printer })
-        : rec);
-    await chrome.storage.local.set({ history });
+    const h = await chrome.storage.local.get({ history: [],
+                                               advHistoryMem: {} });
+    const applyU = (rec) => updates[rec.id]
+      ? Object.assign({}, rec, { status: updates[rec.id].status,
+                                 error: updates[rec.id].error,
+                                 printer: updates[rec.id].printer || rec.printer })
+      : rec;
+    const history = (h.history || []).map(applyU);
+    const mem = h.advHistoryMem || {};
+    for (const k of Object.keys(mem)) {
+      mem[k] = (mem[k] || []).map(applyU);
+    }
+    await chrome.storage.local.set({ history, advHistoryMem: mem });
   }
   if (!Object.keys(keep).length) {
     try { await chrome.alarms.clear(VERIFY_ALARM); } catch (_) {}
@@ -1754,6 +1804,13 @@ chrome.runtime.onMessage.addListener((msg, sender, reply) => {
                 self_ok: selfSt.ok,
                 self_share_lan: selfSt.share_lan });
             }
+            // v3.5.28: name the ACTIVE hub (this PC's hub vs the
+            // center / other PC's hub) - the popup status line and the
+            // per-hub memories key on it
+            const actS = await activeHub(cfgS);
+            out.active_url = actS.url;
+            out.active_is_center = !!actS.isCenter;
+            out.hub_mode = actS.mode;
             reply(out);
           } catch (e) {
             reply({ ok: false, reason: "offline",
@@ -1796,6 +1853,80 @@ chrome.runtime.onMessage.addListener((msg, sender, reply) => {
                     localUp: await localHubUp(c) });
           }
           break;
+        case "hubConnect": {
+          /* v3.5.28 THE SETUP PANEL: switch hubs in ONE click.
+           * mode "center" = print through ANOTHER PC's hub (url +
+           * optional token, e.g. the CENTER hub when this PC has no
+           * hub); mode "local" = back to this PC's hub (auto: local
+           * when it answers, the configured center when it is down).
+           * The probe cache is dropped so the very next status/print
+           * call already targets the new hub. */
+          try {
+            const mode = String(msg.mode || "local");
+            const patch = {};
+            if (mode === "center") {
+              let v = String(msg.url || "").trim().replace(/\/+$/, "");
+              if (v && !/^https?:\/\//i.test(v)) v = "http://" + v;
+              let ok = false;
+              try {
+                const u = new URL(v);
+                ok = (u.protocol === "http:" || u.protocol === "https:")
+                     && !!u.hostname;
+              } catch (_) { ok = false; }
+              if (!ok) {
+                reply({ ok: false,
+                        error: "not a hub address - use http://192.168.1.102:9235" });
+                break;
+              }
+              patch.hubMode = "center";
+              patch.centerUrl = v;
+              if (msg.token) patch.centerToken = String(msg.token);
+            } else {
+              patch.hubMode = "auto";
+            }
+            await saveCfg(patch);
+            _localProbe = { t: 0, up: null };   // re-probe immediately
+            const c2 = await loadCfg();
+            const act2 = await activeHub(c2);
+            reply({ ok: true, mode: act2.mode,
+                    active_url: act2.url,
+                    active_is_center: act2.isCenter });
+          } catch (e) {
+            reply({ ok: false, error: (e && e.message) || String(e) });
+          }
+          break;
+        }
+        case "activeHub": {
+          /* v3.5.28: which hub is ACTIVE right now (host:port key +
+           * isCenter) - the popup keys the per-hub printer memory and
+           * the per-hub history slices on it. */
+          try {
+            const c = await loadCfg();
+            const act = await activeHub(c);
+            reply({ ok: true, url: act.url,
+                    key: hubKeyOfUrl(act.url || ""),
+                    isCenter: act.isCenter, mode: act.mode });
+          } catch (e) {
+            reply({ ok: false, error: (e && e.message) || String(e) });
+          }
+          break;
+        }
+        case "extHistory": {
+          /* v3.5.28: the extension's OWN history for the ACTIVE hub
+           * (chrome.storage advHistoryMem[hubKey] - updated on every
+           * job, separate from the hub's own /jobs history). */
+          try {
+            const key = await activeHubKey();
+            const st = await chrome.storage.local.get({ advHistoryMem: {} });
+            const slice = (st.advHistoryMem || {})[key] || [];
+            reply({ ok: true, hub: key,
+                    jobs: slice.slice(0, Math.max(1,
+                          Math.min(100, parseInt(msg.limit, 10) || 50))) });
+          } catch (e) {
+            reply({ ok: false, error: (e && e.message) || String(e) });
+          }
+          break;
+        }
         case "hubPeers":
           reply(await hubFetch("/peers"));
           break;
@@ -1867,8 +1998,17 @@ chrome.runtime.onMessage.addListener((msg, sender, reply) => {
         case "historyClear":
           // v2.7.0: wipe FINISHED jobs from the hub history (waiting
           // jobs are never touched).
+          // v3.5.28: the extension's OWN per-hub history slice for the
+          // ACTIVE hub is cleared with it (managed own history).
           reply(await hubFetch("/history/clear", { method: "POST",
                                                   body: {} }));
+          try {
+            const key = await activeHubKey();
+            const st = await chrome.storage.local.get({ advHistoryMem: {} });
+            const mem = st.advHistoryMem || {};
+            if (key) delete mem[key];
+            await chrome.storage.local.set({ advHistoryMem: mem });
+          } catch (_) { /* hub may be offline - the slice clears next time */ }
           break;
         case "hubJobs": {
           // v2.8: Recent jobs follow the ACTIVE print target - when

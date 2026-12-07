@@ -1,12 +1,20 @@
 <!doctype html>
-<!-- AdvPrint Pro v3.5.27 - the toolbar popup (user-approved ONE design).
+<!-- AdvPrint Pro v3.5.28 - the toolbar popup (user-approved ONE design).
      Set the PRINTER (change-only), RELOAD the hub state, the SHARING
      switch (Share Receive Mode -> LAN) with a NETWORK/connection icon,
      a NETWORK state icon in the header (teal pulse = LAN sharing ON)
      and the recent jobs list. The set-default command is sent ONLY when
      the user actually changes the selection - opening/reloading the
      popup never re-runs it. Branding-only footer (100% local - no
-     cloud); every advanced option lives in THE ONE UI console. -->
+     cloud); every advanced option lives in THE ONE UI console.
+     v3.5.28 THE SETUP PANEL: the status pill grows a Setup toggle that
+     shows/hides the hub panel - pick "This PC hub" or "Center / other
+     PC hub" (address + token), Connect switches hubs in one click and
+     the panel auto-hides on success. The open/closed state is
+     remembered (chrome.storage). The printer choice is remembered PER
+     HUB IP (the center hub keeps its own remembered printer, this PC's
+     hub another one) - default stays the hub's (center hub's) default
+     printer. -->
 <html>
 <head>
 <meta charset="utf-8">
@@ -50,6 +58,27 @@
   .dot.on { background:var(--ok); box-shadow:0 0 0 3px rgba(22,163,74,.18); }
   #stat { flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
   .status a { color:var(--blue); text-decoration:none; font-weight:600; }
+
+  /* ---------- v3.5.28 THE SETUP PANEL ---------- */
+  .setup { margin:8px 14px 0; background:#fff; border:1px solid var(--line);
+           border-radius:var(--r); padding:10px; box-shadow:0 3px 10px rgba(15,23,42,.06); }
+  .setup[hidden] { display:none; }
+  .setup .src { display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-bottom:8px; }
+  .setup .src label { display:flex; align-items:center; gap:6px; padding:8px 9px;
+                      border:1px solid #d7dfee; border-radius:9px; cursor:pointer;
+                      font-size:11.5px; font-weight:600; color:var(--mut); background:var(--bg); }
+  .setup .src label:has(input:checked) { border-color:var(--blue); color:var(--blue-d);
+                                         background:var(--sky); box-shadow:0 1px 6px rgba(37,99,235,.15); }
+  .setup .src input { accent-color:var(--blue); margin:0; }
+  .setup .row { display:flex; gap:6px; margin-bottom:6px; }
+  .setup .row:last-of-type { margin-bottom:0; }
+  .setup input[type=url], .setup input[type=password] {
+           flex:1; min-width:0; border:1px solid #d7dfee; border-radius:10px;
+           padding:9px 10px; font:12px ui-monospace,Consolas,monospace; color:var(--ink); background:#fff; }
+  .setup input.bad { border-color:var(--bad); background:#fff5f5; }
+  .setup input:disabled { opacity:.55; }
+  .setup .hint { font-size:10.5px; color:var(--mut); margin:7px 2px 0; line-height:1.45; }
+  .setup button { padding:9px 13px; flex:none; }
 
   /* ---------- banners ---------- */
   .banner { display:none; align-items:center; gap:8px; margin:10px 14px 0; padding:8px 10px;
@@ -171,12 +200,32 @@
   <header>
     <svg class="logo" viewBox="0 0 64 64" aria-label="AdvPrint Pro logo"><defs><linearGradient id="lgP" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2563eb"/><stop offset="1" stop-color="#1e3a8a"/></linearGradient></defs><rect x="1" y="1" width="62" height="62" rx="14" fill="url(#lgP)"/><path d="M14 52 L32 12 L50 52" fill="none" stroke="#fff" stroke-width="8.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M22 39.5 H42" stroke="#fff" stroke-width="8.5" stroke-linecap="round"/><rect x="24.5" y="43.5" width="15" height="13" rx="2" fill="#fff"/><rect x="27.5" y="47" width="9" height="1.9" rx="0.9" fill="#1d4ed8"/><rect x="27.5" y="51" width="6.5" height="1.9" rx="0.9" fill="#1d4ed8"/></svg>
     <div class="ttl"><h1>AdvPrint Pro</h1><div class="sub">Silent printing for healthcare</div></div>
-    <span class="ver" id="ver">v3.5.27</span>
+    <span class="ver" id="ver">v3.5.28</span>
     <span class="net" id="netIcon" title="Hub state - click to reload"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3a14.5 14.5 0 0 1 0 18a14.5 14.5 0 0 1 0-18z"/></svg></span>
   </header>
 
   <div class="status">
-    <span class="dot" id="dot"></span><span id="stat">Connecting...</span><a href="#" id="connect"></a>
+    <span class="dot" id="dot"></span><span id="stat">Connecting...</span><a href="#" id="setup" role="button" aria-expanded="false" aria-controls="setupPanel">Setup</a>
+  </div>
+
+  <!-- v3.5.28 THE SETUP PANEL - connect THIS PC's hub or the center /
+       other PC's hub with one click (the extra setup option: a PC with
+       NO hub here, or a different hub, points its extension there) -->
+  <div class="setup" id="setupPanel" hidden>
+    <div class="src" role="radiogroup" aria-label="Which hub">
+      <label><input type="radio" name="hubSrc" value="local" checked><span data-i18n="popSetupThisPc">This PC hub</span></label>
+      <label><input type="radio" name="hubSrc" value="center"><span data-i18n="popSetupCenter">Center / other PC</span></label>
+    </div>
+    <div class="row">
+      <input type="url" id="hubUrlInp" data-i18n-ph="popSetupUrlPh" placeholder="http://192.168.1.102:9235"
+             aria-label="Hub URL" spellcheck="false" autocomplete="off">
+      <button class="primary" id="bConnectHub" data-i18n="popSetupConnect">Connect</button>
+    </div>
+    <div class="row">
+      <input type="password" id="hubTokInp" data-i18n-ph="popSetupTokPh" placeholder="token - only for the other PC's hub"
+             aria-label="Hub token" spellcheck="false" autocomplete="off">
+    </div>
+    <p class="hint" id="setupHint" data-i18n="popSetupHint">This PC hub = the AdvPrint hub installed here (falls back to the center when it is down). Center / other PC = print through ANOTHER PC's hub - paste its address (get it from that PC's console, Fleet tab).</p>
   </div>
 
   <div class="banner offline" id="offlineBanner"><span class="btxt" id="offlineText">Hub offline</span><button id="bRetry">Retry now</button></div>

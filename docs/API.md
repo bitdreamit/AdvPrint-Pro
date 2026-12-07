@@ -4,6 +4,23 @@ Base URL: `http://127.0.0.1:9235` (default)
 Auth: header `X-AdvPrint-Token: <token>` (fresh installs: a private random token - read it with `python advprint.py token`; legacy `X-PrintHub-Token` header accepted), or `?token=` query on GET navigation, or `"token"` JSON field.
 All responses are JSON with an `"ok"` field. The API is CORS-open; `Access-Control-Allow-Private-Network` is answered only to origins on the `allowed_origins` list (v2.9.1).
 
+**v3.5.28 - FLEET PREMIUM + SECURE:** new `fleet_approve` /
+`fleet_node_limit` / `fleet_history_days` / `fleet_join_nonce` config
+keys (POST `/config`, validated); POST `/fleet/approve`
+(`{node_id, approve}` - management-gated), POST `/fleet/rotate-join`
+(mints a fresh join nonce - old links die), GET `/fleet/audit`
+(fleet audit trail, management-gated); `/fleet/register` +
+`/fleet/heartbeat` now answer `approved` + `note`, refuse 403 beyond
+`fleet_node_limit` and 429 (+`retry_after`) on beats faster than 5 s;
+`/fleet/nodes` carries `pending` + `premium` + per-node
+`approved`/`state`; `/fleet/join` 403s when the configured nonce is
+missing from the link; `/health` adds `fleet_approve`,
+`fleet_node_limit`, `fleet_history_days`, `fleet_join_nonce_on`,
+`fleet_pending`. The EXTENSION (chrome.runtime messages) gains
+`hubConnect` {mode:"center"|"local", url?, token?}, `activeHub` and
+`extHistory` {limit}; `hubStatus` adds `active_url`,
+`active_is_center`, `hub_mode`.
+
 **v3.5.27 - THE FLEET:** new `fleet_role` / `fleet_central_url` /
 `fleet_token` / `fleet_node_name` / `fleet_keep_local` /
 `fleet_share_history` config keys (POST `/config`); GET

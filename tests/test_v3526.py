@@ -61,15 +61,15 @@ def console():
 # ============================================================
 def test_v3526_version_txt():
     # de-pinned per the established pattern: the release lock rides
-    # the CURRENT version (v3.5.27)
-    assert V == "3.5.27"
+    # the CURRENT version (v3.5.28)
+    assert V == "3.5.28"
 
 
 def test_v3526_twins_carry_3526_and_are_identical():
     a = io.open(os.path.join(HUB_DIR, "advprint.py"), encoding="utf-8").read()
     b = io.open(os.path.join(UNIX_HUB, "advprint.py"), encoding="utf-8").read()
-    assert 'VERSION = "3.5.27"' in a
-    assert 'VERSION = "3.5.27"' in b
+    assert 'VERSION = "3.5.28"' in a
+    assert 'VERSION = "3.5.28"' in b
     assert a == b, "the twins drifted - copy unix -> windows again"
 
 
@@ -77,20 +77,20 @@ def test_v3526_version_name_head():
     t = adv()
     i = t.index("VERSION_NAME = (")
     head = t[i:i + 120]
-    assert "v3.5.27 (THE FLEET" in head
+    assert "v3.5.28 (THE SETUP PANEL" in head
     assert "CARRIED FROM v3.5.26 UNCHANGED" in t[i:i + 4200]
 
 
 def test_v3526_installers_carry_3526():
     nsi = io.open(os.path.join(ROOT, "installer", "setup.nsi"),
                   encoding="utf-8").read()
-    assert "3.5.27" in nsi and "3.5.26" not in nsi
+    assert "3.5.28" in nsi and "3.5.27" not in nsi
     ctrl = io.open(os.path.join(ROOT, "installer", "deb", "DEBIAN",
                                 "control"), encoding="utf-8").read()
-    assert "3.5.27" in ctrl and "3.5.26" not in ctrl
+    assert "3.5.28" in ctrl and "3.5.27" not in ctrl
     man = io.open(os.path.join(ROOT, "extension", "manifest.json"),
                   encoding="utf-8").read()
-    assert "3.5.27" in man and "3.5.26" not in man
+    assert "3.5.28" in man and "3.5.27" not in man
 
 
 # ============================================================

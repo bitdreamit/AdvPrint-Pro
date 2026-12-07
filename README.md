@@ -13,6 +13,24 @@ Web page ──► Chrome extension ──► AdvPrint Pro hub (localhost:9235) 
 
 ---
 
+## What's new in v3.5.28 (THE SETUP PANEL + per-hub printer memory + FLEET PREMIUM & SECURE)
+
+- **The Setup panel in the popup.** The status pill's Setup toggle
+  shows the hub panel: "This PC hub" or "Center / other PC" + address
+  + token. A PC with NO hub - or that wants a DIFFERENT hub - pastes
+  the other PC's address and Connects in one click; the panel
+  auto-hides on success and the state is remembered.
+- **The one printer choice per hub IP.** The printer you pick is
+  remembered PER HUB (the center hub's choice never overwrites this
+  PC's hub choice). The default on open stays the hub's (center
+  hub's) default printer. The extension also keeps its OWN history
+  per hub, updated on every job.
+- **Fleet premium + secure (center hub).** Manual node approval
+  (PENDING PCs don't merge history until approved), a node limit,
+  fleet history retention, the one-click Rotate join link (old links
+  die instantly), the heartbeat rate limit and the fleet audit trail.
+- Details: RELEASE-NOTES-v3.5.28.md.
+
 ## What's new in v3.5.27 (THE FLEET - the center hub manages everything)
 
 - **One center hub for the whole fleet.** Switch any hub to "central",

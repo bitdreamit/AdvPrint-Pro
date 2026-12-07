@@ -320,9 +320,9 @@ def test_popup_remembers_and_autoselects_the_last_printer():
     src = _ext("popup.js")
     assert "advLastPrinter" in src
     # saved on every real user change ...
-    assert "chrome.storage.local.set({ advLastPrinter: name })" in src
+    assert "chrome.storage.local.set({ advPrinterMem: d," in src
     # ... and read back with a safe fallback on every load
-    assert '.get({ advLastPrinter: "" })' in src
+    assert '.get({ advLastPrinter: "", advPrinterMem: {} })' in src
     # the selection priority: hub default -> remembered -> first
     assert "_printerMap.includes(_printerApplied)" in src
     assert "_printerMap.includes(remembered)" in src

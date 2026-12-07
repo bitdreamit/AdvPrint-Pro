@@ -1,4 +1,4 @@
-/* AdvPrint Pro v3.5.27 - UI language: English + Bangla (বাংলা).
+/* AdvPrint Pro v3.5.28 - UI language: English + Bangla (বাংলা).
  * Used by the popup, the options page and the notifications (the popup
  * is BACK in v3.2.5 with its branding-only footer; the toolbar icon
  * opens the popup, exactly like before v3.2.2).
@@ -54,6 +54,22 @@
       // v3.3.4: "Receive" is now SHARING (the switch carries the
       // network/connection icon; the header icon shows the LAN state)
       popSelectPrinter: "Select printer",
+      // THE SETUP PANEL (the status pill's Setup toggle)
+      popSetup: "Setup",
+      popSetupHide: "Hide",
+      popSetupThisPc: "This PC hub",
+      popSetupCenter: "Center / other PC",
+      popSetupConnect: "Connect",
+      popSetupUrlPh: "http://192.168.1.102:9235",
+      popSetupTokPh: "token - only for the other PC's hub",
+      popSetupHint: "This PC hub = the AdvPrint hub installed here (falls back to the center when it is down). Center / other PC = print through ANOTHER PC's hub - paste its address (get it from that PC's console, Fleet tab).",
+      popSetupBad: "That does not look like a hub address - use http://192.168.1.102:9235 (the other PC's ip:port)",
+      popSetupConnecting: "Connecting...",
+      popSetupOkCenter: "Connected - printing through the other PC's hub",
+      popSetupOkLocal: "Connected - printing on this PC's hub",
+      popSetupFail: "Could not reach that hub - check the address + token (start AdvPrint Pro on that PC)",
+      popSetupSavedLocal: "Saved. This PC's hub is not answering - check the tray icon / start AdvPrint Pro here.",
+      popStatusCenter: " (center hub)",
       popShareRx: "Sharing",
       popShareRxOn: "this PC accepts jobs from other PCs",
       popShareRxOff: "this PC prints only for itself",
@@ -104,7 +120,7 @@
       optTypeGlob: "Glob (* wildcard)",
       optTypeRegex: "Regex",
       // about / branding
-      brandLine: "Version 3.5.27 - AdvPrint Pro (Advanced Printer) by Bit Dream IT - Innovative Healthcare Solutions - MIT license - 100% local - no cloud, no tracking."
+      brandLine: "Version 3.5.28 - AdvPrint Pro (Advanced Printer) by Bit Dream IT - Innovative Healthcare Solutions - MIT license - 100% local - no cloud, no tracking."
     },
     bn: {
       appName: "AdvPrint Pro",
@@ -146,6 +162,22 @@
       popLanSection: "LAN শেয়ারিং",
       popPowerSection: "পাওয়ার",
       popSelectPrinter: "প্রিন্টার বাছুন",
+      // THE SETUP PANEL (the status pill's Setup toggle)
+      popSetup: "সেটআপ",
+      popSetupHide: "লুকান",
+      popSetupThisPc: "এই পিসির হাব",
+      popSetupCenter: "সেন্টার / অন্য পিসি",
+      popSetupConnect: "সংযোগ",
+      popSetupUrlPh: "http://192.168.1.102:9235",
+      popSetupTokPh: "টোকেন - শুধু অন্য পিসির হাবের জন্য",
+      popSetupHint: "এই পিসির হাব = এই পিসিতে ইনস্টল করা AdvPrint হাব (বন্ধ থাকলে সেন্টারে যায়)। সেন্টার / অন্য পিসি = অন্য পিসির হাব দিয়ে প্রিন্ট - সেই পিসির ঠিকানা দিন (সেই পিসির কনসোলের Fleet ট্যাবে পাবেন)।",
+      popSetupBad: "ঠিকানাটা হাবের মতো দেখাচ্ছে না - লিখুন http://192.168.1.102:9235 (অন্য পিসির ip:port)",
+      popSetupConnecting: "সংযোগ হচ্ছে...",
+      popSetupOkCenter: "সংযোগ হয়েছে - অন্য পিসির হাব দিয়ে প্রিন্ট হবে",
+      popSetupOkLocal: "সংযোগ হয়েছে - এই পিসির হাবে প্রিন্ট হবে",
+      popSetupFail: "সেই হাবে পৌঁছানো যায়নি - ঠিকানা ও টোকেন দেখুন (ওই পিসিতে AdvPrint Pro চালু আছে কি না)",
+      popSetupSavedLocal: "সেভ হয়েছে। এই পিসির হাব উত্তর দিচ্ছে না - ট্রে আইকন দেখুন / AdvPrint Pro চালু করুন।",
+      popStatusCenter: " (সেন্টার হাব)",
       popShareRx: "শেয়ারিং",
       popShareRxOn: "এই পিসি অন্য পিসি থেকে কাজ নেয়",
       popShareRxOff: "এই পিসি শুধু নিজের জন্য প্রিন্ট করে",
@@ -192,7 +224,7 @@
       optRulesType: "ধরন",
       optTypeGlob: "Glob (* ওয়াইল্ডকার্ড)",
       optTypeRegex: "Regex",
-      brandLine: "সংস্করণ 3.5.27 - AdvPrint Pro (Advanced Printer) by Bit Dream IT - Innovative Healthcare Solutions - MIT লাইসেন্স - ১০০% লোকাল - কোনো ক্লাউড নেই, কোনো ট্র্যাকিং নেই।"
+      brandLine: "সংস্করণ 3.5.28 - AdvPrint Pro (Advanced Printer) by Bit Dream IT - Innovative Healthcare Solutions - MIT লাইসেন্স - ১০০% লোকাল - কোনো ক্লাউড নেই, কোনো ট্র্যাকিং নেই।"
     }
   };
 

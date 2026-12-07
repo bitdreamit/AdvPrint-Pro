@@ -341,7 +341,52 @@
 #      the node's own LAN listener + mDNS + /ipp/print while
 #      connected. (5) THE EXTENSION WITHOUT A LOCAL HUB - the
 #      extension Options page grows the hub-address setting.
+#  25. v3.5.28 THE SETUP PANEL + PER-HUB MEMORY + FLEET PREMIUM &
+#      SECURE (the owner: "every thing existing 3.5.27 same need
+#      extra topup same but needed extar setup option like to
+#      connect center hub if no hub exists in this pc or uant
+#      connect diffrent hub used , if connect this exosting hub or
+#      other pc hub goes when option button clock , also default
+#      printer is on every extention own chouse so sepereated by ip
+#      of own network ip but bydefault center hub default printer
+#      but can choose own chose aso and managed own history etch
+#      update 3.5.28 bumpversion base 3.5.27 fleet need more
+#      premioum option and neded seture add"). (1) THE SETUP PANEL -
+#      the popup status pill grows a Setup toggle (remembered open
+#      state): This PC hub | Center / other PC + address + token +
+#      Connect - hubConnect / activeHub background handlers, the
+#      status line names the active hub. (2) THE ONE CHOICE PER HUB -
+#      the printer memory keyed by the ACTIVE hub's host:port
+#      (advPrinterMem); the default stays the hub's default printer.
+#      (3) MANAGED OWN HISTORY PER HUB - advHistoryMem keyed per hub,
+#      updated on every job. (4) FLEET PREMIUM - fleet_approve
+#      (PENDING nodes), fleet_node_limit, fleet_history_days,
+#      POST /fleet/approve, the Premium card. (5) FLEET SECURE -
+#      fleet_join_nonce + POST /fleet/rotate-join, the heartbeat
+#      rate limit, GET /fleet/audit + the fleet_audit table.
+#  26. v3.5.28b NSIS OUTPUT SELF-VERIFICATION (the owner's first
+#      3.5.28 install hit 'Installer integrity check has failed'
+#      right after a build whose log showed the on-access scanner
+#      already fighting the DEB stage). makensis writes the Setup
+#      EXE while Defender scans it; if the scanner holds/rewrites
+#      the output the exe ships with a broken CRC and the NSIS
+#      stub refuses to run. The build now REPRODUCES the stub's
+#      own integrity gate (exehead/fileform.c loadHeaders) on the
+#      fresh exe with nsis_verify(): firstheader signature at a
+#      512-aligned offset, length_of_all_following_data vs the
+#      real file size (truncation), CRC32 over [512..end-4) vs the
+#      stored end CRC (post-write modification), and a full
+#      decompression of the compressed header block. A FAILED
+#      check is diagnosed, prints the Defender exclusion fix and
+#      re-stages + recompiles ONCE; a second failure aborts the
+#      build instead of shipping a dead installer. A 1.5 s settle
+#      double-hash also catches the scanner rewriting the file
+#      AFTER makensis finished. scripts/verify-setup.py is the
+#      standalone copy of the same gate for triage on any machine.
 import argparse
+import bz2
+import lzma
+import zlib
 import base64
 import filecmp
 import io
@@ -1615,6 +1660,98 @@ def _makensis_abs_script(base_dir):
     return dst, refs, missing
 
 
+def nsis_verify(path):
+    """v3.5.28b: reproduce the NSIS stub's OWN integrity gate (the code
+    behind the 'Installer integrity check has failed' dialog) in pure
+    Python, on the freshly compiled Setup EXE - BEFORE it is hashed and
+    shipped.  Mirrors exehead/fileform.c loadHeaders():
+      - the firstheader (flags, siginfo=0xDEADBEEF, nsinst="NullsoftInst",
+        length_of_header, length_of_all_following_data) must sit at a
+        512-aligned offset (the stub scans 512-byte chunks),
+      - length_of_all_following_data must fit the REAL file size -
+        catches a truncated / partially written output file,
+      - CRC32 over bytes [512 .. end-4) must equal the CRC stored in
+        the last 4 bytes of the data block - catches bytes modified
+        AFTER the write (the on-access scanner case; the stub skips
+        the first 512 bytes, so signing/patching the DOS header is
+        still allowed),
+      - the compressed header block must decompress to exactly
+        length_of_header bytes (LZMA / bzip2 / zlib - the stub's final
+        _LANG_INVALIDCRC source).
+    Returns (ok, problems, info) - problems/info are printable lines."""
+    problems, info = [], []
+    try:
+        with open(path, "rb") as f:
+            data = f.read()
+    except OSError as e:
+        return False, ["cannot read the compiled exe: %s" % e], info
+    size = len(data)
+    fh, off = -1, 0
+    while off + 28 <= size:                     # the stub's chunk scan
+        if data[off + 4:off + 20] == b"\xef\xbe\xad\xdeNullsoftInst":
+            fh = off
+            break
+        off += 512
+    if fh < 0:
+        problems.append("no NSIS firstheader found - the output is not a "
+                        "valid installer")
+        return False, problems, info
+    info.append("firstheader @ 0x%X" % fh)
+    flags = struct.unpack_from("<I", data, fh)[0]
+    loh, loa = struct.unpack_from("<2I", data, fh + 20)
+    if flags & ~15:
+        problems.append("firstheader flags 0x%X damaged" % flags)
+    end = fh + loa
+    if end > size:
+        problems.append("TRUNCATED: header declares %d B of data but the "
+                        "file holds only %d B (short by %d) - the output "
+                        "write was cut off"
+                        % (loa, size - fh, size - end))
+        return False, problems, info
+    info.append("lengths OK: header %d B, data %d B" % (loh, loa))
+    if end < 512 + 4:
+        problems.append("data block too small to hold a CRC")
+        return False, problems, info
+    stored = struct.unpack_from("<I", data, end - 4)[0]
+    calc = zlib.crc32(data[512:end - 4]) & 0xFFFFFFFF
+    if calc != stored:
+        problems.append("CRC MISMATCH: stored 0x%08X != computed 0x%08X - "
+                        "bytes changed after makensis wrote them "
+                        "(on-access scanner / disk)" % (stored, calc))
+        return False, problems, info
+    info.append("integrity CRC OK: 0x%08X" % stored)
+    comp = data[fh + 28:end]
+    got, how = b"", "unknown"
+    if len(comp) > 5:
+        try:
+            filt = lzma._decode_filter_properties(lzma.FILTER_LZMA1,
+                                                  comp[:5])
+            got = lzma.LZMADecompressor(
+                format=lzma.FORMAT_RAW, filters=[filt]).decompress(
+                    comp[5:], max_length=loh)
+            how = "LZMA"
+        except Exception:
+            got = b""
+    if len(got) != loh and comp[:3] == b"BZh":
+        try:
+            got = bz2.BZ2Decompressor().decompress(comp, max_length=loh)
+            how = "bzip2"
+        except Exception:
+            got = b""
+    if len(got) != loh and comp[:1] == b"\x78":
+        try:
+            got = zlib.decompressobj().decompress(comp, max_length=loh)
+            how = "zlib"
+        except Exception:
+            got = b""
+    if len(got) != loh:
+        problems.append("compressed header failed to decompress (%s, "
+                        "need %d B) - data block damaged" % (how, loh))
+        return False, problems, info
+    info.append("compressed header OK (%s, %d B)" % (how, loh))
+    return not problems, problems, info
+
+
 def run_makensis(mk, exe, extra_env):
     """makensis with absolute-path staging, an antivirus post-mortem
     and self-heal retries (v3.5.5).
@@ -1686,23 +1823,55 @@ def run_makensis(mk, exe, extra_env):
     print("   stage OK: %d/%d File paths verified (absolute)"
           % (refs - len(missing), refs))
 
+    def attempt_and_verify():
+        """v3.5.28b: one compile + the NSIS integrity gate on the output.
+        Returns (built_ok, corrupt_problems_or_None, makensis_result).
+        A built-but-corrupt output is treated like a compile failure so
+        the flow below re-stages and recompiles instead of shipping a
+        dead installer."""
+        r = attempt("setup-abs.nsi")
+        if r.returncode != 0 or not os.path.exists(exe):
+            return False, None, r
+        ok, problems, _info = nsis_verify(exe)
+        if not ok:
+            return False, problems, r
+        h1 = hashlib_file(exe)          # settle double-hash: catch the
+        time.sleep(1.5)                 # scanner rewriting the exe AFTER
+        h2 = hashlib_file(exe)          # makensis already finished
+        if h1 != h2:
+            return False, ["the Setup EXE changed after makensis finished "
+                           "(sha256 %s.. -> %s..) - the on-access scanner "
+                           "rewrote/holds the output" % (h1[:12], h2[:12])], r
+        return True, None, r
+
     try:
         gone = vanish_report()
         if gone:                    # vanished since staging - heal first
             restage()
-        r = attempt("setup-abs.nsi")
-        if r.returncode == 0 and os.path.exists(exe):
+        ok, corrupt, r = attempt_and_verify()
+        if ok:
+            print("   verify: NSIS integrity CRC OK - the Setup EXE will")
+            print("   pass its own 'Installer integrity check' gate")
             return
         nofiles = "no files found" in (r.stdout or "") + (r.stderr or "")
         gone = vanish_report()
-        if not gone and not nofiles:
+        if corrupt is not None:
+            print("!! the compiled Setup EXE FAILED its NSIS integrity gate:")
+            for c in corrupt:
+                print("   - %s" % c)
+            print("   the on-access antivirus corrupted the freshly written")
+            print("   output (the same race the DEB stage hit above).  One")
+            print("   time fix in an ADMIN PowerShell - exclude the repo so")
+            print("   the scanner stops touching build output:")
+            print('     Add-MpPreference -ExclusionPath "%s"' % ROOT)
+        elif not gone and not nofiles:
             die("makensis failed - read the compiler message above")
-        if not gone:
+        if not gone and corrupt is None:
             print("   'no files found' but every file is back NOW - an")
             print("   on-access scanner hid it only for a moment.")
         restage()
-        r = attempt("setup-abs.nsi")
-        if r.returncode == 0 and os.path.exists(exe):
+        ok, corrupt, r = attempt_and_verify()
+        if ok:
             print("   retry SUCCEEDED (still add the exclusion above - the")
             print("   scanner may strike earlier on a future run)")
             return
@@ -1711,6 +1880,14 @@ def run_makensis(mk, exe, extra_env):
             die("makensis failed again - staged file(s) keep disappearing:\n"
                 "  %s\nAdd the antivirus exclusion shown above, restore the\n"
                 "full source zip, and run build.cmd again." % "\n  ".join(still))
+        if corrupt is not None:
+            die("the Setup EXE still fails its NSIS integrity gate after a\n"
+                "retry:\n  %s\nAdd the Defender exclusion shown above (or\n"
+                "pause real-time protection for the build), reboot to clear\n"
+                "scanner locks, and run build.cmd again.\n"
+                "Triage any exe later with:  python scripts\\verify-setup.py\n"
+                "  dist\\AdvPrint-Pro-Setup-%s.exe"
+                % ("\n  ".join(corrupt), V))
         die("makensis failed - read the compiler message above")
     finally:
         if os.path.exists(abs_nsi):

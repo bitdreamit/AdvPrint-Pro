@@ -12,7 +12,18 @@
  * (chrome.storage.local advLastPrinter) and auto-selects it on the
  * next open when the hub's default is unknown; the OS default is
  * marked in the list. Selecting a printer still sends the set-default
- * command exactly once per real change. */
+ * command exactly once per real change.
+ * v3.5.28 THE SETUP PANEL + THE ONE CHOICE PER HUB:
+ *  - the status pill grows a SETUP toggle that shows/hides the hub
+ *    panel (This PC hub vs Center / other PC hub + address + token);
+ *    Connect switches hubs in one click, the panel auto-hides on
+ *    success and the open/closed state is remembered (advSetupOpen);
+ *  - the printer memory becomes PER HUB IP (advPrinterMem keyed by
+ *    the ACTIVE hub's host:port) - the center hub keeps its own
+ *    remembered printer, this PC's hub another one; the default on
+ *    open stays the hub's (center hub's) default printer;
+ *  - the extension's OWN print history is kept PER HUB too
+ *    (advHistoryMem, updated on every job - see background.js). */
 const $ = (id) => document.getElementById(id);
 let paused = false;
 let _refreshBusy = false;        // v3.3.4: one refresh at a time
@@ -20,6 +31,8 @@ let _printerMap = [];            // hub printer names, in hub order
 let _printerApplied = "";        // default the hub currently reports
 let _settingPrinter = false;     // v3.3.4: one set-default in flight
 let _lastListenAddr = "";        // v3.3.4: hub LAN listen addr (icon/label)
+let _activeHubKey = "";         // v3.5.28: host:port of the ACTIVE hub
+let _activeIsCenter = false;     // v3.5.28: the active hub is the center
 
 function msg(text, cls) {
   const el = $("msg");
@@ -32,6 +45,146 @@ function send(m) {
     chrome.runtime.sendMessage(m, (r) => resolve(r || { ok: false, error: "no response" }));
   });
 }
+
+/* v3.5.28: the PER-HUB storage key - the ACTIVE hub's host:port.
+ * The same extension talks to different hubs (this PC's hub, the
+ * center hub, another PC's hub) - every hub keeps its OWN remembered
+ * printer + its OWN slice of the extension history, separated by the
+ * hub's network ip:port. */
+function hubKeyOf(url) {
+  try {
+    const u = new URL(String(url || ""));
+    return u.host || String(url || "").replace(/^https?:\/\//, "");
+  } catch (_) {
+    return String(url || "").replace(/^https?:\/\//, "").replace(/\/+$/, "");
+  }
+}
+
+/* ---------- v3.5.28 THE SETUP PANEL ----------
+ * The status pill's Setup link shows/hides the hub panel:
+ *   - "This PC hub"   -> hubMode=auto (this PC's hub; when it is down
+ *     and a center is configured, printing flows to the center);
+ *   - "Center / other PC" -> hubMode=center + centerUrl (+ token).
+ * Connect switches the hub in ONE click, the panel auto-hides on
+ * success (like the owner's demo), and the open/closed state is
+ * remembered in chrome.storage.local (advSetupOpen) so a user who
+ * lives in the panel keeps seeing it. */
+const SETUP_OPEN_KEY = "advSetupOpen";
+
+function setupSrc() {
+  const r = document.querySelector('input[name="hubSrc"]:checked');
+  return (r && r.value) || "local";
+}
+
+function setSetupOpen(open, focusInput) {
+  const panel = $("setupPanel"), t = $("setup");
+  panel.hidden = !open;
+  t.setAttribute("aria-expanded", String(open));
+  t.textContent = open ? AdvPrintI18n.t("popSetupHide")
+                       : AdvPrintI18n.t("popSetup");
+  chrome.storage.local.set({ [SETUP_OPEN_KEY]: open ? "1" : "0" })
+    .catch(() => {});
+  if (open) prefillSetup();
+  if (open && focusInput) $("hubUrlInp").focus();
+}
+
+function prefillSetup() {
+  send({ type: "getCfg" }).then((r) => {
+    const c = (r && r.ok && r.cfg) || {};
+    const center = String(c.hubMode || "") === "center" && c.centerUrl;
+    document.querySelector('input[name="hubSrc"][value="center"]')
+      .checked = !!center;
+    document.querySelector('input[name="hubSrc"][value="local"]')
+      .checked = !center;
+    const inp = $("hubUrlInp");
+    inp.value = center ? String(c.centerUrl || "") : "";
+    inp.disabled = !center;
+    inp.placeholder = center ? "http://192.168.1.102:9235"
+                             : "this PC's hub (auto)";
+  }).catch(() => {});
+}
+
+$("setup").addEventListener("click", (e) => {
+  e.preventDefault();
+  setSetupOpen($("setupPanel").hidden, true);
+});
+
+document.querySelectorAll('input[name="hubSrc"]').forEach((r) => {
+  r.addEventListener("change", () => {
+    const center = setupSrc() === "center";
+    const inp = $("hubUrlInp");
+    inp.disabled = !center;
+    inp.placeholder = center ? "http://192.168.1.102:9235"
+                             : "this PC's hub (auto)";
+    if (center) inp.focus();
+  });
+});
+
+$("bConnectHub").addEventListener("click", async () => {
+  const inp = $("hubUrlInp"), tok = $("hubTokInp");
+  inp.classList.remove("bad");
+  if (setupSrc() === "center") {
+    let v = inp.value.trim().replace(/\/+$/, "");
+    if (v && !/^https?:\/\//i.test(v)) v = "http://" + v;
+    let ok = false;
+    try {
+      const u = new URL(v);
+      ok = (u.protocol === "http:" || u.protocol === "https:")
+           && !!u.hostname;
+    } catch (_) { ok = false; }
+    if (!ok) {
+      inp.classList.add("bad");
+      inp.focus();
+      msg(AdvPrintI18n.t("popSetupBad"), "err");
+      return;
+    }
+    msg(AdvPrintI18n.t("popSetupConnecting"), "info");
+    const r = await send({ type: "hubConnect", mode: "center",
+                           url: v, token: tok.value.trim() });
+    if (r && r.ok) {
+      _activeIsCenter = !!r.active_is_center;
+      _activeHubKey = hubKeyOf(r.active_url || v);
+      msg(AdvPrintI18n.t("popSetupOkCenter") + " - " +
+          v.replace(/^https?:\/\//, ""), "info");
+      setSetupOpen(false);            // auto-hide on success (the demo way)
+      refresh();
+      loadPrinters();
+    } else {
+      inp.classList.add("bad");
+      msg(AdvPrintI18n.t("popSetupFail"), "err");
+    }
+    return;
+  }
+  // This PC hub - back to the local ladder (auto: local when it
+  // answers, the center only when this PC's hub is down)
+  msg(AdvPrintI18n.t("popSetupConnecting"), "info");
+  const r = await send({ type: "hubConnect", mode: "local" });
+  if (r && r.ok) {
+    _activeIsCenter = !!r.active_is_center;
+    _activeHubKey = hubKeyOf(r.active_url || "");
+    msg(AdvPrintI18n.t("popSetupOkLocal"), "info");
+    setSetupOpen(false);
+  } else {
+    msg(AdvPrintI18n.t("popSetupSavedLocal"), "err");
+  }
+  refresh();
+  loadPrinters();
+});
+
+$("hubUrlInp").addEventListener("keydown", (e) => {
+  if (e.key === "Enter") $("bConnectHub").click();
+});
+$("hubTokInp").addEventListener("keydown", (e) => {
+  if (e.key === "Enter") $("bConnectHub").click();
+});
+$("hubUrlInp").addEventListener("input", () => $("hubUrlInp").classList.remove("bad"));
+
+/* v3.5.28: restore the remembered open state (the panel the user
+ * left open last time opens again - storage-backed, not localStorage,
+ * so it survives popup reloads AND extension updates). */
+chrome.storage.local.get({ [SETUP_OPEN_KEY]: "0" }).then((v) => {
+  if (v[SETUP_OPEN_KEY] === "1") setSetupOpen(true, false);
+}).catch(() => {});
 
 /* ---------- v2.0: offline banner + retry queue ---------- */
 function showOffline(on, count) {
@@ -190,6 +343,15 @@ function renderNetIcon(state, detail) {
  *     default answers instantly with zero commands). */
 async function loadPrinters() {
   const sel = $("selPrinter");
+  // v3.5.28: WHICH hub is active (this PC's hub or the center / other
+  // PC's hub) decides WHICH remembered printer choice applies
+  try {
+    const ah = await send({ type: "activeHub" });
+    if (ah && ah.ok) {
+      _activeHubKey = ah.key || _activeHubKey;
+      _activeIsCenter = !!ah.isCenter;
+    }
+  } catch (_) { /* keep the last known key */ }
   const r = await send({ type: "hubPrinters" });
   if (!r || !r.ok || !Array.isArray(r.printers) || !r.printers.length) {
     _printerMap = [];
@@ -209,9 +371,19 @@ async function loadPrinters() {
   // always showed the first printer). Read both, prefer the real one.
   _printerApplied = r.default || r.default_printer || "";
   // v3.4.6: the remembered choice - what THIS popup last picked
+  // v3.5.28 THE ONE CHOICE PER HUB: the memory is keyed by the ACTIVE
+  // hub's ip:port (advPrinterMem) - the center hub keeps its own
+  // remembered printer, this PC's hub another one. The legacy single
+  // advLastPrinter stays the fallback (old installs migrate over).
+  // The DEFAULT on open stays the hub's (center hub's) default
+  // printer - the remembered choice applies only when the hub's
+  // default is unknown/absent from the list.
   const mem = await chrome.storage.local
-    .get({ advLastPrinter: "" }).catch(() => ({ advLastPrinter: "" }));
-  const remembered = mem.advLastPrinter || "";
+    .get({ advLastPrinter: "", advPrinterMem: {} })
+    .catch(() => ({ advLastPrinter: "", advPrinterMem: {} }));
+  const perHub = (mem.advPrinterMem && _activeHubKey
+                  ? mem.advPrinterMem[_activeHubKey] : "") || "";
+  const remembered = perHub || mem.advLastPrinter || "";
   let wanted = "";
   if (_printerMap.includes(_printerApplied)) wanted = _printerApplied;
   else if (remembered && _printerMap.includes(remembered))
@@ -260,7 +432,14 @@ $("selPrinter").addEventListener("change", async () => {
   if (r && r.ok) {
     _printerApplied = r.default || name;
     // v3.4.6: remember the choice - the next popup open auto-selects it
-    chrome.storage.local.set({ advLastPrinter: name }).catch(() => {});
+    // v3.5.28: remembered PER HUB (keyed by this hub's ip:port) - the
+    // center hub's choice never overwrites this PC's hub choice
+    chrome.storage.local.get({ advPrinterMem: {} }).then((m) => {
+      const d = (m && m.advPrinterMem) || {};
+      if (_activeHubKey) d[_activeHubKey] = name;
+      chrome.storage.local.set({ advPrinterMem: d,
+                                 advLastPrinter: name }).catch(() => {});
+    }).catch(() => {});
     sel.value = _printerMap.includes(_printerApplied)
       ? _printerApplied : sel.value;
     sel.title = AdvPrintI18n.t("popPrinterNow") + " " + _printerApplied;
@@ -410,11 +589,15 @@ async function _refreshBody() {
                  ? " (" + st.lan_bind_addrs.join(", ") + ")" : ""))
             : AdvPrintI18n.t("popNetOn"));
     // v2.8: the status line names the ACTIVE print target
+    // v3.5.28: names the hub KIND too - "(center hub)" when the print
+    // target is the center / other PC's hub (Setup panel choice)
+    _activeIsCenter = !!st.active_is_center;
+    _activeHubKey = hubKeyOf(st.active_url || "");
     $("dot").classList.add("on");
-    $("stat").textContent = st.lan_used
+    $("stat").textContent = (st.lan_used
       ? `Printing on LAN PC - hub v${st.version}`
-      : `Connected - hub v${st.version} on ${st.os}`;
-    $("connect").textContent = "";
+      : `Connected - hub v${st.version} on ${st.os}`) +
+      (_activeIsCenter ? AdvPrintI18n.t("popStatusCenter") : "");
     paused = !!st.paused;
     const qs = $("qstate");
     qs.textContent = paused ? AdvPrintI18n.t("popPaused")
@@ -455,7 +638,6 @@ async function _refreshBody() {
      * state only appears when that could not succeed (LAN hub etc.). */
     $("dot").classList.remove("on");
     $("stat").textContent = AdvPrintI18n.t("popStatAuth");
-    $("connect").textContent = "";
     $("qstate").textContent = "-";
     $("qpend").textContent = "";
     renderShareRxState(false, false, "");
@@ -467,7 +649,6 @@ async function _refreshBody() {
      * the desktop tool already shows it running. */
     $("dot").classList.remove("on");
     $("stat").textContent = AdvPrintI18n.t("popStatSlow");
-    $("connect").textContent = "";
     $("qstate").textContent = "-";
     $("qpend").textContent = "";
     renderShareRxState(false, false, "");
@@ -476,7 +657,6 @@ async function _refreshBody() {
   } else {
     $("dot").classList.remove("on");
     $("stat").textContent = "Hub offline";
-    $("connect").textContent = "Connect";
     $("qstate").textContent = "-";
     $("qpend").textContent = "";
     renderShareRxState(false, false, "");
@@ -623,8 +803,9 @@ $("bOpts").addEventListener("click", () => chrome.runtime.openOptionsPage());
 /* v3.2.5: the footer is BRANDING ONLY (100% local - no cloud) - the old
  * Console/Dashboard/Debug/API footer links are gone. Every option and
  * every control lives in THE ONE UI console; the Options button above
- * still opens the options page (which opens the console itself). */
-$("connect").addEventListener("click", (e) => { e.preventDefault(); refresh(); });
+ * still opens the options page (which opens the console itself).
+ * v3.5.28: the old #connect refresh link is now the SETUP toggle
+ * (see the top of this file) - the pill link opens the hub panel. */
 
 /* ---------- v2.0: apply UI language (en / bn / auto) ---------- */
 AdvPrintI18n.currentLang().then((lang) => {

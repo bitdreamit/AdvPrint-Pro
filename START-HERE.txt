@@ -1,6 +1,16 @@
-AdvPrint Pro (Advanced Printer) v3.5.27 - START HERE
+AdvPrint Pro (Advanced Printer) v3.5.28 - START HERE
 ====================================================
 by Bit Dream IT - Innovative Healthcare Solutions
+
+QUICK NOTE ON v3.5.28 - THE SETUP PANEL + PER-HUB MEMORY + FLEET
+PREMIUM & SECURE
+The popup's Setup link opens the hub panel: connect THIS PC's hub, or
+paste ANOTHER PC's hub address (the center hub) and print through it -
+no hub on this PC needed. The printer you pick is remembered per hub
+ip:port and the extension keeps its own history per hub. On the
+CENTER hub, Console > Fleet grows the premium row: approve new PCs
+manually, a node limit, fleet history retention, Rotate join link
+(old copies die instantly) and the fleet audit trail.
 
 QUICK NOTE ON v3.5.27 - THE FLEET (THE CENTER HUB MANAGES EVERYTHING)
 Until now every PC that used the browser extension needed its own

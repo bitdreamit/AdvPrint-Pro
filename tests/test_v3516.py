@@ -87,7 +87,7 @@ def test_hub_version_and_version_name():
     for p in ADV_PATHS:
         t = io.open(p, encoding="utf-8").read()
         assert 'VERSION = "%s"' % V in t
-        assert ('VERSION_NAME = ("v%s (THE FLEET' % V) in t
+        assert ('VERSION_NAME = ("v%s (THE SETUP PANEL' % V) in t
         assert "FRESH CLEAN 3.5.13 BASE" in t
         assert "IP-LOCK FEATURES REMOVED" in t
         assert "FIX-MY-NETWORK DHCP REPAIR TOOL" in t

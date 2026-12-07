@@ -64,7 +64,7 @@ def test_v3513_hub_version():
     assert advprint.VERSION == V
     # the older release tests (v351-v355) pin the source shape
     # 'VERSION_NAME = ("v<version> (THE ONE PRINTER IP' - keep it
-    assert advprint.VERSION_NAME.startswith("v%s (THE FLEET" % V)
+    assert advprint.VERSION_NAME.startswith("v%s (THE SETUP PANEL" % V)
     # the two NEW v3.5.13 features are named in the release string
     assert "HISTORY VIEW LOCK" in advprint.VERSION_NAME
     assert "HISTORY REFRESH" in advprint.VERSION_NAME

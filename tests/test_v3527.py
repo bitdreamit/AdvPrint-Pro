@@ -68,14 +68,14 @@ def console():
 # 1. the version bump surface (3.5.27)
 # ============================================================
 def test_v3527_version_txt():
-    assert V == "3.5.27"
+    assert V == "3.5.28"
 
 
 def test_v3527_twins_carry_3527_and_are_identical():
     a = io.open(os.path.join(HUB_DIR, "advprint.py"), encoding="utf-8").read()
     b = io.open(os.path.join(UNIX_HUB, "advprint.py"), encoding="utf-8").read()
-    assert 'VERSION = "3.5.27"' in a
-    assert 'VERSION = "3.5.27"' in b
+    assert 'VERSION = "3.5.28"' in a
+    assert 'VERSION = "3.5.28"' in b
     assert a == b, "the twins drifted - copy unix -> windows again"
 
 
@@ -83,20 +83,20 @@ def test_v3527_version_name_head():
     t = adv()
     i = t.index("VERSION_NAME = (")
     head = t[i:i + 120]
-    assert "v3.5.27 (THE FLEET" in head
+    assert "v3.5.28 (THE SETUP PANEL" in head
     assert "CARRIED FROM v3.5.26 UNCHANGED" in t[i:i + 4200]
 
 
 def test_v3527_installers_carry_3527():
     nsi = io.open(os.path.join(ROOT, "installer", "setup.nsi"),
                   encoding="utf-8").read()
-    assert "3.5.27" in nsi and "3.5.26" not in nsi
+    assert "3.5.28" in nsi and "3.5.27" not in nsi
     ctrl = io.open(os.path.join(ROOT, "installer", "deb", "DEBIAN",
                                 "control"), encoding="utf-8").read()
-    assert "3.5.27" in ctrl and "3.5.26" not in ctrl
+    assert "3.5.28" in ctrl and "3.5.27" not in ctrl
     man = io.open(os.path.join(ROOT, "extension", "manifest.json"),
                   encoding="utf-8").read()
-    assert "3.5.27" in man and "3.5.26" not in man
+    assert "3.5.28" in man and "3.5.27" not in man
 
 
 def test_v3527_build_all_has_step_24():
@@ -509,8 +509,8 @@ def test_v3527_console_history_fleet_rows():
 
 def test_v3527_console_version_markers():
     c = console()
-    assert '<div class="v">v3.5.27</div>' in c
-    assert "AdvPrint-Pro-Extension-v3.5.27.zip" in c
+    assert '<div class="v">v3.5.28</div>' in c
+    assert "AdvPrint-Pro-Extension-v3.5.28.zip" in c
 
 
 # ============================================================
@@ -535,10 +535,10 @@ def test_v3527_extension_hub_address_setting():
     assert "st2.hubUrl" in seg
     man = io.open(os.path.join(ROOT, "extension", "manifest.json"),
                   encoding="utf-8").read()
-    assert '"version": "3.5.27"' in man
+    assert '"version": "3.5.28"' in man
     pop = io.open(os.path.join(ROOT, "extension", "popup.html"),
                   encoding="utf-8").read()
-    assert 'id="ver">v3.5.27</span>' in pop
+    assert 'id="ver">v3.5.28</span>' in pop
 
 
 def test_v3527_extension_zip_embedded_and_fresh():
@@ -553,7 +553,7 @@ def test_v3527_extension_zip_embedded_and_fresh():
     zf = zipfile.ZipFile(io.BytesIO(blob))
     assert "manifest.json" in zf.namelist()
     man = json.loads(zf.read("manifest.json").decode("utf-8"))
-    assert man["version"] == "3.5.27", "stale embedded extension zip"
+    assert man["version"] == "3.5.28", "stale embedded extension zip"
 
 
 # ============================================================

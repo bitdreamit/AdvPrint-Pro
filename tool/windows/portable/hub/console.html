@@ -968,7 +968,7 @@ html[data-frame="flush"] .window{max-width:none;border-radius:0;border:none;box-
             <div class="stat g"><div class="d">7d 17 ok / 1 fail</div><div class="v">94.7%</div><div class="l">Success Rate</div></div>
             <div class="stat w"><div class="d">live</div><div class="v">4</div><div class="l">In Queue</div></div>
             <div class="stat r"><div class="d">1 offline</div><div class="v">3/4</div><div class="l">Printers Ready</div></div>
-            <div class="stat"><div class="d">hub</div><div class="v">v3.5.27</div><div class="l">Version</div></div>
+            <div class="stat"><div class="d">hub</div><div class="v">v3.5.28</div><div class="l">Version</div></div>
           </div>
 
           <!-- v3.2.3: the Quick-actions card is GONE - all six of its
@@ -1557,6 +1557,11 @@ https://reports.example.com/*</textarea>
                 <button class="btn small blue" id="fleetJoinCopy">Copy join link</button>
               </div>
               <p style="font-size:12.5px;color:var(--muted);margin:8px 0 0">On the OTHER PC: open its console &rarr; <b>Fleet</b> tab &rarr; <b>Connect to central hub</b> &rarr; paste the link &rarr; <b>Connect</b>. The link carries this hub's address AND its token — treat it like a password. (<a id="fleetJoinOpen" href="#" target="_blank" rel="noopener">open the join page</a>)</p>
+              <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px;padding-top:8px;border-top:1px dashed var(--line)">
+                <span class="chip" id="fleetNonceChip">join link: standard</span>
+                <button class="btn small" id="fleetRotateBtn">&#128272; Rotate join link</button>
+                <span style="font-size:12px;color:var(--muted)">Rotate = every join link copied BEFORE this click dies instantly. Use it when a link leaked (chat, printout, screenshot) — the fleet keeps running, only the invite changes.</span>
+              </div>
             </div>
           </div>
 
@@ -1564,9 +1569,37 @@ https://reports.example.com/*</textarea>
             <div class="card-h">&#128101; Connected PCs <span class="r" id="fleetNodesCount">0 connected</span></div>
             <div class="card-b">
               <table class="tbl" style="width:100%">
-                <thead><tr><th>PC</th><th>Address</th><th>Version</th><th>Printers</th><th>Last seen</th><th></th></tr></thead>
+                <thead><tr><th>PC</th><th>Address</th><th>Version</th><th>Printers</th><th>Last seen</th><th>State</th><th></th></tr></thead>
                 <tbody id="fleetNodesTbl"></tbody>
               </table>
+              <p id="fleetPendingNote" style="display:none;font-size:12.5px;background:#fefce8;border:1px solid #fde047;color:#854d0e;border-radius:8px;padding:8px 12px;margin:8px 0 0">A PENDING PC stays connected but its history does NOT merge and its printers stay unlisted until you click <b>Approve</b> ("Approve new PCs manually" below).</p>
+            </div>
+          </div>
+
+          <div class="card" data-mode="central">
+            <div class="card-h">&#128176; Premium controls — approval, limits, retention <span class="r">the center stays in charge of WHO joins and WHAT stays</span></div>
+            <div class="card-b">
+              <div class="tgl"><span class="sw"><span class="switch" id="fleetApprove"></span></span>
+                <div><b>Approve new PCs manually</b><p>ON = a newly joined PC lands as <b>PENDING</b> — its history does not merge and its printers stay unlisted until you click <b>Approve</b> in the Connected PCs table. OFF (default) = a PC that pastes the join link joins fully, exactly as before.</p></div></div>
+              <div class="frow" style="margin-top:8px"><label style="min-width:210px">Node limit <span style="color:var(--muted);font-weight:500">(0 = unlimited)</span></label>
+                <select class="inp" id="fleetLimitSel" style="flex:0 0 190px">
+                  <option value="0">Unlimited</option>
+                  <option value="3">3 PCs</option>
+                  <option value="10">10 PCs</option>
+                  <option value="25">25 PCs</option>
+                  <option value="50">50 PCs</option>
+                  <option value="100">100 PCs</option>
+                </select>
+                <span style="font-size:12px;color:var(--muted)">a NEW PC beyond the limit is refused at the join</span></div>
+              <div class="frow" style="margin-bottom:0"><label style="min-width:210px">Keep fleet history</label>
+                <select class="inp" id="fleetKeepSel" style="flex:0 0 190px">
+                  <option value="0">Keep everything</option>
+                  <option value="7">7 days</option>
+                  <option value="30">30 days</option>
+                  <option value="90">90 days</option>
+                  <option value="365">1 year</option>
+                </select>
+                <span style="font-size:12px;color:var(--muted)">synced rows older than this are pruned (this PC's own history keeps its own setting)</span></div>
             </div>
           </div>
 
@@ -1616,6 +1649,17 @@ https://reports.example.com/*</textarea>
                 <li><b>Join another PC's center:</b> click <b>Connect to central hub</b> and paste the join link from that PC. Choose whether this PC keeps its own printer sharing (&ldquo;with own setup&rdquo;) or hands it to the center (&ldquo;without own setup&rdquo;).</li>
               </ul>
               <p style="font-size:12.5px;color:var(--muted);margin:8px 0 0">Any PC that only wants to PRINT (no hub needed): install the extension from this hub's Extension tab and set the hub address in its Options — no AdvPrint hub on that PC is required.</p>
+            </div>
+          </div>
+
+          <div class="card" data-mode="central">
+            <div class="card-h">&#128220; Fleet audit trail <span class="r">joins · approvals · denials · removals · rotated links · refused joins</span></div>
+            <div class="card-b">
+              <table class="tbl" style="width:100%">
+                <thead><tr><th>Time</th><th>Event</th><th>PC</th><th>IP</th><th>Details</th></tr></thead>
+                <tbody id="fleetAuditTbl"></tbody>
+              </table>
+              <p style="font-size:12px;color:var(--muted);margin:8px 0 0">Every fleet security event lands here (and in Settings > Audit log). Last 500 events are kept.</p>
             </div>
           </div>
 
@@ -1873,7 +1917,7 @@ https://reports.example.com/*</textarea>
               </div>
               <div class="frow" style="margin-bottom:8px">
                 <button class="btn small" style="background:#16a34a;border-color:#16a34a;color:#fff;font-weight:700">Download extension ZIP</button>
-                <span class="mono" style="font-size:11px;color:var(--blue-deep)">AdvPrint-Pro-Extension-v3.5.27.zip</span>
+                <span class="mono" style="font-size:11px;color:var(--blue-deep)">AdvPrint-Pro-Extension-v3.5.28.zip</span>
                 <span style="flex:1"></span>
                 <span style="font-size:10.5px;color:var(--muted)">served by this hub &mdash; works from ANY PC on the LAN</span>
               </div>
@@ -3454,7 +3498,7 @@ function renderAcl(){
    the nodes table + ONLINE chips (central), the connection card with
    the with/without-own-setup and share-history switches (node), and
    the fleet history view (own + other PCs in one table). */
-var _fleetNodes = [], _fleetHist = [];
+var _fleetNodes = [], _fleetHist = [], _fleetAudit = [];
 function fleetRoleNow(){ return (cfgCache.fleet_role || "standalone"); }
 function renderFleet(){
   var role = fleetRoleNow();
@@ -3496,8 +3540,18 @@ function renderFleet(){
   if (jo && cfgCache.fleet_join_url)
     jo.setAttribute("href", cfgCache.fleet_join_url);
   var nc = document.getElementById("fleetNodesCount");
-  if (nc) nc.textContent = (_fleetNodes || []).length + " connected";
-  /* central: the nodes table */
+  if (nc) {
+    var pendN = (_fleetNodes || []).filter(function(n){
+      return !n.approved; }).length;
+    nc.textContent = ((_fleetNodes || []).length + " connected"
+      + (pendN ? " \u00b7 " + pendN + " pending" : ""));
+  }
+  var pn = document.getElementById("fleetPendingNote");
+  if (pn) pn.style.display =
+    ((_fleetNodes || []).some(function(n){ return !n.approved; }))
+      ? "" : "none";
+  /* central: the nodes table (v3.5.28: + State column - PENDING PC
+   * gets Approve / Deny buttons right in the row) */
   var tb = document.getElementById("fleetNodesTbl");
   if (tb) {
     qsa("tr", tb).forEach(function(tr){
@@ -3509,14 +3563,26 @@ function renderFleet(){
         : esc(n.age_s >= 3600
               ? Math.round(n.age_s / 3600) + " h ago"
               : Math.max(1, Math.round(n.age_s / 60)) + " min ago"));
+      var state = n.approved
+        ? '<span class="chip ok">APPROVED</span>'
+        : '<span class="chip warn">PENDING</span>';
+      var acts = (n.approved
+        ? '<button class="btn small" data-fleetdeny="' + esc(n.node_id)
+          + '">Deny</button>'
+        : '<button class="btn small blue" data-fleetapprove="'
+          + esc(n.node_id) + '">Approve</button>'
+          + ' <button class="btn small" data-fleetdeny="'
+          + esc(n.node_id) + '">Deny</button>')
+        + ' <button class="btn small danger" data-fleetdel="'
+        + esc(n.node_id) + '">Remove</button>';
       tr.innerHTML = "<td><b>" + esc(n.name || "?") + "</b></td>"
         + '<td class="mono">' + esc((n.ip || "?") + ":" + (n.port || ""))
         + "</td>"
         + "<td>" + esc(n.version || "?") + "</td>"
         + "<td>" + esc((n.printers || []).join(", ") || "\u2014") + "</td>"
         + "<td>" + seen + "</td>"
-        + '<td><button class="btn small danger" data-fleetdel="'
-        + esc(n.node_id) + '">Remove</button></td>';
+        + "<td>" + state + "</td>"
+        + "<td>" + acts + "</td>";
       tb.appendChild(tr);
     });
     if (!(_fleetNodes || []).length) {
@@ -3524,8 +3590,57 @@ function renderFleet(){
       tr.innerHTML = "<td>no PCs connected yet</td><td>\u2014</td>"
         + "<td>\u2014</td>"
         + "<td>copy the join link above and paste it on the other"
-        + " PC's console (Fleet tab)</td><td>\u2014</td><td></td>";
+        + " PC's console (Fleet tab)</td><td>\u2014</td><td>\u2014</td><td></td>";
       tb.appendChild(tr);
+    }
+  }
+  /* v3.5.28 PREMIUM + SECURE: the controls + the audit trail */
+  var apSw = document.getElementById("fleetApprove");
+  if (apSw) apSw.classList.toggle("on",
+    cfgCache.fleet_approve === true);
+  var lim = document.getElementById("fleetLimitSel");
+  if (lim && document.activeElement !== lim)
+    lim.value = String(cfgCache.fleet_node_limit || 0);
+  var keep = document.getElementById("fleetKeepSel");
+  if (keep && document.activeElement !== keep)
+    keep.value = String(cfgCache.fleet_history_days || 0);
+  var nonceChip = document.getElementById("fleetNonceChip");
+  if (nonceChip) {
+    /* the nonce VALUE never reaches the browser (/config masks it) -
+     * /health carries only the boolean */
+    var on = !!(window._lastHealth &&
+                window._lastHealth.fleet_join_nonce_on === true)
+          || cfgCache.fleet_join_nonce_on === true;
+    nonceChip.textContent = on
+      ? "join link: ROTATING (old links die on rotate)"
+      : "join link: standard";
+    nonceChip.className = "chip " + (on ? "ok" : "");
+  }
+  var at = document.getElementById("fleetAuditTbl");
+  if (at) {
+    qsa("tr", at).forEach(function(tr){
+      if (tr.querySelector("td")) tr.remove(); });
+    (_fleetAudit || []).slice(0, 40).forEach(function(a){
+      var tr = document.createElement("tr");
+      var evChip = (a.event || "").indexOf("deny") >= 0
+        ? '<span class="chip red">' + esc(a.event) + "</span>"
+        : (a.event || "").indexOf("approve") >= 0
+          || (a.event || "").indexOf("register") >= 0
+        ? '<span class="chip ok">' + esc(a.event) + "</span>"
+        : '<span class="chip">' + esc(a.event) + "</span>";
+      tr.innerHTML = "<td>" + esc(String(a.at || "")
+        .replace("T", " ").slice(0, 19)) + "</td>"
+        + "<td>" + evChip + "</td>"
+        + "<td>" + esc(a.node_name || "\u2014") + "</td>"
+        + '<td class="mono">' + esc(a.ip || "\u2014") + "</td>"
+        + "<td>" + esc(a.details || "\u2014") + "</td>";
+      at.appendChild(tr);
+    });
+    if (!(_fleetAudit || []).length) {
+      var trA = document.createElement("tr");
+      trA.innerHTML = "<td>no fleet events yet</td><td>\u2014</td>"
+        + "<td>\u2014</td><td>\u2014</td><td>\u2014</td>";
+      at.appendChild(trA);
     }
   }
   /* the fleet history table (own + others) */
@@ -3586,13 +3701,18 @@ function loadFleetData(){
         .then(function(j){ _fleetNodes = j.nodes || []; })
         .catch(function(){ _fleetNodes = []; })
     : Promise.resolve();
+  var pA = (role === "central")
+    ? api("/fleet/audit?limit=120")
+        .then(function(j){ _fleetAudit = j.events || []; })
+        .catch(function(){ _fleetAudit = []; })
+    : Promise.resolve();
   var histUrl = role === "central" ? "/fleet/history?limit=120"
     : role === "node" ? "/jobs?fleet=1&limit=120"
     : "/jobs?limit=60";
   var p2 = api(histUrl)
     .then(function(j){ _fleetHist = j.jobs || []; })
     .catch(function(){ _fleetHist = []; });
-  Promise.all([p1, p2]).then(renderFleet);
+  Promise.all([p1, pA, p2]).then(renderFleet);
 }
 (function(){
   qsa("#fleetRoles [data-role]").forEach(function(b){
@@ -3752,6 +3872,98 @@ function loadFleetData(){
       .then(function(){ toast("Node removed", "ok"); loadFleetData(); })
       .catch(function(e2){ toast(e2.message, "err"); });
   });
+  /* v3.5.28 FLEET PREMIUM: Approve / Deny a node right in the row -
+   * a PENDING node's history + printers go live on Approve; Deny
+   * keeps the node visible (DENIED) but stops the merge again. */
+  document.addEventListener("click", function(e){
+    var t = e.target && e.target.closest ? e.target : null;
+    if (!t) return;
+    var ap = t.closest("[data-fleetapprove]");
+    var dn = t.closest("[data-fleetdeny]");
+    if (!ap && !dn) return;
+    var nid = (ap || dn).getAttribute(ap ? "data-fleetapprove"
+                                          : "data-fleetdeny");
+    var want = !!ap;
+    if (!want && !confirm("DENY this PC? Its history stops merging"
+        + " and its printers stop listing (it stays visible so you"
+        + " can Approve it later).")) return;
+    api("/fleet/approve", { method: "POST",
+        body: { node_id: nid, approve: want } })
+      .then(function(){
+        toast(want ? "PC approved - history + printers are live"
+                   : "PC denied - history stops merging", "ok");
+        loadFleetData();
+      })
+      .catch(function(e2){ toast(e2.message, "err"); });
+  });
+  /* v3.5.28 FLEET SECURE: Rotate join link - every join link copied
+   * before this click dies instantly (/fleet/join 403s without the
+   * new &nonce=). */
+  var rot = document.getElementById("fleetRotateBtn");
+  if (rot && !rot.dataset.bound) {
+    rot.dataset.bound = "1";
+    rot.onclick = function(){
+      if (!confirm("Rotate the join link? Every copy made before now"
+          + " stops working (connected PCs keep working).")) return;
+      api("/fleet/rotate-join", { method: "POST", body: {} })
+        .then(function(j){
+          toast(j.note || "Join link rotated", "ok");
+          poll(); loadFleetData();
+        })
+        .catch(function(e){ toast(e.message, "err"); });
+    };
+  }
+  /* v3.5.28 FLEET PREMIUM: the approve switch + the two limits */
+  var apSw2 = document.getElementById("fleetApprove");
+  if (apSw2 && !apSw2.dataset.bound) {
+    apSw2.dataset.bound = "1";
+    apSw2.onclick = function(){
+      var want = !(cfgCache.fleet_approve === true);
+      api("/config", { method: "POST",
+          body: { fleet_approve: want } })
+        .then(function(){
+          toast(want
+            ? "Manual approval ON - new PCs join as PENDING until"
+              + " you approve them"
+            : "Manual approval OFF - a PC with the join link joins"
+              + " fully, as before", "ok");
+          poll(); loadFleetData();
+        })
+        .catch(function(e){ toast(e.message, "err"); });
+    };
+  }
+  var limSel = document.getElementById("fleetLimitSel");
+  if (limSel && !limSel.dataset.bound) {
+    limSel.dataset.bound = "1";
+    limSel.onchange = function(){
+      api("/config", { method: "POST",
+          body: { fleet_node_limit: parseInt(limSel.value, 10) || 0 } })
+        .then(function(){
+          toast(limSel.value === "0"
+            ? "Node limit OFF - unlimited PCs can join"
+            : "Node limit set - new PCs beyond " + limSel.value
+              + " are refused", "ok");
+          poll();
+        })
+        .catch(function(e){ toast(e.message, "err"); });
+    };
+  }
+  var keepSel = document.getElementById("fleetKeepSel");
+  if (keepSel && !keepSel.dataset.bound) {
+    keepSel.dataset.bound = "1";
+    keepSel.onchange = function(){
+      api("/config", { method: "POST",
+          body: { fleet_history_days: parseInt(keepSel.value, 10) || 0 } })
+        .then(function(){
+          toast(keepSel.value === "0"
+            ? "Fleet history kept forever"
+            : "Fleet history older than " + keepSel.value
+              + " day(s) is pruned", "ok");
+          poll();
+        })
+        .catch(function(e){ toast(e.message, "err"); });
+    };
+  }
 })();
 
 /* ---- v3.5.6 CONSOLE ADMIN ACCESS ----
@@ -5250,7 +5462,7 @@ function renderExt(audit){
     rows.slice(0, 6).forEach(function(r2){
       var tr = tmpl.cloneNode(true), td = tr.querySelectorAll("td");
       td[0].innerHTML = "<b>" + esc(r2.who) + "</b>";
-      td[1].textContent = "v" + (BOOT.version || "3.5.27");
+      td[1].textContent = "v" + (BOOT.version || "3.5.28");
       td[2].textContent = r2.at ? r2.at.slice(11, 19) : "\u2014";
       td[3].innerHTML = '<span class="chip ok"><span class="d"></span>PAIRED</span>';
       tbl.appendChild(tr);
@@ -5272,7 +5484,7 @@ function renderExt(audit){
       m2.textContent = BASE + "/extension/updates.xml";
   });
   var crxChip = document.querySelector("#p-extension .frow .chip.ok");
-  if (crxChip) crxChip.innerHTML = '<span class="d"></span>CRX v' + (BOOT.version || "3.5.27") + " READY";
+  if (crxChip) crxChip.innerHTML = '<span class="d"></span>CRX v' + (BOOT.version || "3.5.28") + " READY";
   /* v3.2.8 STALE-CRX GUARD: ask the hub which package it really
    * serves (/extension/info is open, no token). Older than the hub
    * itself -> Chrome never updates -> browsers keep the old bugs.
@@ -5485,7 +5697,7 @@ async function renderUpdate(res){
    builder stays as the fallback when the guide cannot load.
    ============================================================ */
 function docsHtml(){
-  var v = esc(BOOT.version || "3.5.27");
+  var v = esc(BOOT.version || "3.5.28");
   var ip = esc(BOOT.lan_ip || location.hostname || "127.0.0.1");
   var port = esc(String(BOOT.port || location.port || "9235"));
   var base = "http://" + ip + ":" + port;

@@ -1,6 +1,56 @@
 # Changelog - AdvPrint Pro (Advanced Printer)
 by Bit Dream IT - Innovative Healthcare Solutions
 
+## v3.5.28 - THE SETUP PANEL + THE ONE CHOICE PER HUB + FLEET PREMIUM & SECURE (2026-12-06)
+
+The owner: "every thing existing 3.5.27 same need extra topup same
+but needed extar setup option like to connect center hub if no hub
+exists in this pc or uant connect diffrent hub used , if connect
+this exosting hub or other pc hub goes when option button clock ,
+also default printer is on every extention own chouse so sepereated
+by ip of own network ip but bydefault center hub default printer but
+can choose own chose aso and managed own history etch update 3.5.28
+bumpversion base 3.5.27 fleet need more premioum option and neded
+seture add".
+
+- THE SETUP PANEL (extension popup): the status pill grows a Setup
+  toggle that shows/hides the hub panel - "This PC hub" or "Center /
+  other PC" + address + token + Connect. No hub on this PC, or a
+  different hub wanted: paste the other PC's address and Connect -
+  the extension prints through it. Connect switches hubs in ONE
+  click, the panel auto-hides on success, the open/closed state is
+  remembered (advSetupOpen), and the status line names the ACTIVE hub
+  ("(center hub)"). New background handlers: `hubConnect`,
+  `activeHub`, `extHistory`.
+- THE ONE CHOICE PER HUB (per network ip): the popup printer memory
+  is keyed by the ACTIVE hub's host:port (`advPrinterMem`) - the
+  center hub keeps its own remembered printer, this PC's hub another
+  one. The DEFAULT on open stays the hub's (center hub's) default
+  printer; the user can always pick their own (remembered per hub).
+- MANAGED OWN HISTORY PER HUB: the extension's own print history is
+  kept keyed by the hub ip:port (`advHistoryMem`) beside the flat
+  compat layer - updated on EVERY job and on every verify outcome;
+  Clear history wipes the active hub's slice with the hub's.
+- FLEET PREMIUM (center): `fleet_approve` (manual node approval - a
+  PENDING node stays connected but its history does NOT merge and its
+  printers stay unlisted until Approve), `fleet_node_limit` (0 =
+  unlimited; a join beyond it is refused 403), `fleet_history_days`
+  (auto-prune ingested fleet history older than N days on every
+  heartbeat) + POST `/fleet/approve` + the PREMIUM card in Console >
+  Fleet (Approve/Deny buttons in every node row, PENDING chips,
+  pending counter).
+- FLEET SECURE (center): `fleet_join_nonce` (when set the join link
+  must carry `&nonce=`; POST `/fleet/rotate-join` mints a fresh nonce
+  and instantly kills every old link), the heartbeat rate limit (429
+  + retry_after when a node beats faster than 5 s), GET `/fleet/audit`
+  + the `fleet_audit` table (joins, approvals, denials, removals,
+  rotated links, refused joins - last 500) + the Audit trail card.
+- Carried unchanged: the whole 3.5.27 THE FLEET, the 3.5.26 THE ONE
+  PRINTER IP, the 3.5.25 ZIP delivery and every older feature.
+
+CARRIED UNCHANGED: the 3.5.27 THE FLEET (the center hub manages
+everything) and the full history below.
+
 ## v3.5.27 - THE FLEET - THE CENTER HUB MANAGES EVERYTHING (2026-12-06)
 
 The owner: "now base 3.5.26 update better vesrsion every pc needed
