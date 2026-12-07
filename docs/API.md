@@ -4,6 +4,23 @@ Base URL: `http://127.0.0.1:9235` (default)
 Auth: header `X-AdvPrint-Token: <token>` (fresh installs: a private random token - read it with `python advprint.py token`; legacy `X-PrintHub-Token` header accepted), or `?token=` query on GET navigation, or `"token"` JSON field.
 All responses are JSON with an `"ok"` field. The API is CORS-open; `Access-Control-Allow-Private-Network` is answered only to origins on the `allowed_origins` list (v2.9.1).
 
+**v3.5.30 - THE STEADY STATUS + THE LAN PEERS REST:** new
+GET `/api/peers` (the same live peer probe as `/peers` under the
+stable `/api/*` name - `{ok, peers:[{url, name, version, ok}...]}`),
+POST `/api/peers` (`{"url": "http://ip:9235", "token": "optional",
+"name": "optional"}` - adds a FIXED peer deduped by URL, the live
+/health probe fills name + version, never blocks the save) and POST
+`/api/peers/remove` (`{"url": "http://ip:9235"}` - the URL is compared
+normalized). All three require the `X-AdvPrint-Token` header like
+every management route. The EXTENSION gains THE STEADY STATUS ENGINE:
+the background owns the hub state (offline only after 3 failed /health
+probes in a row, 30 s re-probe alarm, wrong token = `auth` and never
+offline, one successful print = instantly online, `hub_label` names
+the hub `Name (ip:port)`). The DATA FOLDER moved to
+%LOCALAPPDATA%\AdvPrintPro / ~/.advprint-pro (`_migrate_legacy()`
+copies the old folder once) and Windows printing falls back to
+ShellExecuteW "printto" when SumatraPDF is not installed.
+
 **v3.5.29 - THE SIMPLE CONNECT:** new POST `/connect/pair`
 (`{ext_id, name, version}` + the hub token via the
 `X-AdvPrint-Token` header or the body - answers

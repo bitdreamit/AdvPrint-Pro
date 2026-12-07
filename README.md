@@ -13,6 +13,24 @@ Web page ──► Chrome extension ──► AdvPrint Pro hub (localhost:9235) 
 
 ---
 
+## What's new in v3.5.30 (THE STEADY STATUS - the honest pill, THE LAN PEERS, the moved data folder)
+
+- **No more false "Hub offline".** The extension's BACKGROUND owns the
+  hub state: offline only after 3 failed probes in a row, a wrong
+  token shows Wrong token (never offline), one successful print flips
+  straight back to online, and the pill names the hub
+  (AI-Lab (192.168.1.100:9235)).
+- **The LAN PEERS REST.** GET/POST `/api/peers` + POST
+  `/api/peers/remove` manage the fixed peer registry; the console
+  Peer PCs card adds/removes peers for real and a `#peer=` link opens
+  the one-click Add bar.
+- **The data folder moved out of the tool folder.**
+  %LOCALAPPDATA%\AdvPrintPro (Windows) / ~/.advprint-pro (Unix); the
+  old folder is copied once automatically - tokens and history kept.
+- **Printing without SumatraPDF.** The hub falls back to the Windows
+  shell "printto" verb (silent, to the chosen printer).
+- Details: RELEASE-NOTES-v3.5.30.md.
+
 ## What's new in v3.5.29 (THE SIMPLE CONNECT - one address + one token + one Connect)
 
 - **Connect to the center PC in ONE step.** Extension > Setup: type

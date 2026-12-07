@@ -1,6 +1,35 @@
 # Changelog - AdvPrint Pro (Advanced Printer)
 by Bit Dream IT - Innovative Healthcare Solutions
 
+## v3.5.30 - THE STEADY STATUS + THE LAN PEERS + THE DATA FOLDER
+MOVE + THE PRINTTO BACKEND (2026-12-07)
+
+The owner: "the extention show offline when the hub is printing fine,
+wrong token must say wrong token not offline, give the peers a simple
+rest and move the data folder out of the tool folder".
+
+- THE STEADY STATUS (the main fix): the popup said "Hub offline" after
+  ONE failed request while the hub printed fine. 3.5.30 moves all hub
+  state into the BACKGROUND (the popup + options only render it):
+  offline only after 3 failed /health probes IN A ROW (a 30 s state
+  alarm keeps probing), a wrong token shows Wrong token and is NEVER
+  offline, one successful print flips straight back to online, and the
+  pill names the hub with its address.
+- THE LAN PEERS REST: GET/POST `/api/peers` + POST `/api/peers/remove`
+  manage the fixed peer registry (deduped by URL, the live /health
+  probe fills name + version); the console Peer PCs card becomes a
+  real manager (add + live list + Remove) and a `#peer=` hash opens
+  the LAN tab with the one-click Add bar.
+- THE DATA FOLDER MOVE: state lives in %LOCALAPPDATA%\AdvPrintPro
+  (Windows) / ~/.advprint-pro (Unix); `_migrate_legacy()` copies the
+  old ~/.advprint folder once so tokens, pairings, printers and
+  history survive the upgrade (old folder kept as backup).
+- THE PRINTTO BACKEND: without SumatraPDF the hub silent-prints via
+  the Windows shell "printto" verb instead of dying.
+- Carried unchanged: the whole 3.5.29 THE SIMPLE CONNECT, the 3.5.28
+  THE SETUP PANEL + FLEET PREMIUM & SECURE, the 3.5.27 THE FLEET and
+  every older feature.
+
 ## v3.5.29 - THE SIMPLE CONNECT - ONE ADDRESS + ONE TOKEN + ONE CONNECT (2026-12-07)
 
 The owner: "no install hub only chrome extention center pc ip:port

@@ -386,6 +386,23 @@
 #      green with the hub's name or the exact reason (wrong token
 #      / firewall TCP 9235). (4) THE EXTENSION'S OWN OPTIONS VIEW
 #      on a center hub: its own printer choice + its own history.
+#  27. v3.5.30 THE STEADY STATUS (the owner: "the extention
+#      show offline when the hub is printing fine, wrong token
+#      must say wrong token not offline, give the peers a simple
+#      rest and move the data folder out of the tool folder").
+#      (1) THE STEADY STATUS ENGINE (the extension): the background
+#      owns the hub state - offline only after 3 failed /health
+#      probes in a row (30 s state alarm), a short fail streak
+#      answers the LAST GOOD snapshot, a wrong token answers
+#      Wrong token and is NEVER offline, one successful print
+#      flips straight back to online, the pill names the hub.
+#      (2) THE LAN PEERS REST: GET/POST /api/peers +
+#      /api/peers/remove + the console Peer PCs card manager +
+#      the #peer= one-click hand-off bar. (3) THE DATA FOLDER
+#      MOVE: %LOCALAPPDATA%\AdvPrintPro / ~/.advprint-pro with
+#      _migrate_legacy() (the old ~/.advprint folder copied once).
+#      (4) THE PRINTTO BACKEND: ShellExecuteW printto when
+#      SumatraPDF is missing.
 import argparse
 import base64
 import filecmp

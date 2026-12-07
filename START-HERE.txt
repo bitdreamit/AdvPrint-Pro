@@ -1,6 +1,17 @@
-AdvPrint Pro (Advanced Printer) v3.5.29 - START HERE
+AdvPrint Pro (Advanced Printer) v3.5.30 - START HERE
 ====================================================
 by Bit Dream IT - Innovative Healthcare Solutions
+
+QUICK NOTE ON v3.5.30 - THE STEADY STATUS
+The popup no longer flips to "Hub offline" after one bad request: the
+BACKGROUND owns the hub state now (offline only after 3 failed probes
+in a row, Wrong token never says offline, one successful print flips
+straight back to online, the pill names the hub with its address).
+New: GET/POST /api/peers + /api/peers/remove (the console Peer PCs
+card manages peers for real), the data folder moved to
+%LOCALAPPDATA%\AdvPrintPro / ~/.advprint-pro (the old folder is
+copied once automatically) and printing works without SumatraPDF via
+the Windows "printto" shell verb.
 
 QUICK NOTE ON v3.5.29 - THE SIMPLE CONNECT
 Connect to a center PC in ONE step: extension > Setup > the center

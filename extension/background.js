@@ -229,6 +229,181 @@ async function saveCfg(patch) {
   CFG = await loadCfg();
 }
 
+/* ================= v3.5.30 THE STEADY STATUS ENGINE ==================
+ * THE MAIN FIX of 3.5.30: the popup said "Hub offline" after ONE bad
+ * request while the hub was printing fine. Now the BACKGROUND owns the
+ * hub state (the popup + options only RENDER it through hubStatus):
+ *   - only FAILS_BEFORE_OFFLINE failed /health probes IN A ROW report
+ *     offline; a short fail streak answers with the LAST GOOD snapshot
+ *     (flapping=true) instead of the scary offline pill,
+ *   - a 30 s state alarm re-probes even with every popup closed,
+ *   - a wrong token (401 anywhere) reports "auth" - Wrong token - and
+ *     is NEVER reported as offline,
+ *   - one successful print flips the state straight back to online,
+ *   - the hub is named with its address: Name (ip:port).
+ */
+const FAILS_BEFORE_OFFLINE = 3;         // failed probes in a row -> offline
+const STATE_ALARM = "advprint-state";   // the 30 s re-probe alarm
+let HUBLASTGOOD = null;                 // last fully-good /health snapshot
+let HUBSTATE = {
+  ok: null,          // last probe result (null = never probed)
+  fails: 0,          // consecutive failed probes
+  auth: false,       // a 401 happened since the last success
+  t: 0,              // last probe time (ms)
+  reason: "",        // "" | "offline" | "slow" | "auth" | "flap"
+  error: "",
+  version: "", name: "", host: "", os: "", paused: null, pending: 0,
+  share_lan: null, default_token_warning: false, lan_bind_addrs: [],
+  active_url: "", active_is_center: false, hub_mode: "auto",
+  hub_label: "", lan_used: false, self_ok: null, self_share_lan: null,
+  flapping: false,
+};
+
+function stateAlarmOn() {
+  try {
+    chrome.alarms.get(STATE_ALARM, (a) => {
+      if (!a) chrome.alarms.create(STATE_ALARM, { periodInMinutes: 0.5 });
+    });
+  } catch (_) { /* the alarm API never blocks printing */ }
+}
+
+/* fold a raw probe result into the steady state */
+function markHubResult(st) {
+  const now = Date.now();
+  if (st && st.ok) {
+    HUBLASTGOOD = Object.assign({}, st);
+    HUBSTATE = Object.assign({}, HUBSTATE, st, {
+      ok: true, fails: 0, auth: false, t: now,
+      reason: "", error: "", flapping: false });
+    return HUBSTATE;
+  }
+  const fails = (HUBSTATE.fails || 0) + 1;
+  const offline = fails >= FAILS_BEFORE_OFFLINE;
+  HUBSTATE = Object.assign({}, HUBSTATE, {
+    ok: false, fails, t: now,
+    reason: (st && st.reason === "slow") ? "slow"
+          : (st && st.reason === "auth") ? "auth"
+          : offline ? "offline" : "flap",
+    error: (st && st.error) || "",
+    flapping: !offline });
+  return HUBSTATE;
+}
+
+/* one successful print = the hub talks = back online instantly */
+function markHubOk() {
+  HUBSTATE = Object.assign({}, HUBSTATE, {
+    ok: true, fails: 0, auth: false, t: Date.now(),
+    reason: "", error: "", flapping: false });
+}
+
+/* a 401 anywhere means WRONG TOKEN - the hub is RUNNING, never offline */
+function markHubAuth() {
+  HUBSTATE = Object.assign({}, HUBSTATE, { auth: true, reason: "auth" });
+}
+
+/* the composed status answer for every viewer */
+function stateReply(st) {
+  const out = Object.assign({}, st);
+  if (HUBSTATE.auth && !out.ok) {
+    out.reason = "auth";
+    out.error = out.error || "wrong token - the hub is running";
+  }
+  return out;
+}
+
+/* the hub's name for the pill: Name (ip:port) */
+function hubLabel(st) {
+  let host = "";
+  try {
+    host = new URL(st.active_url || "").host || "";
+  } catch (_) {
+    host = String(st.active_url || "").replace(/^https?:\/\//, "");
+  }
+  const nm = st.host || st.name || "";
+  return nm ? (host ? nm + " (" + host + ")" : nm) : host;
+}
+
+/* one /health probe (the old hubStatus probe, now shared) */
+async function probeHubBase(base) {
+  const ctl = new AbortController();
+  const timer = setTimeout(() => ctl.abort(), 8000);
+  try {
+    const r = await fetch(base.replace(/\/+$/, "") + "/health",
+                          { cache: "no-store", signal: ctl.signal });
+    const d = await r.json();
+    return d && d.ok ? d
+      : { ok: false, reason: "offline", error: "HTTP " + r.status };
+  } catch (e) {
+    const slow = e && e.name === "AbortError";
+    return { ok: false,
+             reason: slow ? "slow"
+               : e && e.locked ? "locked"
+               : e && e.auth ? "auth"
+               : "offline",
+             error: slow ? "hub is listening but /health did not "
+                           + "answer within 8 s - still starting"
+                         : (e && e.message) || String(e) };
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+/* THE one probe path: the 30 s alarm + every hubStatus ask share it,
+ * so the state never flaps between viewers. A fresh cached answer
+ * (younger than 10 s) is reused unless force=true. */
+async function refreshHubState(force) {
+  const cfgS = await loadCfg();
+  const now = Date.now();
+  if (!force && HUBSTATE.t && now - HUBSTATE.t < 10000) {
+    return stateReply(HUBSTATE);
+  }
+  const lanUsed = cfgS.lanSend === true && !!cfgS.hubUrlLan;
+  const selfSt = await probeHubBase(cfgS.hubUrl || DEFAULTS.hubUrl);
+  let st;
+  if (lanUsed) {
+    const lanSt = await probeHubBase(cfgS.hubUrlLan);
+    st = Object.assign({}, lanSt, {
+      lan_used: true,
+      lan_url: cfgS.hubUrlLan,
+      lan_ok: lanSt.ok,
+      lan_reason: lanSt.reason || "",
+      self_ok: selfSt.ok,
+      self_version: selfSt.version || "",
+      self_share_lan: selfSt.share_lan,
+      self_paused: selfSt.paused,
+      ok: lanSt.ok });
+    if (!lanSt.ok && selfSt.ok) {
+      st.error = "the LAN PC is not reachable (" +
+        (lanSt.error || lanSt.reason || "offline") + ") - " +
+        "the Self PC hub is fine; turn Share Send OFF to " +
+        "print on this PC";
+    }
+  } else {
+    st = Object.assign({}, selfSt, {
+      lan_used: false,
+      self_ok: selfSt.ok,
+      self_share_lan: selfSt.share_lan });
+  }
+  const folded = markHubResult(st);
+  /* steady status: while the fail streak is short, answer with the
+   * LAST GOOD snapshot (flapping=true) instead of "offline" */
+  const answer = (!folded.ok && folded.reason === "flap" && HUBLASTGOOD)
+    ? Object.assign({}, HUBLASTGOOD, {
+        flapping: true, fails: folded.fails, ok: true,
+        lan_used: folded.lan_used, lan_ok: st.lan_ok,
+        lan_reason: st.lan_reason || "",
+        self_ok: st.self_ok, self_share_lan: st.self_share_lan,
+        error: "" })
+    : folded;
+  const actS = await activeHub(cfgS);
+  answer.active_url = actS.url;
+  answer.active_is_center = !!actS.isCenter;
+  answer.hub_mode = actS.mode;
+  answer.hub_label = hubLabel(answer);
+  HUBSTATE = Object.assign({}, HUBSTATE, answer);
+  return stateReply(answer);
+}
+
 /* ---------------- offline retry queue (v2.0) ------------------------ */
 /* When the hub cannot be reached, jobs are kept here and flushed by a
  * 1-minute alarm as soon as /health answers again. The popup shows an
@@ -311,6 +486,9 @@ async function flushRetries(reason) {
 chrome.alarms.onAlarm.addListener((alarm) => {
   if (alarm && alarm.name === RETRY_ALARM) {
     flushRetries("alarm");
+  }
+  if (alarm && alarm.name === STATE_ALARM) {
+    refreshHubState().catch(() => {});
   }
   if (alarm && alarm.name === VERIFY_ALARM) {
     verifyJobs();              // v2.2.1: did the job really print?
@@ -443,6 +621,10 @@ async function hubFetch(path, opts = {}, target = "self") {
     err.status = res.status;
     err.auth = res.status === 401;
     err.locked = res.status === 429;
+    // v3.5.30 THE STEADY STATUS: a 401 anywhere means WRONG
+    // TOKEN - the hub is RUNNING, never offline. The engine
+    // reports "auth" until the next success.
+    if (err.auth) markHubAuth();
     // v2.6.2: token rejected -> try the automatic fix FIRST. When the
     // hub runs on this same PC it hands out its current token at
     // /token/current (loopback only); the original call is then
@@ -985,6 +1167,13 @@ function hubPrint(payload, rawBytes = null) {
           contentType: "application/pdf" }
       : { method: "POST", body: payload };
     return hubFetch("/print", sendOpts, target)
+      .then((out) => {
+        // v3.5.30 THE STEADY STATUS: one successful print =
+        // the hub talks = straight back to online (no waiting
+        // for the next three probes).
+        markHubOk();
+        return out;
+      })
       .catch(async (e) => {
         // v2.2.0: 401 = the token is wrong. Flag it (KEY badge + popup
         // banner) and say so plainly; do NOT park the job - printing
@@ -1741,76 +1930,17 @@ chrome.runtime.onMessage.addListener((msg, sender, reply) => {
           break;
         }
         case "hubStatus": {
-          // v2.6.2: structured failure - the popup must be able to tell
-          // "hub not reachable" (real offline) from "hub answered 401"
-          // (token mismatch - hub is RUNNING). Before this, any 401
-          // landed here as a generic error and the popup showed a
-          // misleading "OFFLINE - start the hub first".
-          // v2.6.4: third state "slow" - the hub is LISTENING but
-          // /health did not answer within 8 s (still starting).
-          // v2.8: TWO hubs are probed - the SELF hub (always, it owns
-          // Share Receive + config) and, when Share Send routes there,
-          // the LAN PC hub. The active print target answers first in
-          // the reply; self facts ride along as self_*.
-          const probe = async (base) => {
-            const ctl = new AbortController();
-            const timer = setTimeout(() => ctl.abort(), 8000);
-            try {
-              const r = await fetch(base.replace(/\/+$/, "") + "/health",
-                                    { cache: "no-store", signal: ctl.signal });
-              const d = await r.json();
-              return d && d.ok ? d
-                : { ok: false, reason: "offline", error: "HTTP " + r.status };
-            } catch (e) {
-              const slow = e && e.name === "AbortError";
-              return { ok: false,
-                       reason: slow ? "slow"
-                         : e && e.locked ? "locked"
-                         : e && e.auth ? "auth"
-                         : "offline",
-                       error: slow ? "hub is listening but /health did not "
-                                     + "answer within 8 s - still starting"
-                                   : (e && e.message) || String(e) };
-            } finally {
-              clearTimeout(timer);
-            }
-          };
+          // v2.6.2: structured failure (offline vs 401 vs slow) - kept.
+          // v3.5.30 THE STEADY STATUS ENGINE: the probe moved into
+          // refreshHubState() (top of this file) so the 30 s state
+          // alarm and every viewer share ONE state. The popup and the
+          // options page only RENDER this answer - they never fetch on
+          // their own, and ONE failed probe never flips the pill:
+          // offline is declared only after FAILS_BEFORE_OFFLINE failed
+          // probes IN A ROW, a wrong token answers "auth" (never
+          // offline) and one good probe/print resets everything.
           try {
-            const cfgS = await loadCfg();
-            const lanUsed = cfgS.lanSend === true && !!cfgS.hubUrlLan;
-            const selfSt = await probe(cfgS.hubUrl || DEFAULTS.hubUrl);
-            let out;
-            if (lanUsed) {
-              const lanSt = await probe(cfgS.hubUrlLan);
-              out = Object.assign({}, lanSt, {
-                lan_used: true,
-                lan_url: cfgS.hubUrlLan,
-                lan_ok: lanSt.ok,
-                lan_reason: lanSt.reason || "",
-                self_ok: selfSt.ok,
-                self_version: selfSt.version || "",
-                self_share_lan: selfSt.share_lan,
-                self_paused: selfSt.paused,
-                ok: lanSt.ok });
-              if (!lanSt.ok && selfSt.ok) {
-                out.error = "the LAN PC is not reachable (" +
-                  (lanSt.error || lanSt.reason || "offline") + ") - " +
-                  "the Self PC hub is fine; turn Share Send OFF to " +
-                  "print on this PC";
-              }
-            } else {
-              out = Object.assign({}, selfSt, {
-                lan_used: false,
-                self_ok: selfSt.ok,
-                self_share_lan: selfSt.share_lan });
-            }
-            // v3.5.28: name the ACTIVE hub (this PC's hub vs the
-            // center / other PC's hub) - the popup status line and the
-            // per-hub memories key on it
-            const actS = await activeHub(cfgS);
-            out.active_url = actS.url;
-            out.active_is_center = !!actS.isCenter;
-            out.hub_mode = actS.mode;
+            const out = await refreshHubState(msg && msg.force === true);
             reply(out);
           } catch (e) {
             reply({ ok: false, reason: "offline",
@@ -1818,6 +1948,7 @@ chrome.runtime.onMessage.addListener((msg, sender, reply) => {
           }
           break;
         }
+
         case "retryInfo": {
           const q = await retryQueueInfo();
           reply({ ok: true, count: q.length });
@@ -1888,7 +2019,7 @@ chrome.runtime.onMessage.addListener((msg, sender, reply) => {
             _localProbe = { t: 0, up: null };   // re-probe immediately
             const c2 = await loadCfg();
             const act2 = await activeHub(c2);
-            /* v3.5.29 THE SIMPLE CONNECT: the REAL handshake - ONE
+            /* v3.5.30 THE SIMPLE CONNECT: the REAL handshake - ONE
              * call tells the user exactly what happened (connected +
              * the hub's own name) or the precise reason it did not
              * (wrong token vs firewall vs hub down). The hub lists
@@ -1905,7 +2036,7 @@ chrome.runtime.onMessage.addListener((msg, sender, reply) => {
                 body: JSON.stringify({
                   ext_id: chrome.runtime.id,
                   name: "Chrome extension",
-                  version: "3.5.29" })
+                  version: "3.5.30" })
               });
               const d = await pr.json().catch(() => ({}));
               if (pr.ok && d && d.ok) {
@@ -2788,6 +2919,9 @@ catch (_) {}                             // alarms API differences - ignore
 chrome.runtime.onStartup.addListener(() => {
   try { chrome.alarms.create(HUB_SYNC_ALARM, { periodInMinutes: 5 }); }
   catch (_) {}
+  // v3.5.30 THE STEADY STATUS: the 30 s re-probe alarm
+  try { chrome.alarms.create(STATE_ALARM, { periodInMinutes: 0.5 }); }
+  catch (_) {}
   try { chrome.alarms.create(EXT_PREF_SYNC_ALARM, { periodInMinutes: 1 }); }
   catch (_) {}
   try { chrome.alarms.create(UPDATE_CHECK_ALARM, { periodInMinutes: 360 }); }
@@ -2941,6 +3075,7 @@ chrome.runtime.onInstalled.addListener(async () => {
   await applyEnabledBadge();
   await updateRetryBadge();
   await flushRetries("installed");
+  try { await refreshHubState(true); } catch (_) {}   // v3.5.30 state engine
   await verifyJobs();          // v2.2.1: resume checking submitted jobs
   await rebuildMenus();
   await applyHook();
@@ -2952,6 +3087,7 @@ chrome.runtime.onStartup.addListener(async () => {
   await applyEnabledBadge();
   await updateRetryBadge();
   await flushRetries("startup");
+  try { await refreshHubState(true); } catch (_) {}   // v3.5.30 state engine
   await verifyJobs();          // v2.2.1: resume checking submitted jobs
   await rebuildMenus();
   await applyHook();
@@ -2962,4 +3098,6 @@ chrome.runtime.onStartup.addListener(async () => {
 // the hook (idempotent; cheap because of the __advprint* guards).
 applyEnabledBadge();
 injectIntoOpenTabs();
+stateAlarmOn();                           // v3.5.30: keep the state alarm alive
+refreshHubState().catch(() => {});        // v3.5.30: probe when the worker wakes
 checkForExtensionUpdate("worker-wake");   // v3.5.12: auto-check by default

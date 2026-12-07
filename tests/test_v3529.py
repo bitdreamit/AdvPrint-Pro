@@ -11,7 +11,7 @@ The owner asked (3.5.29, base 3.5.28):
    gose ui access own related
 
 This file locks the v3.5.29 release:
-  1. the version bump surface carries 3.5.29 (both twins, byte
+  1. the version bump surface carries 3.5.30 (both twins, byte
      identical, the VERSION_NAME head names THE SIMPLE CONNECT),
   2. POST /connect/pair + GET /connect/status - ONE pairing call on
      EVERY hub role; the token IS the approval; the extension lands
@@ -69,14 +69,14 @@ def ext(rel):
 # 1. the version bump surface (3.5.29)
 # ============================================================
 def test_v3529_version_txt():
-    assert V == "3.5.29"
+    assert V == "3.5.30"
 
 
 def test_v3529_twins_carry_3529_and_are_identical():
     a = io.open(os.path.join(HUB_DIR, "advprint.py"), encoding="utf-8").read()
     b = io.open(os.path.join(UNIX_HUB, "advprint.py"), encoding="utf-8").read()
-    assert 'VERSION = "3.5.29"' in a
-    assert 'VERSION = "3.5.29"' in b
+    assert 'VERSION = "3.5.30"' in a
+    assert 'VERSION = "3.5.30"' in b
     assert a == b, "the twins drifted - copy unix -> windows again"
 
 
@@ -84,7 +84,7 @@ def test_v3529_version_name_head():
     t = adv()
     i = t.index("VERSION_NAME = (")
     head = t[i:i + 160]
-    assert "v3.5.29 (THE SIMPLE CONNECT" in head
+    assert "v3.5.30 (THE STEADY STATUS" in head
     # the historic CARRIED-FROM chain still closes the string
     assert "CARRIED FROM v3.5.26 UNCHANGED" in t[i:i + 4600]
 
@@ -92,13 +92,13 @@ def test_v3529_version_name_head():
 def test_v3529_installers_carry_3529():
     nsi = io.open(os.path.join(ROOT, "installer", "setup.nsi"),
                   encoding="utf-8").read()
-    assert "3.5.29" in nsi and "3.5.28" not in nsi
+    assert "3.5.30" in nsi and "3.5.29" not in nsi
     ctrl = io.open(os.path.join(ROOT, "installer", "deb", "DEBIAN",
                                 "control"), encoding="utf-8").read()
-    assert "3.5.29" in ctrl and "3.5.28" not in ctrl
+    assert "3.5.30" in ctrl and "3.5.29" not in ctrl
     man = io.open(os.path.join(EXT, "manifest.json"),
                   encoding="utf-8").read()
-    assert '"version": "3.5.29"' in man and "3.5.28" not in man
+    assert '"version": "3.5.30"' in man and "3.5.29" not in man
 
 
 def test_v3529_build_all_has_step_26():
@@ -163,7 +163,7 @@ def test_v3529_pair_live(hub):
         assert code == 200 and body["ok"], body
         assert body["approved"] is True
         assert body["hub_name"]
-        assert body["hub_version"] == "3.5.29"
+        assert body["hub_version"] == "3.5.30"
         assert "default_printer" in body
         # the extension landed in the registry (the Connections card)
         code, body = hub.get("/fleet/nodes",
@@ -177,7 +177,7 @@ def test_v3529_pair_live(hub):
         code, body = hub.get("/connect/status",
                              headers={"X-AdvPrint-Token": hub.token})
         assert code == 200 and body["ok"]
-        assert body["hub_version"] == "3.5.29"
+        assert body["hub_version"] == "3.5.30"
         # a WRONG token on the status probe -> 401
         code, body = hub.get("/connect/status", token="nope")
         assert code == 401
@@ -210,7 +210,7 @@ def test_v3529_popup_simple_connect():
     assert "SIMPLE CONNECT: type the hub's address" in html
     assert "#msg.ok" in html
     js = ext("popup.js")
-    assert "v3.5.29 THE SIMPLE CONNECT" in js
+    assert "v3.5.30 THE SIMPLE CONNECT" in js
     # the radio picks itself from the typed address
     assert 'isLoopback ? "local" : "center"' in js
     assert "/^(localhost|127\\.|0\\.0\\.0\\.0|::1|\\[::1\\]|\\[::\\])$/i" in js
@@ -226,7 +226,7 @@ def test_v3529_popup_simple_connect():
 
 def test_v3529_manifest_and_stamps():
     man = json.loads(ext("manifest.json"))
-    assert man["version"] == "3.5.29"
+    assert man["version"] == "3.5.30"
     assert "<all_urls>" in man["host_permissions"]
     apijs = ext(os.path.join("content", "api.js"))
     assert '_apVerFallback = "%s"' % V in apijs
@@ -263,7 +263,7 @@ def test_v3529_embedded_zip_is_fresh():
     assert blob[:2] == b"PK"
     zf = zipfile.ZipFile(io.BytesIO(blob))
     man = json.loads(zf.read("manifest.json").decode("utf-8"))
-    assert man["version"] == "3.5.29", "stale embedded extension zip"
+    assert man["version"] == "3.5.30", "stale embedded extension zip"
 
 
 # ============================================================

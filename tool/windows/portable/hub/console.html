@@ -968,7 +968,7 @@ html[data-frame="flush"] .window{max-width:none;border-radius:0;border:none;box-
             <div class="stat g"><div class="d">7d 17 ok / 1 fail</div><div class="v">94.7%</div><div class="l">Success Rate</div></div>
             <div class="stat w"><div class="d">live</div><div class="v">4</div><div class="l">In Queue</div></div>
             <div class="stat r"><div class="d">1 offline</div><div class="v">3/4</div><div class="l">Printers Ready</div></div>
-            <div class="stat"><div class="d">hub</div><div class="v">v3.5.29</div><div class="l">Version</div></div>
+            <div class="stat"><div class="d">hub</div><div class="v">v3.5.30</div><div class="l">Version</div></div>
           </div>
 
           <!-- v3.2.3: the Quick-actions card is GONE - all six of its
@@ -1394,8 +1394,17 @@ html[data-frame="flush"] .window{max-width:none;border-radius:0;border:none;box-
             <div class="card-h">&#128279; Peer PCs <span class="r">fixed hub-to-hub peers</span></div>
             <div class="card-b" style="font-size:11.5px;color:var(--ink-2);line-height:1.7">
               <b>Easiest:</b> press <b>Copy invite link</b> above and open it on the other PC — it connects itself.
-              <b>Advanced:</b> add fixed peer PCs (<span class="mono">"peer_hubs"</span>) in <span class="mono">config.json</span> — see Docs.
-              <div class="note" style="margin-top:10px;margin-bottom:0">No fixed peers yet — every connection so far came from invite links. Fixed peers survive hub restarts without re-inviting.</div>
+              <div class="note" id="peerHandoff" style="display:none;margin-top:10px;margin-bottom:0">
+                Add <b class="mono" id="peerHandoffUrl"></b> as a LAN print peer? It is saved in <span class="mono">"peer_hubs"</span> and survives hub restarts.
+                <div style="margin-top:8px"><button class="btn small blue" id="peerHandoffAdd">&#128279; Add LAN print peer</button> <button class="btn small" id="peerHandoffHide">Not now</button></div>
+              </div>
+              <div style="display:flex;gap:6px;margin-top:10px;flex-wrap:wrap">
+                <input class="inp mono" id="peerAddUrl" style="flex:1;min-width:220px" placeholder="http://192.168.1.50:9235" spellcheck="false">
+                <input class="inp mono" id="peerAddToken" style="flex:1;min-width:160px" placeholder="that hub's token (optional)" spellcheck="false" autocomplete="off">
+                <button class="btn small blue" id="peerAddBtn">Add peer</button>
+              </div>
+              <div id="peerList" style="margin-top:10px"></div>
+              <div class="note" style="margin-top:10px;margin-bottom:0">Fixed peers (<span class="mono">"peer_hubs"</span> in config.json) survive hub restarts without re-inviting; the invite link above still connects a PC in one click.</div>
             </div>
           </div>
         </section>
@@ -1537,7 +1546,7 @@ https://reports.example.com/*</textarea>
             <div class="right"><button class="btn" id="fleetHistRefresh">&#8635; Refresh</button><button class="btn" data-docs="d-lan" title="Open the full guide at this tab's own section">&#128218; Docs</button></div>
           </div>
 
-          <!-- v3.5.29 THE SIMPLE CONNECT: the hub shows WHO is
+          <!-- v3.5.30 THE SIMPLE CONNECT: the hub shows WHO is
                connected - extensions + PCs paired with THIS hub (the
                token IS the approval, so a pair appears here instantly
                on EVERY role, standalone included) -->
@@ -1932,7 +1941,7 @@ https://reports.example.com/*</textarea>
               </div>
               <div class="frow" style="margin-bottom:8px">
                 <button class="btn small" style="background:#16a34a;border-color:#16a34a;color:#fff;font-weight:700">Download extension ZIP</button>
-                <span class="mono" style="font-size:11px;color:var(--blue-deep)">AdvPrint-Pro-Extension-v3.5.29.zip</span>
+                <span class="mono" style="font-size:11px;color:var(--blue-deep)">AdvPrint-Pro-Extension-v3.5.30.zip</span>
                 <span style="flex:1"></span>
                 <span style="font-size:10.5px;color:var(--muted)">served by this hub &mdash; works from ANY PC on the LAN</span>
               </div>
@@ -3561,7 +3570,7 @@ function renderFleet(){
     nc.textContent = ((_fleetNodes || []).length + " connected"
       + (pendN ? " \u00b7 " + pendN + " pending" : ""));
   }
-  /* v3.5.29 THE SIMPLE CONNECT: the Connections card (every role) */
+  /* v3.5.30 THE SIMPLE CONNECT: the Connections card (every role) */
   var cc = document.getElementById("connCount");
   if (cc) cc.textContent = ((_fleetNodes || []).length + " connected");
   var ct = document.getElementById("connTbl");
@@ -3605,7 +3614,7 @@ function renderFleet(){
   if (pn) pn.style.display =
     ((_fleetNodes || []).some(function(n){ return !n.approved; }))
       ? "" : "none";
-  /* central: the nodes table (v3.5.29: + State column - PENDING PC
+  /* central: the nodes table (v3.5.30: + State column - PENDING PC
    * gets Approve / Deny buttons right in the row) */
   var tb = document.getElementById("fleetNodesTbl");
   if (tb) {
@@ -3649,7 +3658,7 @@ function renderFleet(){
       tb.appendChild(tr);
     }
   }
-  /* v3.5.29 PREMIUM + SECURE: the controls + the audit trail */
+  /* v3.5.30 PREMIUM + SECURE: the controls + the audit trail */
   var apSw = document.getElementById("fleetApprove");
   if (apSw) apSw.classList.toggle("on",
     cfgCache.fleet_approve === true);
@@ -3747,7 +3756,7 @@ function renderFleet(){
       fc.textContent = on ? "ON" : "OFF";
       fc.className = on ? "cnt grn" : "cnt";
     } else {
-      /* v3.5.29: a standalone hub lists its own connections too */
+      /* v3.5.30: a standalone hub lists its own connections too */
       fc.textContent = ((_fleetNodes || []).length
                         ? String(_fleetNodes.length) : "");
       fc.className = "cnt";
@@ -3756,7 +3765,7 @@ function renderFleet(){
 }
 function loadFleetData(){
   var role = fleetRoleNow();
-  /* v3.5.29 THE SIMPLE CONNECT: /fleet/nodes answers on EVERY role
+  /* v3.5.30 THE SIMPLE CONNECT: /fleet/nodes answers on EVERY role
    * now - the Connections card lists the extensions + PCs paired
    * with THIS hub whether it is standalone, central or a node. */
   var p1 = api("/fleet/nodes")
@@ -3933,7 +3942,7 @@ function loadFleetData(){
       .then(function(){ toast("Node removed", "ok"); loadFleetData(); })
       .catch(function(e2){ toast(e2.message, "err"); });
   });
-  /* v3.5.29 FLEET PREMIUM: Approve / Deny a node right in the row -
+  /* v3.5.30 FLEET PREMIUM: Approve / Deny a node right in the row -
    * a PENDING node's history + printers go live on Approve; Deny
    * keeps the node visible (DENIED) but stops the merge again. */
   document.addEventListener("click", function(e){
@@ -3957,7 +3966,7 @@ function loadFleetData(){
       })
       .catch(function(e2){ toast(e2.message, "err"); });
   });
-  /* v3.5.29 FLEET SECURE: Rotate join link - every join link copied
+  /* v3.5.30 FLEET SECURE: Rotate join link - every join link copied
    * before this click dies instantly (/fleet/join 403s without the
    * new &nonce=). */
   var rot = document.getElementById("fleetRotateBtn");
@@ -3974,7 +3983,7 @@ function loadFleetData(){
         .catch(function(e){ toast(e.message, "err"); });
     };
   }
-  /* v3.5.29 FLEET PREMIUM: the approve switch + the two limits */
+  /* v3.5.30 FLEET PREMIUM: the approve switch + the two limits */
   var apSw2 = document.getElementById("fleetApprove");
   if (apSw2 && !apSw2.dataset.bound) {
     apSw2.dataset.bound = "1";
@@ -5523,7 +5532,7 @@ function renderExt(audit){
     rows.slice(0, 6).forEach(function(r2){
       var tr = tmpl.cloneNode(true), td = tr.querySelectorAll("td");
       td[0].innerHTML = "<b>" + esc(r2.who) + "</b>";
-      td[1].textContent = "v" + (BOOT.version || "3.5.29");
+      td[1].textContent = "v" + (BOOT.version || "3.5.30");
       td[2].textContent = r2.at ? r2.at.slice(11, 19) : "\u2014";
       td[3].innerHTML = '<span class="chip ok"><span class="d"></span>PAIRED</span>';
       tbl.appendChild(tr);
@@ -5545,7 +5554,7 @@ function renderExt(audit){
       m2.textContent = BASE + "/extension/updates.xml";
   });
   var crxChip = document.querySelector("#p-extension .frow .chip.ok");
-  if (crxChip) crxChip.innerHTML = '<span class="d"></span>CRX v' + (BOOT.version || "3.5.29") + " READY";
+  if (crxChip) crxChip.innerHTML = '<span class="d"></span>CRX v' + (BOOT.version || "3.5.30") + " READY";
   /* v3.2.8 STALE-CRX GUARD: ask the hub which package it really
    * serves (/extension/info is open, no token). Older than the hub
    * itself -> Chrome never updates -> browsers keep the old bugs.
@@ -5758,7 +5767,7 @@ async function renderUpdate(res){
    builder stays as the fallback when the guide cannot load.
    ============================================================ */
 function docsHtml(){
-  var v = esc(BOOT.version || "3.5.29");
+  var v = esc(BOOT.version || "3.5.30");
   var ip = esc(BOOT.lan_ip || location.hostname || "127.0.0.1");
   var port = esc(String(BOOT.port || location.port || "9235"));
   var base = "http://" + ip + ":" + port;
@@ -7511,6 +7520,99 @@ boot();
   document.addEventListener("touchstart",function(e){ var el=e.target.closest&&e.target.closest(SEL); if(el) show(el,true); },{passive:true});
   document.addEventListener("click",function(e){ if(e.target.closest&&e.target.closest(".sb-item")) { var el=e.target.closest(".sb-item"); if(mq.matches) show(el,true); } });
   window.addEventListener("scroll",hide,true); window.addEventListener("resize",hide);
+})();
+</script>
+<script>
+/* ========= v3.5.30 THE LAN PEERS CARD + #peer= hand-off ==========
+ * The Peer PCs card is now a REAL manager: add a fixed peer by URL
+ * (+ optional token), see the live list with versions, remove with
+ * one click - through the new tokened REST: GET/POST /api/peers +
+ * POST /api/peers/remove. A #peer=<url> hash (from the /connect
+ * page's "Add as a LAN print peer" button opened on the OTHER PC)
+ * lands in the LAN tab with the one-click Add bar. */
+(function apPeerCard(){
+  function showHandoff(url){
+    var bar = $("peerHandoff"); if (!bar) return;
+    $("peerHandoffUrl").textContent = url;
+    bar.style.display = "block";
+    bar.dataset.url = url;
+  }
+  async function addPeer(url, token){
+    var body = { url: url };
+    if (token) body.token = token;
+    await api("/api/peers", { method: "POST", body: body });
+    toast("Peer added: " + url, "ok");
+    loadPeerList();
+  }
+  async function loadPeerList(){
+    var box = $("peerList"); if (!box) return;
+    try {
+      var d = await api("/api/peers");
+      var peers = (d && d.peers) || [];
+      if (!peers.length) {
+        box.innerHTML = '<div class="note" style="margin:0">No fixed peers yet — every connection so far came from invite links. Fixed peers survive hub restarts without re-inviting.</div>';
+        return;
+      }
+      box.innerHTML = peers.map(function(p, i){
+        return '<div class="lrow"><span class="lk"><b>' + esc(p.name || p.url) +
+          '</b> <span class="mono">' + esc(p.url || "") + '</span>' +
+          (p.version ? ' <span class="chip ok">v' + esc(p.version) + '</span>' : '') +
+          '</span><span class="sp"></span><span class="ops">' +
+          '<button class="btn small" data-peer-remove="' + i + '">Remove</button></span></div>';
+      }).join("");
+    } catch (e) {
+      box.innerHTML = '<div class="note" style="margin:0">/api/peers: ' +
+        esc(String(e.message || e)) + '</div>';
+    }
+  }
+  document.addEventListener("click", async function(e){
+    var b = e.target.closest && e.target.closest("[data-peer-remove]");
+    if (!b) return;
+    var i = parseInt(b.getAttribute("data-peer-remove"), 10);
+    try {
+      var d = await api("/api/peers");
+      var p = (d && d.peers || [])[i];
+      if (p && p.url) {
+        await api("/api/peers/remove", { method: "POST", body: { url: p.url } });
+        toast("Peer removed", "ok");
+        loadPeerList();
+      }
+    } catch (err) { toast("Remove failed: " + String(err.message || err), "err"); }
+  });
+  var ab = $("peerAddBtn");
+  if (ab) ab.addEventListener("click", async function(){
+    var u = ($("peerAddUrl").value || "").trim();
+    if (!u) { toast("Type the peer hub's address first (http://ip:9235)", "err"); return; }
+    try { await addPeer(u, ($("peerAddToken").value || "").trim()); }
+    catch (err) { toast("Add failed: " + String(err.message || err), "err"); }
+  });
+  var ha = $("peerHandoffAdd");
+  if (ha) ha.addEventListener("click", async function(){
+    var url = (($("peerHandoff") || {}).dataset || {}).url || "";
+    url = url.trim();
+    if (!url) return;
+    try { await addPeer(url, ""); $("peerHandoff").style.display = "none"; }
+    catch (err) { toast("Add failed: " + String(err.message || err), "err"); }
+  });
+  var hn = $("peerHandoffHide");
+  if (hn) hn.addEventListener("click", function(){
+    var bar = $("peerHandoff"); if (bar) bar.style.display = "none";
+  });
+  function checkHash(){
+    try {
+      var m = location.hash.match(/peer=([^&]+)/);
+      if (!m) return false;
+      var url = decodeURIComponent(m[1]);
+      if (!/^https?:\/\//i.test(url)) return false;
+      showHandoff(url);
+      return true;
+    } catch (_) { return false; }
+  }
+  window.addEventListener("hashchange", function(){
+    if (checkHash()) showTab("lan");
+  });
+  if (checkHash() && !location.hash.match(/tab=/)) showTab("lan");
+  loadPeerList();
 })();
 </script>
 </body>
