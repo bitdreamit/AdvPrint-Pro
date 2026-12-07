@@ -37,7 +37,7 @@ footer span{font-size:11.5px;color:var(--muted);display:block;text-align:center}
 <body>
 <div class="win" id="brand" title="Open the AdvPrint Pro console (http://127.0.0.1:9235/ui)">
   <div class="bar">AdvPrint Pro — Printing Hub
-    <small>by Bit Dream IT — Innovative Healthcare Solutions · v3.5.28</small>
+    <small>by Bit Dream IT — Innovative Healthcare Solutions · v3.5.29</small>
   </div>
   <div class="logo">
     <div class="mark">&#128424;</div>
@@ -56,7 +56,25 @@ footer span{font-size:11.5px;color:var(--muted);display:block;text-align:center}
     <button id="save">Save</button>
   </div>
   <div class="hint" id="hintMain">Click this card to open the console. Keep the hub running (tray icon / AdvPrint Pro app).</div>
-  <div class="hint" id="hintFleet" style="display:none;color:#1e40af">v3.5.28 THE FLEET: no AdvPrint hub on THIS PC? Type the <b>center PC's</b> hub address above and click <b>Use this hub</b> — the extension prints through the center hub (get its address from the center's console, Fleet tab).</div>
+  <div class="hint" id="hintFleet" style="display:none;color:#1e40af">v3.5.29 SIMPLE CONNECT: no AdvPrint hub on THIS PC? Type the <b>center PC's</b> address above (<b>http://192.168.1.102:9235</b>) + the hub token and this extension prints through the center hub — it appears in the center's Connections list the moment it pairs.</div>
+  <!-- v3.5.29 THE SIMPLE CONNECT: when the extension prints through
+       ANOTHER PC's hub (the center), the options page shows ONLY the
+       extension's OWN related settings - its printer choice and its
+       own history ON THAT HUB - instead of jumping into the console. -->
+  <div id="ownPanel" style="display:none">
+    <div class="st" id="ownHubLine" style="margin:10px 20px 0"></div>
+    <div style="font-size:11.5px;color:var(--muted);margin:10px 20px 0;font-weight:700">MY PRINTER ON THIS HUB <small style="font-weight:400">(the extension's own choice - remembered per hub)</small></div>
+    <div class="row" style="display:flex">
+      <select id="ownPrinter" style="flex:1;font:12px Consolas,monospace;padding:8px 10px;border:1px solid var(--line);border-radius:8px;color:var(--ink);background:#fff"><option value="">hub default printer</option></select>
+      <button id="ownPrinterSave">Use</button>
+    </div>
+    <div style="font-size:11.5px;color:var(--muted);margin:10px 20px 0;font-weight:700">MY PRINT HISTORY ON THIS HUB <a href="#" id="ownHistClear" style="font-weight:400;margin-left:6px">clear</a></div>
+    <div id="ownHist" style="max-height:140px;overflow:auto;font-size:11.5px;color:var(--muted);margin:6px 20px 0"></div>
+    <div class="row" style="display:flex">
+      <button id="ownConsole" style="flex:1">Open this hub's console</button>
+      <button id="ownLocal" style="flex:1;background:#64748b;border-color:#64748b">Use this PC's hub</button>
+    </div>
+  </div>
   <footer>
     <span>100% local &#183; no cloud. AdvPrint by Bit Dream IT - Innovative Healthcare Solutions.</span>
   </footer>

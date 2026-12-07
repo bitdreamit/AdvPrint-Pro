@@ -13,6 +13,21 @@ Web page ──► Chrome extension ──► AdvPrint Pro hub (localhost:9235) 
 
 ---
 
+## What's new in v3.5.29 (THE SIMPLE CONNECT - one address + one token + one Connect)
+
+- **Connect to the center PC in ONE step.** Extension > Setup: type
+  the center PC's address (`http://192.168.1.102:9235`), paste the
+  hub token, press Connect. The mode picks itself from the address
+  and the hub answers with its own name - the pill goes green, or
+  the popup tells you the exact reason (wrong token / firewall).
+- **The hub shows the list.** Console > Fleet > Connections (the
+  first card on EVERY hub) lists every extension + PC paired with
+  this hub - ONLINE chips + Remove.
+- **The extension's own options view.** When it prints through the
+  center hub, its Options page shows its own printer choice and its
+  own history on that hub - nothing else.
+- Details: RELEASE-NOTES-v3.5.29.md.
+
 ## What's new in v3.5.28 (THE SETUP PANEL + per-hub printer memory + FLEET PREMIUM & SECURE)
 
 - **The Setup panel in the popup.** The status pill's Setup toggle

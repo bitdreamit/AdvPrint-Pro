@@ -1888,9 +1888,52 @@ chrome.runtime.onMessage.addListener((msg, sender, reply) => {
             _localProbe = { t: 0, up: null };   // re-probe immediately
             const c2 = await loadCfg();
             const act2 = await activeHub(c2);
+            /* v3.5.29 THE SIMPLE CONNECT: the REAL handshake - ONE
+             * call tells the user exactly what happened (connected +
+             * the hub's own name) or the precise reason it did not
+             * (wrong token vs firewall vs hub down). The hub lists
+             * this extension in its Connections card the moment the
+             * pair lands. Local mode pairs best-effort: a not-yet-
+             * started local hub never blocks the switch. */
+            let hubName = "", hubVer = "", defP = "";
+            try {
+              const pr = await fetch(act2.url + "/connect/pair", {
+                method: "POST",
+                headers: { "Content-Type": "application/json",
+                           "X-AdvPrint-Token":
+                             String(act2.token || "") },
+                body: JSON.stringify({
+                  ext_id: chrome.runtime.id,
+                  name: "Chrome extension",
+                  version: "3.5.29" })
+              });
+              const d = await pr.json().catch(() => ({}));
+              if (pr.ok && d && d.ok) {
+                hubName = String(d.hub_name || "");
+                hubVer = String(d.hub_version || "");
+                defP = String(d.default_printer || "");
+              } else if (mode === "center") {
+                reply({ ok: false, error: (d && d.error) ||
+                  (pr.status === 401
+                    ? "wrong pairing token - copy the hub token"
+                      + " from that PC's console (the Token chip"
+                      + " in the top bar)"
+                    : "HTTP " + pr.status) });
+                break;
+              }
+            } catch (e) {
+              if (mode === "center") {
+                reply({ ok: false, error: "cannot reach " + act2.url
+                  + " - check the IP:port and the Windows firewall"
+                  + " on that PC (allow inbound TCP 9235)" });
+                break;
+              }
+            }
             reply({ ok: true, mode: act2.mode,
                     active_url: act2.url,
-                    active_is_center: act2.isCenter });
+                    active_is_center: act2.isCenter,
+                    hub_name: hubName, hub_version: hubVer,
+                    default_printer: defP });
           } catch (e) {
             reply({ ok: false, error: (e && e.message) || String(e) });
           }

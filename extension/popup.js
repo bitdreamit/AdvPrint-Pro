@@ -60,7 +60,7 @@ function hubKeyOf(url) {
   }
 }
 
-/* ---------- v3.5.28 THE SETUP PANEL ----------
+/* ---------- v3.5.29 THE SIMPLE CONNECT ----------
  * The status pill's Setup link shows/hides the hub panel:
  *   - "This PC hub"   -> hubMode=auto (this PC's hub; when it is down
  *     and a center is configured, printing flows to the center);
@@ -97,10 +97,12 @@ function prefillSetup() {
     document.querySelector('input[name="hubSrc"][value="local"]')
       .checked = !center;
     const inp = $("hubUrlInp");
+    /* v3.5.29 THE SIMPLE CONNECT: the address field is ALWAYS
+     * editable - the mode is picked FOR the user from what is
+     * typed, nobody has to understand the two modes first. */
     inp.value = center ? String(c.centerUrl || "") : "";
-    inp.disabled = !center;
-    inp.placeholder = center ? "http://192.168.1.102:9235"
-                             : "this PC's hub (auto)";
+    inp.placeholder = "http://127.0.0.1:9235 (this PC) or"
+                    + " http://192.168.1.102:9235 (center PC)";
   }).catch(() => {});
 }
 
@@ -111,12 +113,10 @@ $("setup").addEventListener("click", (e) => {
 
 document.querySelectorAll('input[name="hubSrc"]').forEach((r) => {
   r.addEventListener("change", () => {
-    const center = setupSrc() === "center";
     const inp = $("hubUrlInp");
-    inp.disabled = !center;
-    inp.placeholder = center ? "http://192.168.1.102:9235"
-                             : "this PC's hub (auto)";
-    if (center) inp.focus();
+    inp.placeholder = setupSrc() === "center"
+      ? "http://192.168.1.102:9235"
+      : "http://127.0.0.1:9235";
   });
 });
 
@@ -144,14 +144,20 @@ $("bConnectHub").addEventListener("click", async () => {
     if (r && r.ok) {
       _activeIsCenter = !!r.active_is_center;
       _activeHubKey = hubKeyOf(r.active_url || v);
-      msg(AdvPrintI18n.t("popSetupOkCenter") + " - " +
-          v.replace(/^https?:\/\//, ""), "info");
+      /* v3.5.29 THE SIMPLE CONNECT: the hub's OWN answer names it -
+       * the user sees WHICH hub answered and that printing is live */
+      msg("Connected" + (r.hub_name ? " - " + r.hub_name : "")
+          + (r.hub_version ? " (hub v" + r.hub_version + ")" : "")
+          + " - printing through " + v.replace(/^https?:\/\//, ""),
+          "ok");
       setSetupOpen(false);            // auto-hide on success (the demo way)
       refresh();
       loadPrinters();
     } else {
       inp.classList.add("bad");
-      msg(AdvPrintI18n.t("popSetupFail"), "err");
+      /* v3.5.29: the EXACT reason - wrong token vs firewall vs down */
+      msg((r && r.error) ? r.error
+                         : AdvPrintI18n.t("popSetupFail"), "err");
     }
     return;
   }
@@ -177,7 +183,24 @@ $("hubUrlInp").addEventListener("keydown", (e) => {
 $("hubTokInp").addEventListener("keydown", (e) => {
   if (e.key === "Enter") $("bConnectHub").click();
 });
-$("hubUrlInp").addEventListener("input", () => $("hubUrlInp").classList.remove("bad"));
+$("hubUrlInp").addEventListener("input", () => {
+  $("hubUrlInp").classList.remove("bad");
+  /* v3.5.29 THE SIMPLE CONNECT: the radio picks ITSELF from the
+   * typed address - loopback = this PC's hub, anything else =
+   * another PC's hub (the center). No mode knowledge needed. */
+  const v = $("hubUrlInp").value.trim();
+  if (!v) return;
+  let host = "";
+  try {
+    const u = new URL(/^https?:\/\//i.test(v) ? v : "http://" + v);
+    host = u.hostname;
+  } catch (_) { host = ""; }
+  const isLoopback = /^(localhost|127\.|0\.0\.0\.0|::1|\[::1\]|\[::\])$/i
+    .test(host);
+  const pick = document.querySelector('input[name="hubSrc"][value="'
+    + (isLoopback ? "local" : "center") + '"]');
+  if (pick) pick.checked = true;
+});
 
 /* v3.5.28: restore the remembered open state (the panel the user
  * left open last time opens again - storage-backed, not localStorage,

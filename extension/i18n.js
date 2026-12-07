@@ -1,4 +1,4 @@
-/* AdvPrint Pro v3.5.28 - UI language: English + Bangla (বাংলা).
+/* AdvPrint Pro v3.5.29 - UI language: English + Bangla (বাংলা).
  * Used by the popup, the options page and the notifications (the popup
  * is BACK in v3.2.5 with its branding-only footer; the toolbar icon
  * opens the popup, exactly like before v3.2.2).
@@ -62,7 +62,7 @@
       popSetupConnect: "Connect",
       popSetupUrlPh: "http://192.168.1.102:9235",
       popSetupTokPh: "token - only for the other PC's hub",
-      popSetupHint: "This PC hub = the AdvPrint hub installed here (falls back to the center when it is down). Center / other PC = print through ANOTHER PC's hub - paste its address (get it from that PC's console, Fleet tab).",
+      popSetupHint: "SIMPLE CONNECT: type the hub's address - this PC http://127.0.0.1:9235, center PC http://192.168.1.102:9235 - add the hub token, press Connect. The mode picks itself and the hub lists this extension in its Connections card.",
       popSetupBad: "That does not look like a hub address - use http://192.168.1.102:9235 (the other PC's ip:port)",
       popSetupConnecting: "Connecting...",
       popSetupOkCenter: "Connected - printing through the other PC's hub",
@@ -120,7 +120,7 @@
       optTypeGlob: "Glob (* wildcard)",
       optTypeRegex: "Regex",
       // about / branding
-      brandLine: "Version 3.5.28 - AdvPrint Pro (Advanced Printer) by Bit Dream IT - Innovative Healthcare Solutions - MIT license - 100% local - no cloud, no tracking."
+      brandLine: "Version 3.5.29 - AdvPrint Pro (Advanced Printer) by Bit Dream IT - Innovative Healthcare Solutions - MIT license - 100% local - no cloud, no tracking."
     },
     bn: {
       appName: "AdvPrint Pro",
@@ -170,7 +170,7 @@
       popSetupConnect: "সংযোগ",
       popSetupUrlPh: "http://192.168.1.102:9235",
       popSetupTokPh: "টোকেন - শুধু অন্য পিসির হাবের জন্য",
-      popSetupHint: "এই পিসির হাব = এই পিসিতে ইনস্টল করা AdvPrint হাব (বন্ধ থাকলে সেন্টারে যায়)। সেন্টার / অন্য পিসি = অন্য পিসির হাব দিয়ে প্রিন্ট - সেই পিসির ঠিকানা দিন (সেই পিসির কনসোলের Fleet ট্যাবে পাবেন)।",
+      popSetupHint: "সিম্পল কানেক্ট: হাবের ঠিকানা লিখুন - এই পিসি http://127.0.0.1:9235, সেন্টার পিসি http://192.168.1.102:9235 - হাব টোকেন দিন, Connect চাপুন। মোড নিজে থেকেই ঠিক হয় এবং হাবের Connections তালিকায় এক্সটেনশনটি চলে আসবে।",
       popSetupBad: "ঠিকানাটা হাবের মতো দেখাচ্ছে না - লিখুন http://192.168.1.102:9235 (অন্য পিসির ip:port)",
       popSetupConnecting: "সংযোগ হচ্ছে...",
       popSetupOkCenter: "সংযোগ হয়েছে - অন্য পিসির হাব দিয়ে প্রিন্ট হবে",
@@ -224,7 +224,7 @@
       optRulesType: "ধরন",
       optTypeGlob: "Glob (* ওয়াইল্ডকার্ড)",
       optTypeRegex: "Regex",
-      brandLine: "সংস্করণ 3.5.28 - AdvPrint Pro (Advanced Printer) by Bit Dream IT - Innovative Healthcare Solutions - MIT লাইসেন্স - ১০০% লোকাল - কোনো ক্লাউড নেই, কোনো ট্র্যাকিং নেই।"
+      brandLine: "সংস্করণ 3.5.29 - AdvPrint Pro (Advanced Printer) by Bit Dream IT - Innovative Healthcare Solutions - MIT লাইসেন্স - ১০০% লোকাল - কোনো ক্লাউড নেই, কোনো ট্র্যাকিং নেই।"
     }
   };
 

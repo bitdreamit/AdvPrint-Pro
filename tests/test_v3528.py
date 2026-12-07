@@ -75,14 +75,14 @@ def ext(rel):
 # 1. the version bump surface (3.5.28)
 # ============================================================
 def test_v3528_version_txt():
-    assert V == "3.5.28"
+    assert V == "3.5.29"
 
 
 def test_v3528_twins_carry_3528_and_are_identical():
     a = io.open(os.path.join(HUB_DIR, "advprint.py"), encoding="utf-8").read()
     b = io.open(os.path.join(UNIX_HUB, "advprint.py"), encoding="utf-8").read()
-    assert 'VERSION = "3.5.28"' in a
-    assert 'VERSION = "3.5.28"' in b
+    assert 'VERSION = "3.5.29"' in a
+    assert 'VERSION = "3.5.29"' in b
     assert a == b, "the twins drifted - copy unix -> windows again"
 
 
@@ -90,7 +90,7 @@ def test_v3528_version_name_head():
     t = adv()
     i = t.index("VERSION_NAME = (")
     head = t[i:i + 160]
-    assert "v3.5.28 (THE SETUP PANEL" in head
+    assert "v3.5.29 (THE SIMPLE CONNECT" in head
     # the historic CARRIED-FROM chain still closes the string
     assert "CARRIED FROM v3.5.26 UNCHANGED" in t[i:i + 4200]
 
@@ -98,13 +98,13 @@ def test_v3528_version_name_head():
 def test_v3528_installers_carry_3528():
     nsi = io.open(os.path.join(ROOT, "installer", "setup.nsi"),
                   encoding="utf-8").read()
-    assert "3.5.28" in nsi and "3.5.27" not in nsi
+    assert "3.5.29" in nsi and "3.5.28" not in nsi
     ctrl = io.open(os.path.join(ROOT, "installer", "deb", "DEBIAN",
                                 "control"), encoding="utf-8").read()
-    assert "3.5.28" in ctrl and "3.5.27" not in ctrl
+    assert "3.5.29" in ctrl and "3.5.28" not in ctrl
     man = io.open(os.path.join(EXT, "manifest.json"),
                   encoding="utf-8").read()
-    assert '"version": "3.5.28"' in man and "3.5.27" not in man
+    assert '"version": "3.5.29"' in man and "3.5.28" not in man
 
 
 def test_v3528_build_all_has_step_25():
@@ -130,7 +130,7 @@ def test_v3528_popup_has_the_setup_panel():
     assert 'id="bConnectHub"' in html
     assert "This PC hub" in html and "Center / other PC" in html
     # the version badge carries 3.5.28
-    assert 'id="ver">v3.5.28<' in html
+    assert 'id="ver">v3.5.29<' in html
 
 
 def test_v3528_popup_logic_wires_the_panel():

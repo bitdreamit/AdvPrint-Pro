@@ -1,6 +1,44 @@
 # Changelog - AdvPrint Pro (Advanced Printer)
 by Bit Dream IT - Innovative Healthcare Solutions
 
+## v3.5.29 - THE SIMPLE CONNECT - ONE ADDRESS + ONE TOKEN + ONE CONNECT (2026-12-07)
+
+The owner: "no install hub only chrome extention center pc ip:port
+and token add click connect but not connect it centerbub is too
+complecacted give mescreen shoot and update documentatoion docs also.
+connect extention hit center hub then center hub show list then
+connect alow simple process and fast connect need now fleet is very
+complected no one can connect now. update simlesimply and profetional
+and easy and extention when connect other it option gose ui access
+own related".
+
+- THE SIMPLE CONNECT endpoints: POST `/connect/pair` + GET
+  `/connect/status` work on EVERY hub role (standalone included).
+  The extension sends its id + name + version with the hub token;
+  the hub answers with its name / version / default printer and
+  lists the extension in its registry. The TOKEN IS THE APPROVAL -
+  no role switch, no join link, no PENDING friction on the simple
+  path. Wrong token = 401 with the exact fix in plain words.
+- THE CONNECTIONS CARD (Console > Fleet, first card, every role):
+  the extensions + PCs paired with THIS hub - ONLINE chips, Remove,
+  Approve when pending - plus the one-paragraph how-to. The old
+  full-column table stays for the central role as Fleet detail.
+- THE POPUP: the setup panel is now SIMPLE CONNECT - the mode picks
+  itself from the typed address (loopback = this PC's hub, anything
+  else = the center) and Connect does the REAL handshake: the pill
+  goes green with the hub's own name, or the popup shows the exact
+  reason (wrong token / cannot reach + the TCP 9235 firewall hint).
+- THE EXTENSION'S OWN OPTIONS VIEW: when printing through ANOTHER
+  PC's hub the options page shows ONLY the extension's own related
+  settings - its printer choice + its own history on THAT hub -
+  instead of dragging the user into the full console.
+- Carried unchanged: the whole 3.5.28 THE SETUP PANEL + FLEET
+  PREMIUM & SECURE, the 3.5.27 THE FLEET, the 3.5.26 THE ONE
+  PRINTER IP, the 3.5.25 ZIP delivery and every older feature.
+
+CARRIED UNCHANGED: the 3.5.28 THE SETUP PANEL release and the full
+history below.
+
 ## v3.5.28 - THE SETUP PANEL + THE ONE CHOICE PER HUB + FLEET PREMIUM & SECURE (2026-12-06)
 
 The owner: "every thing existing 3.5.27 same need extra topup same

@@ -4,6 +4,23 @@ Base URL: `http://127.0.0.1:9235` (default)
 Auth: header `X-AdvPrint-Token: <token>` (fresh installs: a private random token - read it with `python advprint.py token`; legacy `X-PrintHub-Token` header accepted), or `?token=` query on GET navigation, or `"token"` JSON field.
 All responses are JSON with an `"ok"` field. The API is CORS-open; `Access-Control-Allow-Private-Network` is answered only to origins on the `allowed_origins` list (v2.9.1).
 
+**v3.5.29 - THE SIMPLE CONNECT:** new POST `/connect/pair`
+(`{ext_id, name, version}` + the hub token via the
+`X-AdvPrint-Token` header or the body - answers
+`{ok, approved:true, hub_name, hub_version, hub_url, role,
+default_printer, printers_count, central}` and registers the
+extension in the node registry; 401 with a plain-words fix when the
+token is wrong) and GET `/connect/status` (the same answer, for the
+popup's fast refresh); `/fleet/nodes` answers on EVERY role now (the
+central-only gate is gone - a standalone hub lists the extensions +
+PCs paired with IT). The EXTENSION gains: the popup's mode radio
+picks itself from the typed address, `hubConnect` performs the real
+pair handshake and answers `hub_name` / `hub_version` /
+`default_printer` (+ the exact error), and the options page shows
+the extension's OWN panel (its per-hub printer choice via
+`advPrinterMem` + its `extHistory` slice) when it prints through
+another PC's hub.
+
 **v3.5.28 - FLEET PREMIUM + SECURE:** new `fleet_approve` /
 `fleet_node_limit` / `fleet_history_days` / `fleet_join_nonce` config
 keys (POST `/config`, validated); POST `/fleet/approve`
