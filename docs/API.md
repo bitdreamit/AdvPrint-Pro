@@ -683,3 +683,43 @@ GK420d","note":"rule matched - ..."}`; when none matches:
 `rules_mirror` entries now keep their `type` field
 (`"glob" | "regex" | "contains"`; default `glob`).
 See `docs/PRINT-RULES-RECIPES.md` for the full URL recipes guide.
+
+### GET /api/local-token (v3.5.31)
+
+Read THIS PC's own hub token without opening config.json - loopback
+only. On the hub PC:
+
+    curl http://127.0.0.1:9235/api/local-token
+
+Answers:
+
+    {"ok": true, "token": "...", "token_fp": "1a2b3c4d",
+     "config_file": "C:\\Users\\me\\AppData\\Local\\AdvPrintPro\\config.json",
+     "dashboard": "http://127.0.0.1:9235/dashboard?token=...",
+     "version": "3.5.33"}
+
+- `token` - the CURRENT hub token (the one the extension's Options
+  page needs).
+- `token_fp` - `sha256(token)`, first 8 hex - the ONE identity shown
+  by `/health`, every 401 hint, the second-instance boot guard,
+  `token` / `doctor` and the extension. The same 8 chars on both
+  sides = the same token.
+- Any request NOT from 127.0.0.1 answers `403` with
+  `loopback only - run this on the hub PC` - the token never leaves
+  the hub PC through this endpoint.
+- No hub token is required for this call (the call IS the token
+  reader); it is loopback-restricted instead.
+
+### /health - `token_fp` + `hub_fw` (v3.5.31 / v3.5.32)
+
+`GET /health` (no token needed) additionally carries:
+
+- `token_fp` - the fingerprint above, so any surface can verify it
+  talks to the hub it thinks it talks to.
+- `config_file` - the ONE config.json this hub reads.
+- `hub_fw` - v3.5.32 THE LAN FIX: the Windows inbound TCP rule state
+  for the hub port (`true` = other devices can connect, `false` =
+  Windows Firewall BLOCKS them - the console LAN tab shows the
+  one-click UAC fix, `FIX-FIREWALL.bat` re-adds the rule offline;
+  `null` off-Windows).
+- `hub_mdns_fw` - the mDNS UDP 5353 rule state (name resolution).

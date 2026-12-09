@@ -25,8 +25,10 @@
 #   4. SELF-HEALS the 9 Windows install scripts from copies embedded
 #      in this file, so antivirus quarantine of a .ps1/.bat/.vbs can
 #      never break the build,
-#   5. if staged files vanish DURING makensis (on-access scanner),
-#      diagnoses it, prints the Defender exclusion fix and retries.
+#   5. if staged files vanish DURING makensis (on-access scanner -
+#      'no files found' OR 'failed opening file'), diagnoses it,
+#      re-heals (incl. the tree-root FIX-FIREWALL.bat), prints the
+#      Defender exclusion fix and retries.
 #   6. WIPES dist/ + installer/stage with a lock-aware wipe(): old
 #      builds used rmtree(ignore_errors=True), which on Windows
 #      silently left stage/runtime behind when Defender / the search
@@ -364,7 +366,7 @@
 #      POST /fleet/approve, the Premium card. (5) FLEET SECURE -
 #      fleet_join_nonce + POST /fleet/rotate-join, the heartbeat
 #      rate limit, GET /fleet/audit + the fleet_audit table.
-#  26. v3.5.29 THE SIMPLE CONNECT (the owner: "no install hub
+#  26. v3.5.31 THE SIMPLE CONNECT (the owner: "no install hub
 #      only chrome extention center pc ip:port and token add click
 #      connect but not connect it centerbub is too complecacted
 #      give mescreen shoot and update documentatoion docs also.
@@ -386,23 +388,23 @@
 #      green with the hub's name or the exact reason (wrong token
 #      / firewall TCP 9235). (4) THE EXTENSION'S OWN OPTIONS VIEW
 #      on a center hub: its own printer choice + its own history.
-#  27. v3.5.30 THE STEADY STATUS (the owner: "the extention
-#      show offline when the hub is printing fine, wrong token
-#      must say wrong token not offline, give the peers a simple
-#      rest and move the data folder out of the tool folder").
-#      (1) THE STEADY STATUS ENGINE (the extension): the background
-#      owns the hub state - offline only after 3 failed /health
-#      probes in a row (30 s state alarm), a short fail streak
-#      answers the LAST GOOD snapshot, a wrong token answers
-#      Wrong token and is NEVER offline, one successful print
-#      flips straight back to online, the pill names the hub.
-#      (2) THE LAN PEERS REST: GET/POST /api/peers +
-#      /api/peers/remove + the console Peer PCs card manager +
-#      the #peer= one-click hand-off bar. (3) THE DATA FOLDER
-#      MOVE: %LOCALAPPDATA%\AdvPrintPro / ~/.advprint-pro with
-#      _migrate_legacy() (the old ~/.advprint folder copied once).
-#      (4) THE PRINTTO BACKEND: ShellExecuteW printto when
-#      SumatraPDF is missing.
+#  27. v3.5.32 THE REAL HUB BACK II (the owner: "your 3.5.31
+#      full bug and incomple - build it from the 3.5.30 source zip
+#      then update it 3.5.32"). (1) THE FULL SOURCE ZIP AGAIN:
+#      extension-signing/advprint-printer.pem + the extension
+#      content scripts (api/hook/relay) + i18n.js + managed.json
+#      ship in the release source zip, so this build-all's
+#      REQUIRED_TREE_FILES check passes and the Setup EXE builds
+#      (the missing signing key is why no hub could be built or
+#      run from the 3.5.31 zip). (2) EVERYTHING 3.5.30 RETURNS:
+#      THE DATA FOLDER MOVE (%LOCALAPPDATA%\AdvPrintPro /
+#      ~/.advprint-pro + _migrate_legacy()), THE PRINTTO BACKEND
+#      (ShellExecuteW printto), THE LAN PEERS REST (GET/POST
+#      /api/peers + /api/peers/remove) + the Peer PCs card
+#      manager + the #peer= hand-off. (3) CARRIED FROM 3.5.31:
+#      ONE CONFIG FILE + TOKEN FINGERPRINT + GET /api/local-token
+#      + /connect OPTION A FIRST; the embedded console and
+#      extension zip re-embedded at v3.5.32.
 import argparse
 import base64
 import filecmp
@@ -423,7 +425,7 @@ EXPECTED_EXT_ID = "likldbkamojokkfdlcjibiljpgbbnohc"
 # every repo file the NSIS stage is built from - an incomplete tree
 # must fail HERE, with the full list, not inside makensis
 REQUIRED_TREE_FILES = [
-    "VERSION.txt", "README.md", "LICENSE",
+    "VERSION.txt", "README.md", "LICENSE", "FIX-FIREWALL.bat",
     "extension/manifest.json",
     "extension-signing/advprint-printer.pem",
     "tool/unix/hub/advprint.py",
@@ -479,8 +481,10 @@ STAGE_INSTALL_FILES = (
     "FIX-MY-NETWORK-DHCP.bat",
 )
 
-# base64 of the 9 install scripts, captured from this repo -
-# the build restores any of them that an antivirus removes
+# base64 of the 9 install scripts + the tree-root FIX-FIREWALL.bat,
+# captured from this repo - the build restores any of them that an
+# antivirus removes (a firewall-editing .bat is the scanners'
+# favourite quarantine target)
 EMBEDDED_INSTALL_FILES = {
     "FIX-MY-NETWORK-DHCP.bat":
         "QGVjaG8gb2ZmDQpzZXRsb2NhbA0KdGl0bGUgQWR2UHJpbnQgUHJvIC0gRml4IE15IE5ldHdvcmsgKHJlc3RvcmUgREhDUCkNCg0KZWNobyA9PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PQ0KZWNobyAgIEFkdlByaW50IFBybyAtIEZJWCBNWSBORVRXT1JLIChyZXN0b3JlIERIQ1ApDQplY2hvICAgYnkgQml0IERyZWFtIElUIC0gSW5ub3ZhdGl2ZSBIZWFsdGhjYXJlIFNvbHV0aW9ucw0KZWNobyA9PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PQ0KZWNoby4NCmVjaG8gVGhpcyBPTkUtY2xpY2sgdG9vbCBwdXRzIGV2ZXJ5IG5ldHdvcmsgYWRhcHRlciBiYWNrIHRvOg0KZWNobyAgIC0gIk9idGFpbiBhbiBJUCBhZGRyZXNzIGF1dG9tYXRpY2FsbHkiIChESENQKQ0KZWNobyAgIC0gIk9idGFpbiBETlMgc2VydmVyIGFkZHJlc3MgYXV0b21hdGljYWxseSINCmVjaG8uDQplY2hvIEl0IGRvZXMgZXhhY3RseSB0aGUgbWFudWFsIHJlc2V0IGZyb20gQ29udHJvbCBQYW5lbA0KZWNobyAoTmV0d29yayBDb25uZWN0aW9ucyAtIFdpLUZpIC0gUHJvcGVydGllcyAtIElQdjQpLCBpbiBvbmUNCmVjaG8gZG91YmxlLWNsaWNrLiBJdCBjaGFuZ2VzIE5PVEhJTkcgZWxzZSwgYW5kIGl0IE5FVkVSIHJ1bnMgYnkNCmVjaG8gaXRzZWxmIC0gaXQgd29ya3Mgb25seSB3aGVuIFlPVSBzdGFydCBpdC4gQWR2UHJpbnQgUHJvIGRvZXMNCmVjaG8gbm90IGFuZCBuZXZlciBkaWQgY2hhbmdlIHlvdXIgV2luZG93cyBJUCBzZXR0aW5nczsgdGhpcyB0b29sDQplY2hvIG9ubHkgcmVwYWlycyB0aGUgYWRhcHRlciBzZXR0aW5nIGJ5IGhhbmQsIG9uY2UsIGF0IHlvdXIgYXNrLg0KZWNoby4NCg0KbmV0IHNlc3Npb24gPm51bCAyPiYxDQppZiAlZXJyb3JsZXZlbCUgbmVxIDAgKA0KICAgIGVjaG8gUmVxdWVzdGluZyBBZG1pbmlzdHJhdG9yIHJpZ2h0cyAtIHBsZWFzZSBhY2NlcHQgdGhlDQogICAgZWNobyBXaW5kb3dzIHByb21wdCB0aGF0IGFwcGVhcnMuLi4NCiAgICBwb3dlcnNoZWxsIC1Ob1Byb2ZpbGUgLUNvbW1hbmQgIlN0YXJ0LVByb2Nlc3MgLUZpbGVQYXRoICclfmYwJyAtVmVyYiBSdW5BcyINCiAgICBleGl0IC9iDQopDQoNCmVjaG8gV29ya2luZyAtIHJlc3RvcmluZyBESENQIG9uIGV2ZXJ5IGFkYXB0ZXIuLi4NCmVjaG8uDQpwb3dlcnNoZWxsIC1Ob1Byb2ZpbGUgLUV4ZWN1dGlvblBvbGljeSBCeXBhc3MgLUNvbW1hbmQgIiRFcnJvckFjdGlvblByZWZlcmVuY2U9J0NvbnRpbnVlJzsgR2V0LU5ldEFkYXB0ZXIgfCBTb3J0LU9iamVjdCBTdGF0dXMgLURlc2NlbmRpbmcgfCBGb3JFYWNoLU9iamVjdCB7ICRuID0gJF8uTmFtZTsgV3JpdGUtSG9zdCAoJyAgLSAnICsgJG4gKyAnIDogJykgLU5vTmV3bGluZTsgJGEgPSBuZXRzaCBpbnRlcmZhY2UgaXAgc2V0IGFkZHJlc3MgbmFtZT1cIiRuXCIgc291cmNlPWRoY3AgMj4mMTsgJGQgPSBuZXRzaCBpbnRlcmZhY2UgaXAgc2V0IGRuc3NlcnZlcnMgbmFtZT1cIiRuXCIgc291cmNlPWRoY3AgMj4mMTsgV3JpdGUtSG9zdCAnREhDUCByZXN0b3JlZCcgfSINCmVjaG8uDQplY2hvIERvbmUuIFdpbmRvd3Mgbm93IGFza3MgdGhlIHJvdXRlciBmb3IgYSBmcmVzaCBJUCArIEROUy4NCmVjaG8gVGhhdCB0YWtlcyBhIGZldyBzZWNvbmRzLiBJZiBXaS1GaSBkaWQgbm90IHJlY29ubmVjdCBieQ0KZWNobyBpdHNlbGYsIGNsaWNrIHRoZSBXaS1GaSBpY29uIGFuZCBjb25uZWN0IG9uY2UgLSB0aGUNCmVjaG8gcGFzc3dvcmQgaXMgc2F2ZWQuDQplY2hvLg0KZWNobyBJZiB0aGUgaW50ZXJuZXQgaXMgc3RpbGwgbWlzc2luZyBhZnRlciB0aGlzLCByZXN0YXJ0IHRoZQ0KZWNobyBQQyBvbmNlIG1vcmUuDQplY2hvLg0KcGF1c2UNCmV4aXQgL2IgMA0K",
@@ -966,6 +970,47 @@ EMBEDDED_INSTALL_FILES = {
         "cmludFBybyAtRm9yY2UKU3RvcC1Qcm9jZXNzIC1OYW1lIFByaW50SHViUHJvIC1Gb3JjZQpT"
         "dGFydC1TbGVlcCAtTWlsbGlzZWNvbmRzIDcwMAoKV3JpdGUtSG9zdCAiICBodWIgc3RvcHBl"
         "ZCAtIGZpbGVzIGFyZSBmcmVlIG5vdy4iCmV4aXQgMAo=",
+    # the tree-root FIX-FIREWALL.bat (the LAN firewall fix) - restored
+    # by ensure_firewall_bat() to the TREE ROOT, not to install/
+    "FIX-FIREWALL.bat":
+        "QGVjaG8gb2ZmDQpSRU0gPT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09"
+        "PT09PT09PT09PT09PT09PT09PT09DQpSRU0gIEFkdlByaW50IFBybyB2My41LjMzIC0gRklY"
+        "LUZJUkVXQUxMLmJhdA0KUkVNICBPbmUgZG91YmxlLWNsaWNrIGZpeGVzOiAib3RoZXIgUENz"
+        "IC8gcGhvbmVzIGNhbm5vdCBvcGVuDQpSRU0gIGh0dHA6Ly88dGhpcy1QQy1pcD46OTIzNS91"
+        "aSBvciAvc2VuZCAtIG9ubHkgdGhpcyBQQyB3b3JrcyIuDQpSRU0NClJFTSAgQWRkcyB0aGUg"
+        "aW5ib3VuZCBhbGxvdyBydWxlcyBXaW5kb3dzIEZpcmV3YWxsIG5lZWRzOg0KUkVNICAgIC0g"
+        "VENQIDkyMzUgOiB0aGUgaHViICgvdWkgY29uc29sZSwgL3NlbmQgcG9ydGFsLCBleHRlbnNp"
+        "b24sDQpSRU0gICAgICAgICAgICAgICAgIElQUCBwcmludGVyLCAvYXBpKSAtIGFuc3dlcnMg"
+        "b24gdGhpcyBQQydzIExBTiBJUA0KUkVNICAgIC0gVURQIDUzNTMgOiBtRE5TICh0aGUgYWR2"
+        "cHJpbnQubG9jYWwgbmFtZSBvdGhlciBkZXZpY2VzDQpSRU0gICAgICAgICAgICAgICAgIHJl"
+        "c29sdmUpDQpSRU0NClJFTSAgSWYgeW91IGNoYW5nZWQgdGhlIGh1YiBwb3J0IGluIGNvbmZp"
+        "Zy5qc29uIChkZWZhdWx0IDkyMzUpLA0KUkVNICBlZGl0IEJPVEggbG9jYWxwb3J0PTkyMzUg"
+        "bGluZXMgYmVsb3cgZmlyc3QuDQpSRU0NClJFTSAgSE9XIFRPIFVTRTogZG91YmxlLWNsaWNr"
+        "IHRoaXMgZmlsZSAtIFdpbmRvd3MgYXNrcyBmb3IgYWRtaW4NClJFTSAgcmlnaHRzICh0aGUg"
+        "VUFDIHByb21wdCksIHByZXNzIFlFUy4gV2hlbiBpdCBzYXlzIE9LLCBvdGhlcg0KUkVNICBk"
+        "ZXZpY2VzIGNhbiBjb25uZWN0IHJpZ2h0IGF3YXkgLSBubyBodWIgcmVzdGFydCBuZWVkZWQu"
+        "DQpSRU0gPT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09"
+        "PT09PT09PT09PT09DQp0aXRsZSBBZHZQcmludCBQcm8gLSBmaXJld2FsbCBmaXgNCm5ldCBz"
+        "ZXNzaW9uID5udWwgMj4mMQ0KaWYgJWVycm9ybGV2ZWwlIG5lcSAwICgNCiAgICBlY2hvIFJl"
+        "cXVlc3RpbmcgYWRtaW5pc3RyYXRvciByaWdodHMgLSBwcmVzcyBZRVMgb24gdGhlIFVBQyBw"
+        "cm9tcHQuLi4NCiAgICBwb3dlcnNoZWxsIC1Ob1Byb2ZpbGUgLUNvbW1hbmQgIlN0YXJ0LVBy"
+        "b2Nlc3MgLUZpbGVQYXRoICclfmYwJyAtVmVyYiBSdW5BcyINCiAgICBleGl0IC9iDQopDQpl"
+        "Y2hvLg0KZWNobyBBZGRpbmcgdGhlIEFkdlByaW50IFBybyBpbmJvdW5kIGZpcmV3YWxsIHJ1"
+        "bGVzLi4uDQpuZXRzaCBhZHZmaXJld2FsbCBmaXJld2FsbCBkZWxldGUtcnVsZSBuYW1lPSJB"
+        "ZHZQcmludCBQcm8iIGRpcj1pbiA+bnVsIDI+JjENCm5ldHNoIGFkdmZpcmV3YWxsIGZpcmV3"
+        "YWxsIGFkZCBydWxlIG5hbWU9IkFkdlByaW50IFBybyIgZGlyPWluIGFjdGlvbj1hbGxvdyBw"
+        "cm90b2NvbD1UQ1AgbG9jYWxwb3J0PTkyMzUNCm5ldHNoIGFkdmZpcmV3YWxsIGZpcmV3YWxs"
+        "IGRlbGV0ZS1ydWxlIG5hbWU9IkFkdlByaW50IFBybyBtRE5TIiBkaXI9aW4gPm51bCAyPiYx"
+        "DQpuZXRzaCBhZHZmaXJld2FsbCBmaXJld2FsbCBhZGQgcnVsZSBuYW1lPSJBZHZQcmludCBQ"
+        "cm8gbUROUyIgZGlyPWluIGFjdGlvbj1hbGxvdyBwcm90b2NvbD1VRFAgbG9jYWxwb3J0PTUz"
+        "NTMNCmVjaG8uDQplY2hvIERPTkUuIE90aGVyIFBDcyAvIHBob25lcyBjYW4gcmVhY2ggdGhp"
+        "cyBodWIgbm93LCBmb3IgZXhhbXBsZToNCmVjaG8gICAgIGh0dHA6Ly9ePFRISVMtUEMtSVBe"
+        "Pjo5MjM1L3VpDQplY2hvIFRoZSBodWIgVVJMIHdpdGggdGhlIHRva2VuIGlzIGluIHRoZSBj"
+        "b25zb2xlIExBTiB0YWINClJFTSAob3BlbiB0aGUgY29uc29sZSBvbiB0aGlzIFBDOiBodHRw"
+        "Oi8vMTI3LjAuMC4xOjkyMzUvdWkpLg0KZWNoby4NCmVjaG8gSWYgeW91IGNoYW5nZWQgdGhl"
+        "IGh1YiBwb3J0IGluIGNvbmZpZy5qc29uLCBlZGl0IGxvY2FscG9ydD05MjM1DQplY2hvIGlu"
+        "IHRoaXMgZmlsZSB0byB0aGUgc2FtZSBwb3J0IGFuZCBydW4gaXQgYWdhaW4uDQplY2hvLg0K"
+        "cGF1c2UNCg==",
 }
 
 
@@ -1059,9 +1104,34 @@ def restore_embedded(name):
     return True
 
 
+def ensure_firewall_bat():
+    """Restore the tree-root FIX-FIREWALL.bat if a scanner removed it.
+
+    The one .bat that EDITS FIREWALL RULES is the #1 antivirus
+    quarantine target - the v3.5.33 Windows build case: Python
+    verified the file inside the '43/43 paths verified' preflight,
+    an on-access scanner hid/locked it for makensis a moment later
+    ('File: failed opening file ...FIX-FIREWALL.bat'). Self-heals
+    from the copy embedded in this file. Returns True when present."""
+    p = rel("FIX-FIREWALL.bat")
+    if os.path.exists(p):
+        return True
+    b64 = EMBEDDED_INSTALL_FILES.get("FIX-FIREWALL.bat")
+    if not b64:
+        return False
+    with open(p, "wb") as f:
+        f.write(base64.b64decode(b64))
+    print("   [!] FIX-FIREWALL.bat was MISSING from the tree root - "
+          "restored from")
+    print("       the copy embedded inside build-all.py (antivirus")
+    print("       quarantine of firewall .bat files is the usual cause)")
+    return True
+
+
 def check_tree():
     """Fail LOUDLY on an incomplete source tree (v3.5.5 guard),
     self-healing the install scripts from the embedded copies first."""
+    ensure_firewall_bat()      # tree-root .bat - the #1 AV target
     missing = [f for f in REQUIRED_TREE_FILES if not os.path.exists(rel(*f.split("/")))]
     if missing:
         rest = []
@@ -1558,6 +1628,7 @@ def main():
             print("   (dpkg-deb not present - skipped the optional lint check)")
 
     # ---------- 5) NSIS Setup EXE ----------
+    h_stable = None                  # verified hash of the fresh Setup EXE
     mk, env = find_makensis()
     exe = os.path.join(DIST, "AdvPrint-Pro-Setup-%s.exe" % V)
     if args.skip_exe:
@@ -1565,6 +1636,7 @@ def main():
     elif mk:
         print("-- NSIS Setup EXE (%s)" % mk)
         run_makensis(mk, exe, env)
+        h_stable = verify_built_exe(exe, V)
     else:
         print("!! makensis NOT found - stage/ is ready; install NSIS 3.x and")
         print("   re-run, or run:  cd installer && makensis setup.nsi")
@@ -1586,6 +1658,23 @@ def main():
     with open(os.path.join(DIST, "SHA256SUMS-%s.txt" % V), "w", newline="\n") as f:
         f.write("\n".join(lines) + "\n")
 
+    # second tripwire (v3.5.33): the fresh installer must STILL match
+    # the hash verified right after the build - a scanner can rewrite /
+    # truncate it at rest, and the owner would only discover it later
+    # as 'NSIS Error: Installer integrity check has failed'.
+    if os.path.exists(exe) and h_stable:
+        now = hashlib_file(exe)
+        if now != h_stable:
+            die("the Setup EXE no longer matches the hash verified "
+                "seconds ago:\n  was: %s\n  now: %s\n"
+                "An on-access scanner (antivirus real-time protection) "
+                "is tampering with the freshly built installer on this "
+                "PC.\nOne-time fix in an ADMIN PowerShell:\n"
+                '       Add-MpPreference -ExclusionPath "%s"\n'
+                "then delete dist\\ and rebuild - and verify the exe "
+                "against dist\\SHA256SUMS-%s.txt before running or "
+                "copying it." % (h_stable, now, ROOT, V))
+
     print("== DONE - artifacts in dist/ ==")
     for name in sorted(os.listdir(DIST)):
         p = os.path.join(DIST, name)
@@ -1600,6 +1689,55 @@ def hashlib_file(path):
         for chunk in iter(lambda: f.read(1 << 20), b""):
             h.update(chunk)
     return h.hexdigest()
+
+
+def verify_built_exe(exe, V):
+    """Integrity tripwire for the FRESHLY BUILT Setup EXE (v3.5.33).
+
+    The owner hit 'NSIS Error: Installer integrity check has failed'
+    when launching a Setup EXE that makensis had just reported as
+    built. That dialog = the .exe bytes on disk differ from what the
+    compiler wrote - on this PC an on-access scanner (Windows Defender
+    real-time protection / a 3rd-party antivirus) went for the fresh
+    unsigned installer right after the build, the same way it went
+    for FIX-FIREWALL.bat earlier. Defense:
+      1. hash the exe immediately after makensis,
+      2. wait, hash again - a CHANGE between the two reads = live
+         tampering, fail loud with the exclusion fix,
+      3. return the stable hash so the SHA256SUMS step can re-check
+         it at exit (catches tampering that strikes later).
+    Returns the stable sha256 hex, or None if no exe was built."""
+    if not os.path.exists(exe):
+        return None
+
+    def snap():
+        return os.path.getsize(exe), hashlib_file(exe)
+
+    size1, h1 = snap()
+    time.sleep(4)
+    if not os.path.exists(exe):
+        die("the built Setup EXE was REMOVED from dist/ seconds after "
+            "the build:\n  %s\nAn antivirus quarantined it. One-time "
+            "fix in an ADMIN PowerShell:\n"
+            '       Add-MpPreference -ExclusionPath "%s"\n'
+            "then rebuild." % (exe, ROOT))
+    size2, h2 = snap()
+    print("   setup exe: %d bytes | sha256 %s" % (size2, h2))
+    if (size1, h1) != (size2, h2):
+        die("the built Setup EXE CHANGED ON DISK within seconds:\n"
+            "  t0: %d bytes  %s\n  t4: %d bytes  %s\n"
+            "An on-access scanner (Windows Defender real-time "
+            "protection / antivirus) is rewriting or truncating the\n"
+            "fresh installer - this is what later pops up as\n"
+            "  NSIS Error: Installer integrity check has failed\n"
+            "One-time fix in an ADMIN PowerShell:\n"
+            '       Add-MpPreference -ExclusionPath "%s"\n'
+            "then delete dist\\ and rebuild. Verify the exe against "
+            "dist\\SHA256SUMS-%s.txt\nbefore running or copying it."
+            % (size1, h1, size2, h2, ROOT, V))
+    print("   integrity tripwire: exe stable after build (bytes "
+          "verified twice)")
+    return h2
 
 
 def find_makensis():
@@ -1733,6 +1871,7 @@ def run_makensis(mk, exe, extra_env):
 
     def restage():
         print("   re-staging from the source tree / embedded copies...")
+        ensure_firewall_bat()
         stage_install_scripts(rel("installer", "stage"))
         still = nsi_missing_refs()
         if still:
@@ -1740,6 +1879,7 @@ def run_makensis(mk, exe, extra_env):
                 "  %s\nAdd the antivirus exclusion shown above, restore the\n"
                 "full source zip, and run build.cmd again." % "\n  ".join(still))
 
+    ensure_firewall_bat()      # heal the AV magnet right before staging
     abs_nsi, refs, missing = _makensis_abs_script(rel("installer"))
     if missing:
         die("setup.nsi needs %d file(s) that do not exist:\n  %s\n"
@@ -1755,13 +1895,28 @@ def run_makensis(mk, exe, extra_env):
         r = attempt("setup-abs.nsi")
         if r.returncode == 0 and os.path.exists(exe):
             return
-        nofiles = "no files found" in (r.stdout or "") + (r.stderr or "")
+        out = (r.stdout or "") + (r.stderr or "")
+        # BOTH scanner signatures force the self-heal retry:
+        #   - 'no files found'      (wildcard / dir staging)
+        #   - 'failed opening file' (one ABSOLUTE file - the v3.5.33
+        #     FIX-FIREWALL.bat case: Python verified the path inside
+        #     the '43/43 paths verified' preflight, then an on-access
+        #     scanner hid/locked it for makensis a moment later)
+        nofiles = "no files found" in out or "failed opening file" in out
         gone = vanish_report()
         if not gone and not nofiles:
             die("makensis failed - read the compiler message above")
         if not gone:
-            print("   'no files found' but every file is back NOW - an")
-            print("   on-access scanner hid it only for a moment.")
+            print("   the compiler could not read a file that Python "
+                  "verified %d/%d" % (refs, refs))
+            print("   moments ago, and every file is back NOW - an")
+            print("   on-access scanner (Windows Defender real-time")
+            print("   protection) or a transient lock hid it for a moment.")
+            print("   Re-healing + one retry...")
+            print("   To stop this permanently, run ONCE in an ADMIN")
+            print("   PowerShell:")
+            print('     Add-MpPreference -ExclusionPath "%s"' % ROOT)
+        time.sleep(3)              # let the scanner release the handle
         restage()
         r = attempt("setup-abs.nsi")
         if r.returncode == 0 and os.path.exists(exe):

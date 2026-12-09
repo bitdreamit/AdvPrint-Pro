@@ -5,5 +5,3 @@ __pycache__/
 node_modules/
 installer/stage/
 dist/deb-build/
-*.pem
-extension-signing/

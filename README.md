@@ -13,23 +13,73 @@ Web page ──► Chrome extension ──► AdvPrint Pro hub (localhost:9235) 
 
 ---
 
-## What's new in v3.5.30 (THE STEADY STATUS - the honest pill, THE LAN PEERS, the moved data folder)
+## What's new in v3.5.33 (THE COMPLETE BASE - the working 3.5.25 tree + every later feature - the signing key ships again)
 
-- **No more false "Hub offline".** The extension's BACKGROUND owns the
-  hub state: offline only after 3 failed probes in a row, a wrong
-  token shows Wrong token (never offline), one successful print flips
-  straight back to online, and the pill names the hub
-  (AI-Lab (192.168.1.100:9235)).
-- **The LAN PEERS REST.** GET/POST `/api/peers` + POST
-  `/api/peers/remove` manage the fixed peer registry; the console
-  Peer PCs card adds/removes peers for real and a `#peer=` link opens
-  the one-click Add bar.
-- **The data folder moved out of the tool folder.**
-  %LOCALAPPDATA%\AdvPrintPro (Windows) / ~/.advprint-pro (Unix); the
-  old folder is copied once automatically - tokens and history kept.
-- **Printing without SumatraPDF.** The hub falls back to the Windows
-  shell "printto" verb (silent, to the chosen printer).
-- Details: RELEASE-NOTES-v3.5.30.md.
+- **The signing key ships in the zip again.** `extension-signing/advprint-printer.pem`
+  (byte-identical to the key every release since 3.5.25 signed the
+  CRX with) is back in the release source zip, and the `.gitignore`
+  lines (`*.pem`, `extension-signing/`) that let an export silently
+  drop it are gone - so the `REQUIRED_TREE_FILES` preflight passes
+  and `AdvPrint-Pro-Setup-3.5.33.exe` builds. (The 3.5.32 zip shipped
+  without the key, which is exactly why the build stopped at
+  "MISSING 1 file(s): extension-signing/advprint-printer.pem" and the
+  installation failed.)
+- **The complete base you asked for.** The tree is the WORKING
+  v3.5.25 product line, complete, with EVERY later-version feature
+  stacked on top and nothing dropped: ONE UI console (17 tabs), LAN
+  sharing + the mDNS domain, IPP 631 + RAW 9100 + fast print, fleet
+  peers + /api/peers, rules, ONE CONFIG FILE + TOKEN FINGERPRINT,
+  /api/local-token, /connect OPTION A, the printto backend, the
+  data-folder migration, run_hub.bat/.sh + FIX-FIREWALL.bat.
+- **The LAN fix stays factory-ON.** `share_lan: true` + the one-time
+  marker migration upgrades older configs, the LAN listener binds
+  EVERY interface (IPv4 + IPv6) right after the loopback one, and
+  other phones / PCs open `/send` and `/ui` with the token from any
+  LAN address. `/health` carries `hub_fw` (the inbound TCP rule
+  state), the console LAN card shows a readable blocked note with a
+  one-click "Allow hub port in firewall (UAC)" button, the boot log
+  prints the LAN URLs other devices use plus a FIREWALL warning,
+  `python advprint.py doctor` reports LAN sharing + the firewall
+  rule, and `FIX-FIREWALL.bat` adds the TCP 9235 + UDP 5353 inbound
+  rules in one double-click.
+- **Everything from 3.5.32 / 3.5.31 stays:** the data-folder move
+  (`%LOCALAPPDATA%\AdvPrintPro` on Windows / `~/.advprint-pro` on
+  Unix), the printto backend (silent printing without SumatraPDF),
+  the LAN PEERS REST (`GET/POST /api/peers` +
+  `POST /api/peers/remove` + the Peer PCs card + the `#peer=`
+  hand-off), ONE CONFIG FILE + token fingerprint (`sha256[:8]` in
+  `/health`, every 401 hint, the second-instance boot guard,
+  `token` / `doctor`), `GET /api/local-token` (loopback only) and
+  /connect OPTION A first (extension-only connect + copy-token
+  button).
+- Details: RELEASE-NOTES-v3.5.33.md.
+
+## What's new in v3.5.31 (ONE CONFIG FILE + TOKEN FINGERPRINT - the real hub back)
+
+- **The real hub is back.** The experimental slim rebuild that broke
+  running hubs is gone from the tree: `tool/*/hub/advprint.py` is the
+  complete working 3.5.29 engine again (THE ONE UI console, LAN
+  sharing + IPP + RAW + mDNS, fleet + rules + queue + service + tray,
+  the extension with content scripts), with the 3.5.31 fixes on top.
+- **ONE CONFIG FILE.** If an older release, the pre-2.6 brand or a
+  service/console start context left a SECOND config.json on the PC
+  (each carrying its own token), the first 3.5.31 boot finds every
+  copy, keeps ONE canonical config and adopts the NEWEST copy's token
+  when it disagrees - once, loudly logged. `python advprint.py doctor`
+  lists every candidate with its fingerprint from now on.
+- **TOKEN FINGERPRINT everywhere.** `/health` answers `token_fp` (8
+  hex chars) + `config_file`; every 401 hint shows the fingerprint you
+  SENT vs the fingerprint this HUB uses; a second hub start prints
+  whether the already-running hub uses the SAME token and which config
+  files both sides read. Same 8 chars on both sides = same token.
+- **`GET /api/local-token` (loopback only).** The hub PC can always
+  read its own token + fingerprint + a ready dashboard link:
+  `curl http://127.0.0.1:9235/api/local-token`.
+- **/connect OPTION A first.** The invite page now leads with the
+  extension-only path (install ONLY the extension on the visiting PC,
+  no hub install, one-click copy-token button) and keeps the full
+  peer-hub install as Option B.
+- Details: RELEASE-NOTES-v3.5.31.md.
 
 ## What's new in v3.5.29 (THE SIMPLE CONNECT - one address + one token + one Connect)
 

@@ -968,7 +968,7 @@ html[data-frame="flush"] .window{max-width:none;border-radius:0;border:none;box-
             <div class="stat g"><div class="d">7d 17 ok / 1 fail</div><div class="v">94.7%</div><div class="l">Success Rate</div></div>
             <div class="stat w"><div class="d">live</div><div class="v">4</div><div class="l">In Queue</div></div>
             <div class="stat r"><div class="d">1 offline</div><div class="v">3/4</div><div class="l">Printers Ready</div></div>
-            <div class="stat"><div class="d">hub</div><div class="v">v3.5.30</div><div class="l">Version</div></div>
+            <div class="stat"><div class="d">hub</div><div class="v">v3.5.33</div><div class="l">Version</div></div>
           </div>
 
           <!-- v3.2.3: the Quick-actions card is GONE - all six of its
@@ -1463,6 +1463,7 @@ html[data-frame="flush"] .window{max-width:none;border-radius:0;border:none;box-
               <div class="frow" style="margin-bottom:6px"><span class="mono" style="font-size:12px;color:var(--blue-deep);font-weight:700">http://10.26.94.206:9235 · 4 per-printer IPP queues announced (mDNS)</span></div>
               <div class="note" style="margin-bottom:0">After enabling: <b>restart the hub</b> (tray &#8594; Exit, start AdvPrint Pro again) and allow the port once:<br>
                 <span class="mono" style="font-size:10.5px">netsh advfirewall firewall add rule name="AdvPrint Pro" dir=in action=allow protocol=TCP localport=9235</span></div>
+              <div class="note" id="hubTcpFwNote" style="display:none;margin-top:8px"><b>Windows Firewall is BLOCKING the hub port (TCP inbound)</b> &#8212; other PCs / phones cannot connect even though the hub listens. <button class="btn small blue" id="hubTcpFwFix">Allow hub port in firewall (UAC)</button> <span style="font-size:10.5px;color:var(--muted)">or run FIX-FIREWALL.bat from the install folder</span></div>
               <div class="h3sec">Other PCs (peers)</div>
               <div class="tbl-wrap"><table class="tbl" style="font-size:11.5px">
                 <tr><th>PC (hub URL)</th><th>Status</th><th>Version</th><th style="width:160px"></th></tr>
@@ -1546,7 +1547,7 @@ https://reports.example.com/*</textarea>
             <div class="right"><button class="btn" id="fleetHistRefresh">&#8635; Refresh</button><button class="btn" data-docs="d-lan" title="Open the full guide at this tab's own section">&#128218; Docs</button></div>
           </div>
 
-          <!-- v3.5.30 THE SIMPLE CONNECT: the hub shows WHO is
+          <!-- v3.5.31 THE SIMPLE CONNECT: the hub shows WHO is
                connected - extensions + PCs paired with THIS hub (the
                token IS the approval, so a pair appears here instantly
                on EVERY role, standalone included) -->
@@ -1941,7 +1942,7 @@ https://reports.example.com/*</textarea>
               </div>
               <div class="frow" style="margin-bottom:8px">
                 <button class="btn small" style="background:#16a34a;border-color:#16a34a;color:#fff;font-weight:700">Download extension ZIP</button>
-                <span class="mono" style="font-size:11px;color:var(--blue-deep)">AdvPrint-Pro-Extension-v3.5.30.zip</span>
+                <span class="mono" style="font-size:11px;color:var(--blue-deep)">AdvPrint-Pro-Extension-v3.5.33.zip</span>
                 <span style="flex:1"></span>
                 <span style="font-size:10.5px;color:var(--muted)">served by this hub &mdash; works from ANY PC on the LAN</span>
               </div>
@@ -3193,6 +3194,14 @@ function renderLanRows(){
     if (dInp && document.activeElement !== dInp && dInp.value !== domLive)
       dInp.value = domLive;
   }
+  /* v3.5.32 THE LAN FIX: the inbound TCP hub-port firewall state
+     (/health -> hub_fw, Windows only) shows a readable blocked note
+     with the one-click UAC fix right on the LAN sharing card while
+     the rule is missing - other devices otherwise just time out
+     with no hint why. */
+  var tcpFwNote = $("hubTcpFwNote");
+  if (tcpFwNote) tcpFwNote.style.display =
+    (window._lastHealth && window._lastHealth.hub_fw === false) ? "" : "none";
   /* v3.2.9 BUG 3 + v3.3.0 BUG 2: every hub interface IP as a copyable
      chip - IPv4 AND IPv6 now - plus the static "LAN PC hub URL" input
      follows this device's URL too */
@@ -3570,7 +3579,7 @@ function renderFleet(){
     nc.textContent = ((_fleetNodes || []).length + " connected"
       + (pendN ? " \u00b7 " + pendN + " pending" : ""));
   }
-  /* v3.5.30 THE SIMPLE CONNECT: the Connections card (every role) */
+  /* v3.5.31 THE SIMPLE CONNECT: the Connections card (every role) */
   var cc = document.getElementById("connCount");
   if (cc) cc.textContent = ((_fleetNodes || []).length + " connected");
   var ct = document.getElementById("connTbl");
@@ -3614,7 +3623,7 @@ function renderFleet(){
   if (pn) pn.style.display =
     ((_fleetNodes || []).some(function(n){ return !n.approved; }))
       ? "" : "none";
-  /* central: the nodes table (v3.5.30: + State column - PENDING PC
+  /* central: the nodes table (v3.5.31: + State column - PENDING PC
    * gets Approve / Deny buttons right in the row) */
   var tb = document.getElementById("fleetNodesTbl");
   if (tb) {
@@ -3658,7 +3667,7 @@ function renderFleet(){
       tb.appendChild(tr);
     }
   }
-  /* v3.5.30 PREMIUM + SECURE: the controls + the audit trail */
+  /* v3.5.31 PREMIUM + SECURE: the controls + the audit trail */
   var apSw = document.getElementById("fleetApprove");
   if (apSw) apSw.classList.toggle("on",
     cfgCache.fleet_approve === true);
@@ -3756,7 +3765,7 @@ function renderFleet(){
       fc.textContent = on ? "ON" : "OFF";
       fc.className = on ? "cnt grn" : "cnt";
     } else {
-      /* v3.5.30: a standalone hub lists its own connections too */
+      /* v3.5.31: a standalone hub lists its own connections too */
       fc.textContent = ((_fleetNodes || []).length
                         ? String(_fleetNodes.length) : "");
       fc.className = "cnt";
@@ -3765,7 +3774,7 @@ function renderFleet(){
 }
 function loadFleetData(){
   var role = fleetRoleNow();
-  /* v3.5.30 THE SIMPLE CONNECT: /fleet/nodes answers on EVERY role
+  /* v3.5.31 THE SIMPLE CONNECT: /fleet/nodes answers on EVERY role
    * now - the Connections card lists the extensions + PCs paired
    * with THIS hub whether it is standalone, central or a node. */
   var p1 = api("/fleet/nodes")
@@ -3942,7 +3951,7 @@ function loadFleetData(){
       .then(function(){ toast("Node removed", "ok"); loadFleetData(); })
       .catch(function(e2){ toast(e2.message, "err"); });
   });
-  /* v3.5.30 FLEET PREMIUM: Approve / Deny a node right in the row -
+  /* v3.5.31 FLEET PREMIUM: Approve / Deny a node right in the row -
    * a PENDING node's history + printers go live on Approve; Deny
    * keeps the node visible (DENIED) but stops the merge again. */
   document.addEventListener("click", function(e){
@@ -3966,7 +3975,7 @@ function loadFleetData(){
       })
       .catch(function(e2){ toast(e2.message, "err"); });
   });
-  /* v3.5.30 FLEET SECURE: Rotate join link - every join link copied
+  /* v3.5.31 FLEET SECURE: Rotate join link - every join link copied
    * before this click dies instantly (/fleet/join 403s without the
    * new &nonce=). */
   var rot = document.getElementById("fleetRotateBtn");
@@ -3983,7 +3992,7 @@ function loadFleetData(){
         .catch(function(e){ toast(e.message, "err"); });
     };
   }
-  /* v3.5.30 FLEET PREMIUM: the approve switch + the two limits */
+  /* v3.5.31 FLEET PREMIUM: the approve switch + the two limits */
   var apSw2 = document.getElementById("fleetApprove");
   if (apSw2 && !apSw2.dataset.bound) {
     apSw2.dataset.bound = "1";
@@ -5532,7 +5541,7 @@ function renderExt(audit){
     rows.slice(0, 6).forEach(function(r2){
       var tr = tmpl.cloneNode(true), td = tr.querySelectorAll("td");
       td[0].innerHTML = "<b>" + esc(r2.who) + "</b>";
-      td[1].textContent = "v" + (BOOT.version || "3.5.30");
+      td[1].textContent = "v" + (BOOT.version || "3.5.33");
       td[2].textContent = r2.at ? r2.at.slice(11, 19) : "\u2014";
       td[3].innerHTML = '<span class="chip ok"><span class="d"></span>PAIRED</span>';
       tbl.appendChild(tr);
@@ -5554,7 +5563,7 @@ function renderExt(audit){
       m2.textContent = BASE + "/extension/updates.xml";
   });
   var crxChip = document.querySelector("#p-extension .frow .chip.ok");
-  if (crxChip) crxChip.innerHTML = '<span class="d"></span>CRX v' + (BOOT.version || "3.5.30") + " READY";
+  if (crxChip) crxChip.innerHTML = '<span class="d"></span>CRX v' + (BOOT.version || "3.5.33") + " READY";
   /* v3.2.8 STALE-CRX GUARD: ask the hub which package it really
    * serves (/extension/info is open, no token). Older than the hub
    * itself -> Chrome never updates -> browsers keep the old bugs.
@@ -5767,7 +5776,7 @@ async function renderUpdate(res){
    builder stays as the fallback when the guide cannot load.
    ============================================================ */
 function docsHtml(){
-  var v = esc(BOOT.version || "3.5.30");
+  var v = esc(BOOT.version || "3.5.33");
   var ip = esc(BOOT.lan_ip || location.hostname || "127.0.0.1");
   var port = esc(String(BOOT.port || location.port || "9235"));
   var base = "http://" + ip + ":" + port;
@@ -7613,7 +7622,5 @@ boot();
   });
   if (checkHash() && !location.hash.match(/tab=/)) showTab("lan");
   loadPeerList();
-})();
-</script>
 </body>
 </html>

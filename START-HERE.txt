@@ -1,17 +1,49 @@
-AdvPrint Pro (Advanced Printer) v3.5.30 - START HERE
+AdvPrint Pro (Advanced Printer) v3.5.33 - START HERE
 ====================================================
 by Bit Dream IT - Innovative Healthcare Solutions
 
-QUICK NOTE ON v3.5.30 - THE STEADY STATUS
-The popup no longer flips to "Hub offline" after one bad request: the
-BACKGROUND owns the hub state now (offline only after 3 failed probes
-in a row, Wrong token never says offline, one successful print flips
-straight back to online, the pill names the hub with its address).
-New: GET/POST /api/peers + /api/peers/remove (the console Peer PCs
-card manages peers for real), the data folder moved to
-%LOCALAPPDATA%\AdvPrintPro / ~/.advprint-pro (the old folder is
-copied once automatically) and printing works without SumatraPDF via
-the Windows "printto" shell verb.
+QUICK NOTE ON v3.5.33 - THE COMPLETE BASE + THE SIGNING KEY AGAIN
+Base: the WORKING v3.5.25 release tree, complete, with EVERY
+later-version feature stacked on top (ONE UI, LAN sharing + mDNS
+domain, IPP + RAW + fast print, fleet peers, ONE CONFIG FILE +
+TOKEN FINGERPRINT, /connect OPTION A, printto backend, the data
+folder move). The release zip carries the CRX signing key
+(extension-signing/advprint-printer.pem) again and the .gitignore
+lines that dropped it are gone - "python scripts\build-all.py"
+builds AdvPrint-Pro-Setup-3.5.33.exe. (The 3.5.32 zip shipped
+without the key, which is why the build stopped at "MISSING 1
+file(s): extension-signing/advprint-printer.pem" and the
+installation failed.)
+
+QUICK NOTE ON THE LAN FIX (stays ON)
+Other phones / PCs open http://<hub-ip>:9235/send and /ui with the
+token: LAN sharing is factory-ON (share_lan true) and a one-time
+marker migration turns it ON for configs saved by older releases
+(the console LAN tab switch still turns it off). The LAN listener
+binds EVERY interface (IPv4 + IPv6). On the hub PC run
+FIX-FIREWALL.bat once (UAC -> YES) so Windows Firewall allows the
+hub port inbound (TCP 9235 + UDP 5353) - then from any other
+device open the LAN tab URL - it works. /health carries hub_fw,
+the console LAN card shows a blocked note + one-click UAC fix,
+doctor reports both, and the boot log prints the LAN URLs other
+devices use.
+
+QUICK NOTE ON v3.5.31 - ONE CONFIG FILE + TOKEN FINGERPRINT
+THE REAL HUB BACK: the experimental slim rebuild that replaced the
+real product files is gone - this tree is the complete working 3.5.29
+product with the fixes below on top. If the hub "ran one time with
+token A and the next time with token B", a SECOND config.json existed
+on the PC (old brand folder, service start, ADVPRINT_DATA pin - every
+copy carries its own token). The first 3.5.31 boot finds every copy,
+keeps ONE canonical config and adopts the NEWEST copy's token when it
+disagrees (once, loudly logged; 'doctor' lists every candidate with
+its fingerprint). Every surface now shows the TOKEN FINGERPRINT
+(sha256, first 8 hex): /health, every 401 hint, the second-instance
+boot guard and 'token' / 'doctor' - the same 8 chars on both sides =
+the same token. New: GET /api/local-token (loopback only) hands the
+hub PC its own token + a ready dashboard link, and the /connect page
+leads with OPTION A - install ONLY the extension on the visiting PC,
+no hub install needed there.
 
 QUICK NOTE ON v3.5.29 - THE SIMPLE CONNECT
 Connect to a center PC in ONE step: extension > Setup > the center

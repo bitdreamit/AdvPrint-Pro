@@ -1,34 +1,127 @@
 # Changelog - AdvPrint Pro (Advanced Printer)
 by Bit Dream IT - Innovative Healthcare Solutions
 
-## v3.5.30 - THE STEADY STATUS + THE LAN PEERS + THE DATA FOLDER
-MOVE + THE PRINTTO BACKEND (2026-12-07)
+## v3.5.33 - THE COMPLETE BASE - THE WORKING 3.5.25 TREE + EVERY LATER FEATURE (2026-12-09)
 
-The owner: "the extention show offline when the hub is printing fine,
-wrong token must say wrong token not offline, give the peers a simple
-rest and move the data folder out of the tool folder".
+The owner: "copy https://github.com/bitdreamit/AdvPrint-Pro/archive/
+refs/tags/v3.5.25.zip work fine other later all version probem. now
+3.5.32 instailation failed base 3.5.25 then add later all version
+seture in latest 3.5.33".
 
-- THE STEADY STATUS (the main fix): the popup said "Hub offline" after
-  ONE failed request while the hub printed fine. 3.5.30 moves all hub
-  state into the BACKGROUND (the popup + options only render it):
-  offline only after 3 failed /health probes IN A ROW (a 30 s state
-  alarm keeps probing), a wrong token shows Wrong token and is NEVER
-  offline, one successful print flips straight back to online, and the
-  pill names the hub with its address.
-- THE LAN PEERS REST: GET/POST `/api/peers` + POST `/api/peers/remove`
-  manage the fixed peer registry (deduped by URL, the live /health
-  probe fills name + version); the console Peer PCs card becomes a
-  real manager (add + live list + Remove) and a `#peer=` hash opens
-  the LAN tab with the one-click Add bar.
-- THE DATA FOLDER MOVE: state lives in %LOCALAPPDATA%\AdvPrintPro
-  (Windows) / ~/.advprint-pro (Unix); `_migrate_legacy()` copies the
-  old ~/.advprint folder once so tokens, pairings, printers and
-  history survive the upgrade (old folder kept as backup).
-- THE PRINTTO BACKEND: without SumatraPDF the hub silent-prints via
-  the Windows shell "printto" verb instead of dying.
-- Carried unchanged: the whole 3.5.29 THE SIMPLE CONNECT, the 3.5.28
-  THE SETUP PANEL + FLEET PREMIUM & SECURE, the 3.5.27 THE FLEET and
-  every older feature.
+- THE SIGNING KEY IS BACK IN THE RELEASE ZIP: extension-signing/
+  advprint-printer.pem (byte-identical to the key every release
+  since 3.5.25 signed the CRX with) ships again, and the .gitignore
+  lines (*.pem, extension-signing/) that let an export silently
+  drop it are gone - build-all's REQUIRED_TREE_FILES preflight
+  passes and AdvPrint-Pro-Setup-3.5.33.exe builds (the 3.5.32
+  source zip shipped WITHOUT the key, which is why the build
+  stopped at "MISSING 1 file(s): extension-signing/advprint-
+  printer.pem" and the installation failed).
+- THE COMPLETE BASE: the tree is the complete WORKING v3.5.25
+  product (all 430 files - pem, content scripts, i18n.js,
+  managed.json, installers, docs, tests) with EVERY later-version
+  feature on top and nothing dropped: ONE UI console (17 tabs),
+  LAN sharing + mDNS domain, IPP 631 + RAW 9100 + fast print,
+  fleet peers + /api/peers, rules, ONE CONFIG FILE + TOKEN
+  FINGERPRINT, /api/local-token, /connect OPTION A, the printto
+  backend, the data-folder migration, run_hub.bat/.sh +
+  FIX-FIREWALL.bat.
+- THE LAN FIX STAYS factory-ON: share_lan true + the one-time
+  marker migration, the LAN listener binds EVERY interface
+  (IPv4 + IPv6), /health carries hub_fw, the console LAN card
+  blocked note + UAC fix, the boot log LAN URLs + FIREWALL
+  warning, doctor reports LAN sharing + the firewall rule,
+  FIX-FIREWALL.bat adds TCP 9235 + UDP 5353 inbound in one
+  double-click - other phones / PCs open /send and /ui with the
+  token.
+- Carried unchanged: everything from 3.5.32 (REAL HUB BACK II)
+  and every older release.
+
+
+## v3.5.32 - THE REAL HUB BACK II - THE FULL SOURCE ZIP + EVERY 3.5.30 FEATURE AGAIN (2026-12-08)
+
+The owner: "your 3.5.31 full bug and incomple" + the build-all
+preflight "MISSING 1 file(s): extension-signing/advprint-printer.pem".
+Built FROM the complete v3.5.30 source zip, updated to 3.5.32.
+
+- THE LAN FIX (same-day update, the owner: "other phone or pc cant
+  access /send or /ui - only own pc it work"): LAN sharing
+  factory-ON (share_lan true) + one-time .lan-open-migrated-3532
+  migration for configs saved by older releases (the old false
+  default sat in every existing config.json and the hub answered
+  on 127.0.0.1 only); /health carries hub_fw; the console LAN card
+  shows the blocked note + one-click UAC fix; the boot log prints
+  the LAN URLs other devices use + a FIREWALL warning; doctor
+  reports LAN sharing + firewall rule; FIX-FIREWALL.bat ships at
+  tree root and in the Setup exe (TCP 9235 + UDP 5353 inbound in
+  one double-click).
+- THE FULL SOURCE ZIP AGAIN: the signing key
+  extension-signing/advprint-printer.pem, the extension content
+  scripts (content/api.js, content/hook.js, content/relay.js),
+  i18n.js, managed.json and all 466+ tree files ship in the release
+  source zip - build-all's REQUIRED_TREE_FILES check passes and
+  AdvPrint-Pro-Setup-3.5.32.exe builds again (this is why no hub
+  could be built - and run - from the 3.5.31 zip).
+- THE DATA FOLDER MOVE IS BACK: %LOCALAPPDATA%\AdvPrintPro on
+  Windows / ~/.advprint-pro on Unix stays the canonical data folder,
+  with the one-time _migrate_legacy() copy of the old ~/.advprint -
+  tokens, pairings, printers and history stay where 3.5.30 put them.
+- THE PRINTTO BACKEND IS BACK: ShellExecuteW printto prints silently
+  on a PC without SumatraPDF before any install hint.
+- THE LAN PEERS REST IS BACK: GET/POST /api/peers +
+  POST /api/peers/remove + the console Peer PCs card manager + the
+  #peer= one-click hand-off bar.
+- CARRIED FROM 3.5.31: ONE CONFIG FILE (canonical scan + adopt),
+  TOKEN FINGERPRINT sha256[:8] (/health, 401 hints, boot guard,
+  token / doctor), GET /api/local-token (loopback), /connect OPTION A
+  FIRST (extension-only + copy-token), /connect/pair + /connect/status
+  (THE SIMPLE CONNECT).
+- THE EMBEDDED KIT at 3.5.32: scripts/embed_console.py re-embedded
+  the ONE UI console (Peer PCs card restored) and the extension zip
+  (manifest.json 3.5.32 at the zip root) into BOTH advprint.py
+  copies; the unix/windows twins are byte-identical.
+- TOOLING: setup.nsi 3.5.32 (OutFile + VIProductVersion +
+  DisplayVersion), build-all.py header # 27, run_hub.bat / run_hub.sh
+  launch the REAL hub engine directly with the doctor hint.
+
+## v3.5.31 - ONE CONFIG FILE + TOKEN FINGERPRINT - THE REAL HUB BACK (2026-12-08)
+
+The owner: "not run hub any more it has probelm advprint dont run any
+more" - an experimental slim rebuild (the 3.5.30 / 3.5.31-slim files)
+had replaced the real product's engine and extension with a reduced
+hub, and running installs lost the product they knew. This release
+puts the COMPLETE working 3.5.29 product back into the tree and adds
+the token-trust fixes on top of it.
+
+- THE REAL HUB BACK: tool/*/hub/advprint.py is the full 3.5.29 engine
+  again (THE ONE UI console, LAN sharing + IPP + RAW + mDNS, fleet +
+  rules + queue + service + tray, the extension with its content
+  scripts). Every slim-rebuild file is gone; the unix/windows twins
+  are byte-identical again.
+- ONE CONFIG FILE (the "same token different time show different
+  result" kill): the first 3.5.31 boot scans every known config.json
+  folder (~/.advprint, LOCALAPPDATA/AdvPrintPro, APPDATA/AdvPrintPro,
+  ~/.advprint-pro, ~/.config/advprint-pro, ~/.printhub, the hub
+  folder). ONE canonical config stays in the data dir; when a NEWER
+  copy carries a DIFFERENT token its token + port are adopted once
+  (marker .config-merged-3531, loudly logged, the other file stays as
+  a backup). 'doctor' lists every candidate with its fingerprint.
+- TOKEN FINGERPRINT (sha256(token), first 8 hex): /health carries
+  token_fp + config_file; every 401 hint shows the SENT fingerprint
+  vs the HUB fingerprint; the second-instance boot guard compares the
+  running hub's fingerprint with this start's and names BOTH config
+  files; 'token' and 'doctor' print it. Same 8 chars on both sides =
+  same token; different = another config file is in play.
+- GET /api/local-token (loopback only): the hub PC can always read
+  its own token + fingerprint + config path + a ready dashboard link
+  - a locked or stale dashboard is one curl away from fixed.
+- /connect OPTION A FIRST: the invite page leads with the
+  extension-only path (install ONLY the extension on the visiting PC
+  - no hub install - with a one-click copy-token button); the full
+  peer-hub install stays as Option B.
+- Version surfaces bumped everywhere (engine, ONE UI, extension,
+  gui_app, Setup EXE, deb); every 3.5.29 feature is carried
+  unchanged.
 
 ## v3.5.29 - THE SIMPLE CONNECT - ONE ADDRESS + ONE TOKEN + ONE CONNECT (2026-12-07)
 

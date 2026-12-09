@@ -60,7 +60,7 @@ function hubKeyOf(url) {
   }
 }
 
-/* ---------- v3.5.30 THE SIMPLE CONNECT ----------
+/* ---------- v3.5.31 THE SIMPLE CONNECT ----------
  * The status pill's Setup link shows/hides the hub panel:
  *   - "This PC hub"   -> hubMode=auto (this PC's hub; when it is down
  *     and a center is configured, printing flows to the center);
@@ -97,7 +97,7 @@ function prefillSetup() {
     document.querySelector('input[name="hubSrc"][value="local"]')
       .checked = !center;
     const inp = $("hubUrlInp");
-    /* v3.5.30 THE SIMPLE CONNECT: the address field is ALWAYS
+    /* v3.5.31 THE SIMPLE CONNECT: the address field is ALWAYS
      * editable - the mode is picked FOR the user from what is
      * typed, nobody has to understand the two modes first. */
     inp.value = center ? String(c.centerUrl || "") : "";
@@ -144,7 +144,7 @@ $("bConnectHub").addEventListener("click", async () => {
     if (r && r.ok) {
       _activeIsCenter = !!r.active_is_center;
       _activeHubKey = hubKeyOf(r.active_url || v);
-      /* v3.5.30 THE SIMPLE CONNECT: the hub's OWN answer names it -
+      /* v3.5.31 THE SIMPLE CONNECT: the hub's OWN answer names it -
        * the user sees WHICH hub answered and that printing is live */
       msg("Connected" + (r.hub_name ? " - " + r.hub_name : "")
           + (r.hub_version ? " (hub v" + r.hub_version + ")" : "")
@@ -155,7 +155,7 @@ $("bConnectHub").addEventListener("click", async () => {
       loadPrinters();
     } else {
       inp.classList.add("bad");
-      /* v3.5.30: the EXACT reason - wrong token vs firewall vs down */
+      /* v3.5.31: the EXACT reason - wrong token vs firewall vs down */
       msg((r && r.error) ? r.error
                          : AdvPrintI18n.t("popSetupFail"), "err");
     }
@@ -185,7 +185,7 @@ $("hubTokInp").addEventListener("keydown", (e) => {
 });
 $("hubUrlInp").addEventListener("input", () => {
   $("hubUrlInp").classList.remove("bad");
-  /* v3.5.30 THE SIMPLE CONNECT: the radio picks ITSELF from the
+  /* v3.5.31 THE SIMPLE CONNECT: the radio picks ITSELF from the
    * typed address - loopback = this PC's hub, anything else =
    * another PC's hub (the center). No mode knowledge needed. */
   const v = $("hubUrlInp").value.trim();
@@ -617,12 +617,9 @@ async function _refreshBody() {
     _activeIsCenter = !!st.active_is_center;
     _activeHubKey = hubKeyOf(st.active_url || "");
     $("dot").classList.add("on");
-    // v3.5.30: the hub is NAMED with its address - "AI-Lab (192.168.1.100:9235)"
-    $("stat").textContent = (st.hub_label
-      ? (st.lan_used ? `Printing via ${st.hub_label}`
-                     : `Connected - ${st.hub_label}`)
-      : (st.lan_used ? `Printing on LAN PC - hub v${st.version}`
-                     : `Connected - hub v${st.version} on ${st.os}`)) +
+    $("stat").textContent = (st.lan_used
+      ? `Printing on LAN PC - hub v${st.version}`
+      : `Connected - hub v${st.version} on ${st.os}`) +
       (_activeIsCenter ? AdvPrintI18n.t("popStatusCenter") : "");
     paused = !!st.paused;
     const qs = $("qstate");

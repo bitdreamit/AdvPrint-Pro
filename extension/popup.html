@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- AdvPrint Pro v3.5.30 - the toolbar popup (user-approved ONE design).
+<!-- AdvPrint Pro v3.5.31 - the toolbar popup (user-approved ONE design).
      Set the PRINTER (change-only), RELOAD the hub state, the SHARING
      switch (Share Receive Mode -> LAN) with a NETWORK/connection icon,
      a NETWORK state icon in the header (teal pulse = LAN sharing ON)
@@ -7,7 +7,7 @@
      the user actually changes the selection - opening/reloading the
      popup never re-runs it. Branding-only footer (100% local - no
      cloud); every advanced option lives in THE ONE UI console.
-     v3.5.30 THE SETUP PANEL: the status pill grows a Setup toggle that
+     v3.5.31 THE SETUP PANEL: the status pill grows a Setup toggle that
      shows/hides the hub panel - pick "This PC hub" or "Center / other
      PC hub" (address + token), Connect switches hubs in one click and
      the panel auto-hides on success. The open/closed state is
@@ -59,7 +59,7 @@
   #stat { flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
   .status a { color:var(--blue); text-decoration:none; font-weight:600; }
 
-  /* ---------- v3.5.30 THE SETUP PANEL ---------- */
+  /* ---------- v3.5.31 THE SETUP PANEL ---------- */
   .setup { margin:8px 14px 0; background:#fff; border:1px solid var(--line);
            border-radius:var(--r); padding:10px; box-shadow:0 3px 10px rgba(15,23,42,.06); }
   .setup[hidden] { display:none; }
@@ -201,7 +201,7 @@
   <header>
     <svg class="logo" viewBox="0 0 64 64" aria-label="AdvPrint Pro logo"><defs><linearGradient id="lgP" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2563eb"/><stop offset="1" stop-color="#1e3a8a"/></linearGradient></defs><rect x="1" y="1" width="62" height="62" rx="14" fill="url(#lgP)"/><path d="M14 52 L32 12 L50 52" fill="none" stroke="#fff" stroke-width="8.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M22 39.5 H42" stroke="#fff" stroke-width="8.5" stroke-linecap="round"/><rect x="24.5" y="43.5" width="15" height="13" rx="2" fill="#fff"/><rect x="27.5" y="47" width="9" height="1.9" rx="0.9" fill="#1d4ed8"/><rect x="27.5" y="51" width="6.5" height="1.9" rx="0.9" fill="#1d4ed8"/></svg>
     <div class="ttl"><h1>AdvPrint Pro</h1><div class="sub">Silent printing for healthcare</div></div>
-    <span class="ver" id="ver">v3.5.30</span>
+    <span class="ver" id="ver">v3.5.33</span>
     <span class="net" id="netIcon" title="Hub state - click to reload"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3a14.5 14.5 0 0 1 0 18a14.5 14.5 0 0 1 0-18z"/></svg></span>
   </header>
 
@@ -209,7 +209,7 @@
     <span class="dot" id="dot"></span><span id="stat">Connecting...</span><a href="#" id="setup" role="button" aria-expanded="false" aria-controls="setupPanel">Setup</a>
   </div>
 
-  <!-- v3.5.30 THE SIMPLE CONNECT - ONE address, ONE token, ONE
+  <!-- v3.5.31 THE SIMPLE CONNECT - ONE address, ONE token, ONE
        Connect button. The mode picks itself from the address
        (loopback = this PC's hub, anything else = the center / other
        PC's hub) and the Connect press does the REAL handshake: the

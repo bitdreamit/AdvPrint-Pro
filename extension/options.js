@@ -1,4 +1,4 @@
-/* AdvPrint Pro v3.5.30 - Options = BRANDING + THE HUB ADDRESS.
+/* AdvPrint Pro v3.5.33 - Options = BRANDING + THE HUB ADDRESS.
    Every other option lives inside the hub console (THE ONE UI).
    v3.5.28 THE FLEET: the hub ADDRESS is now a real setting here -
    default http://127.0.0.1:9235 (this PC's own hub); a PC with NO
@@ -37,7 +37,7 @@ async function tryOpen() {
       st.className = "st";
       const remote = base !== DEFAULT_HUB;
       if (remote) {
-        /* v3.5.30 THE SIMPLE CONNECT: printing through ANOTHER PC's
+        /* v3.5.31 THE SIMPLE CONNECT: printing through ANOTHER PC's
          * hub - the options page shows the extension's OWN related
          * settings (its printer + its history ON THAT HUB) instead
          * of dragging the user into the full console. */
@@ -72,7 +72,7 @@ function offline() {
     + " start AdvPrint Pro on that PC (system tray icon).";
 }
 
-/* v3.5.30 THE SIMPLE CONNECT: the extension's OWN panel - its
+/* v3.5.31 THE SIMPLE CONNECT: the extension's OWN panel - its
  * printer choice and its own history ON THE ACTIVE (center) hub.
  * Everything here is keyed by THIS extension + THIS hub; the hub's
  * global settings stay in the hub's own console. */
