@@ -1,8 +1,27 @@
-AdvPrint Pro (Advanced Printer) v3.5.33 - START HERE
+AdvPrint Pro (Advanced Printer) v3.5.34 - START HERE
 ====================================================
 by Bit Dream IT - Innovative Healthcare Solutions
 
-QUICK NOTE ON v3.5.33 - THE COMPLETE BASE + THE SIGNING KEY AGAIN
+QUICK NOTE ON v3.5.34 - THE CENTER STATUS FIX ("hub
+offline show but print work")
+The extension showed HUB OFFLINE in the popup while
+every job printed fine through the center hub: the
+status probe always asked 127.0.0.1:9235 (this PC's
+hub) instead of the hub the printing actually uses.
+What changed: the popup status follows the ACTIVE hub
+(this PC's hub OR the center), the offline banner
+names the CENTER hub with the fix on THAT PC (start
+AdvPrint Pro there + FIX-FIREWALL.bat on that PC), the
+Options page follows the active hub too (the hub
+address row is visible again, Use this hub runs the
+same pairing handshake as the popup, the center hub's
+console opens automatically), and the rules mirror /
+prefs sync / update checks follow the active hub.
+UPDATE BOTH SIDES: the hub zip here AND the extension
+on the child PCs (chrome://extensions > Load unpacked,
+or the ZIP way from the center hub's /extension page).
+
+QUICK NOTE ON v3.5.33 (CARRIED) - THE COMPLETE BASE + THE SIGNING KEY AGAIN
 Base: the WORKING v3.5.25 release tree, complete, with EVERY
 later-version feature stacked on top (ONE UI, LAN sharing + mDNS
 domain, IPP + RAW + fast print, fleet peers, ONE CONFIG FILE +
@@ -10,7 +29,7 @@ TOKEN FINGERPRINT, /connect OPTION A, printto backend, the data
 folder move). The release zip carries the CRX signing key
 (extension-signing/advprint-printer.pem) again and the .gitignore
 lines that dropped it are gone - "python scripts\build-all.py"
-builds AdvPrint-Pro-Setup-3.5.33.exe. (The 3.5.32 zip shipped
+builds AdvPrint-Pro-Setup-3.5.34.exe. (The 3.5.32 zip shipped
 without the key, which is why the build stopped at "MISSING 1
 file(s): extension-signing/advprint-printer.pem" and the
 installation failed.)

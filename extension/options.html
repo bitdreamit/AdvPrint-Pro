@@ -35,9 +35,9 @@ footer span{font-size:11.5px;color:var(--muted);display:block;text-align:center}
 </style>
 </head>
 <body>
-<div class="win" id="brand" title="Open the AdvPrint Pro console (http://127.0.0.1:9235/ui)">
+<div class="win" id="brand" title="Open the AdvPrint Pro console - the ACTIVE hub's console (this PC's hub or the center PC's hub)">
   <div class="bar">AdvPrint Pro — Printing Hub
-    <small>by Bit Dream IT — Innovative Healthcare Solutions · v3.5.33</small>
+    <small>by Bit Dream IT — Innovative Healthcare Solutions · v3.5.34</small>
   </div>
   <div class="logo">
     <div class="mark">&#128424;</div>
@@ -46,16 +46,17 @@ footer span{font-size:11.5px;color:var(--muted);display:block;text-align:center}
       <p>Every option lives in THE ONE UI console &#8212; this card opens it.</p>
     </div>
   </div>
-  <div class="st" id="st">100% local hub &#8212; opening the console &#8230;</div>
-  <div class="row" id="hubRow">
+  <div class="st" id="st">Connecting to the ACTIVE hub …</div>
+  <div class="row" id="hubRow" style="display:flex">
     <input id="hub" placeholder="hub address — this PC: http://127.0.0.1:9235 · center PC: http://192.168.1.102:9235" spellcheck="false">
     <button id="saveHub">Use this hub</button>
   </div>
+  <div class="hint" id="hubHint">The hub the extension prints through - THIS PC's hub (loopback address) or the CENTER PC's hub (its ip:port). The mode picks itself from the address; the token field below is only needed once.</div>
   <div class="row" id="tokRow">
     <input id="tok" placeholder="hub token (only needed once)" spellcheck="false">
     <button id="save">Save</button>
   </div>
-  <div class="hint" id="hintMain">Click this card to open the console. Keep the hub running (tray icon / AdvPrint Pro app).</div>
+  <div class="hint" id="hintMain">Click this card to open the console of the ACTIVE hub. Keep the hub running (tray icon / AdvPrint Pro app).</div>
   <div class="hint" id="hintFleet" style="display:none;color:#1e40af">v3.5.31 SIMPLE CONNECT: no AdvPrint hub on THIS PC? Type the <b>center PC's</b> address above (<b>http://192.168.1.102:9235</b>) + the hub token and this extension prints through the center hub — it appears in the center's Connections list the moment it pairs.</div>
   <!-- v3.5.31 THE SIMPLE CONNECT: when the extension prints through
        ANOTHER PC's hub (the center), the options page shows ONLY the

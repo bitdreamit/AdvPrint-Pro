@@ -1,6 +1,54 @@
 # Changelog - AdvPrint Pro (Advanced Printer)
 by Bit Dream IT - Innovative Healthcare Solutions
 
+## v3.5.34 - THE CENTER STATUS FIX (2026-12-09)
+
+The owner: "Hub offline - jobs are saved and will retry / Retry now /
+Power: Hub not reachable. Start it: python advprint.py serve - connect
+hub print from also print work but view it extention show hub offline,
+work but why show hub offline i think it show status off 127.0.0.1 but
+it connected enterpchub, also option not goes ceter pc view not goes,
+chrome extention diffrent pc connect bug exist".
+
+- THE ACTIVE-HUB STATUS: the popup said HUB OFFLINE while every job
+  printed fine through the CENTER hub, because the hubStatus probe
+  ALWAYS asked the SELF hub (127.0.0.1:9235) and, with Share Send off,
+  answered with that result alone - printing used the ACTIVE hub (the
+  self/center ladder) but the status did not. Now the status comes
+  from the SAME active hub the printing uses: a child PC printing
+  through the center shows "Connected - hub v... on ... (center hub)",
+  and when the center is down the banner + hint name the CENTER hub
+  and the fix on THAT PC (start AdvPrint Pro there + FIX-FIREWALL.bat
+  on that PC) instead of "start it: python advprint.py serve" (which
+  would start the wrong PC's hub).
+- THE OPTIONS PAGE FOLLOWS THE ACTIVE HUB ("option not goes ceter pc
+  view not goes"): the page probed ONLY hubUrl (127.0.0.1) and the hub
+  address row was display:none forever, so a child PC dead-ended on
+  "No answer from 127.0.0.1" with no way to even type the center
+  address. Now: the address row is ALWAYS visible, the page resolves
+  the ACTIVE hub (background hubState), "Use this hub" runs the SAME
+  pairing handshake as the popup Setup panel (loopback = This PC hub,
+  LAN address = the center + centerToken, exact firewall/token error
+  reasons), the token lands in the RIGHT field (token vs centerToken),
+  and when the center hub answers, its console opens in a new tab (the
+  same "Options opens the console" behaviour the local hub always
+  had) while the card keeps the extension's own settings.
+- THE CACHE + SYNC FIX: config changes written from OUTSIDE the
+  background (options page storage writes) now invalidate the
+  background config cache + the self/center probe cache instantly -
+  before, a hub switch could stay invisible to the print path until
+  the service worker was killed. The rules mirror, the ext_prefs sync
+  and the extension update check follow the ACTIVE hub too (a child
+  PC used to sync its rules into nothing and never saw hub-served
+  updates); token auto-heal + tokenDetect heal the ACTIVE hub's OWN
+  token field (token vs centerToken, loopback-guarded, so a healed
+  local token can never overwrite the center profile).
+- THE HUB-SERVED EXTENSION REBUILT: EXT_ZIP_B64 (the ZIP way child
+  PCs install from the center hub) and the signed CRX (same extension
+  ID likldbkamojokkfdlcjibiljpgbbnohc) now carry 3.5.34.
+- Carried unchanged: everything from 3.5.33 (THE COMPLETE BASE) and
+  every older release.
+
 ## v3.5.33 - THE COMPLETE BASE - THE WORKING 3.5.25 TREE + EVERY LATER FEATURE (2026-12-09)
 
 The owner: "copy https://github.com/bitdreamit/AdvPrint-Pro/archive/

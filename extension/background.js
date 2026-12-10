@@ -1,6 +1,9 @@
 /* ============================================================
  * AdvPrint Pro - background service worker (MV3)
- * Bridges web pages <-> local hub (http://127.0.0.1:9235).
+ * Bridges web pages <-> the ACTIVE hub - this PC's own hub
+ * (http://127.0.0.1:9235) OR the CENTER PC's hub (v3.5.34: the
+ * STATUS, rules sync and update checks all follow the same
+ * active-hub ladder the printing uses).
  * All printing is silent: the hub prints via the OS, never a dialog.
  * ============================================================ */
 
@@ -324,6 +327,23 @@ chrome.alarms.onAlarm.addListener((alarm) => {
  * releases the parked jobs the same way. */
 chrome.storage.onChanged.addListener((changes, area) => {
   if (area !== "local") return;
+  /* v3.5.34 CENTER FIX: invalidate the config cache the moment ANY
+   * routing-relevant key changes from OUTSIDE the background (the
+   * options page writes hubUrl / centerToken straight into storage).
+   * Before, loadCfg() kept the old config until the service worker
+   * was killed - a hub switch on the options page did not reach the
+   * print path / status probe, feeding the "different PC connect"
+   * reports. The self/center probe cache is dropped too, so the very
+   * next call re-resolves the ladder against the NEW config. */
+  const cfgKeys = ["token", "hubUrl", "hubUrlLan", "hubTokenLan",
+                   "hubMode", "centerUrl", "centerToken", "lanSend",
+                   "enabled", "rules", "apiSites"];
+  let cfgChanged = false;
+  for (const k of cfgKeys) { if (changes[k]) { cfgChanged = true; break; } }
+  if (cfgChanged) {
+    invalidateCfg();
+    _localProbe = { t: 0, up: null };
+  }
   if (changes.token || changes.hubUrl || changes.centerUrl ||
       changes.hubMode || changes.centerToken) {
     FLUSH_BACKOFF_MIN = 1;
@@ -376,12 +396,27 @@ function autoHealToken() {
   HEAL.inflight = (async () => {
     try {
       const cfg = await loadCfg();
-      const base = (cfg.hubUrl || DEFAULTS.hubUrl).replace(/\/+$/, "");
+      /* v3.5.34 CENTER FIX: heal the ACTIVE hub's OWN token field.
+       * /token/current is loopback-only, so the heal only ever works
+       * when the active hub answers on THIS PC (the self hub, or the
+       * center hub reached from the hub PC itself). The fetched token
+       * lands in the RIGHT storage field - token for the self hub,
+       * centerToken when the active hub is the center - so a healed
+       * local token can never overwrite the center profile's token. */
+      const act = await activeHub(cfg);
+      const base = (act.url || DEFAULTS.hubUrl).replace(/\/+$/, "");
+      let host = "";
+      try { host = new URL(base).hostname; } catch (_) { host = ""; }
+      const isLoopback =
+        /^(localhost|127\.|0\.0\.0\.0|::1|\[::1\]|\[::\])$/i.test(host);
+      if (!isLoopback) return false;   // remote hub - cannot self-heal
       const r = await fetch(base + "/token/current", { cache: "no-store" });
       if (!r.ok) return false;
       const d = await r.json();
       if (d && d.ok && d.token) {
-        await chrome.storage.local.set({ token: d.token });
+        const patch = act.isCenter
+          ? { centerToken: String(d.token) } : { token: String(d.token) };
+        await chrome.storage.local.set(patch);
         invalidateCfg();
         await setAuthProblem(false);
         reportDebug("info",
@@ -1778,7 +1813,24 @@ chrome.runtime.onMessage.addListener((msg, sender, reply) => {
           try {
             const cfgS = await loadCfg();
             const lanUsed = cfgS.lanSend === true && !!cfgS.hubUrlLan;
-            const selfSt = await probe(cfgS.hubUrl || DEFAULTS.hubUrl);
+            const selfUrl = (cfgS.hubUrl || DEFAULTS.hubUrl)
+              .replace(/\/+$/, "");
+            const selfSt = await probe(selfUrl);
+            /* v3.5.34 THE CENTER STATUS FIX - "prints fine but shows HUB
+             * OFFLINE": the status now comes from the ACTIVE hub - the
+             * SAME hub the print jobs use (the self/center ladder in
+             * activeHub). Before this fix the popup always probed the
+             * SELF hub first (127.0.0.1:9235) and, with Share Send off,
+             * answered with that result alone - so a child PC that
+             * prints through the CENTER hub showed "Hub offline" in the
+             * popup while every job printed fine on the center. The
+             * self probe still runs (it owns the Share Receive facts)
+             * and seeds the auto-mode probe cache, so no hub is asked
+             * twice within the same status call. */
+            _localProbe = { t: Date.now(), up: selfSt.ok };
+            const actS = await activeHub(cfgS);
+            const actIsSelf = actS.url === selfUrl;
+            const actSt = actIsSelf ? selfSt : await probe(actS.url);
             let out;
             if (lanUsed) {
               const lanSt = await probe(cfgS.hubUrlLan);
@@ -1799,18 +1851,36 @@ chrome.runtime.onMessage.addListener((msg, sender, reply) => {
                   "print on this PC";
               }
             } else {
-              out = Object.assign({}, selfSt, {
+              out = Object.assign({}, actSt, {
                 lan_used: false,
+                ok: actSt.ok,
                 self_ok: selfSt.ok,
-                self_share_lan: selfSt.share_lan });
+                self_share_lan: selfSt.share_lan,
+                self_paused: selfSt.paused,
+                active_url: actS.url,
+                active_is_center: !!actS.isCenter,
+                hub_mode: actS.mode });
+              /* v3.5.34: say WHICH hub is down, in the user's words.
+               * When the ACTIVE center hub is unreachable but this PC's
+               * own hub is fine, "start it: python advprint.py serve"
+               * (the old hint) would start the WRONG PC's hub. */
+              if (!actSt.ok && actSt.reason === "offline" && selfSt.ok
+                  && actS.isCenter) {
+                out.error = "the CENTER hub " + actS.url +
+                  " is not reachable - this PC's hub is fine; switch " +
+                  "Setup to This PC hub to print here, or fix the " +
+                  "center PC (start the hub / check the firewall)";
+              }
             }
             // v3.5.28: name the ACTIVE hub (this PC's hub vs the
             // center / other PC's hub) - the popup status line and the
-            // per-hub memories key on it
-            const actS = await activeHub(cfgS);
-            out.active_url = actS.url;
-            out.active_is_center = !!actS.isCenter;
-            out.hub_mode = actS.mode;
+            // per-hub memories key on it (lanUsed case: computed here,
+            // the non-LAN case already carries the fields above)
+            if (lanUsed) {
+              out.active_url = actS.url;
+              out.active_is_center = !!actS.isCenter;
+              out.hub_mode = actS.mode;
+            }
             reply(out);
           } catch (e) {
             reply({ ok: false, reason: "offline",
@@ -1905,7 +1975,7 @@ chrome.runtime.onMessage.addListener((msg, sender, reply) => {
                 body: JSON.stringify({
                   ext_id: chrome.runtime.id,
                   name: "Chrome extension",
-                  version: "3.5.33" })
+                  version: "3.5.34" })
               });
               const d = await pr.json().catch(() => ({}));
               if (pr.ok && d && d.ok) {
@@ -1987,9 +2057,16 @@ chrome.runtime.onMessage.addListener((msg, sender, reply) => {
         case "tokenDetect": {
           /* v2.6 one-click token fix: ask the hub for its current token.
            * The hub answers ONLY to loopback (the hub PC itself), so this
-           * works for a local hub and fails cleanly for a LAN hub. */
-          const base = (msg.hubUrl ||
-            (await loadCfg()).hubUrl || "http://127.0.0.1:9235").replace(/\/+$/, "");
+           * works for a local hub and fails cleanly for a LAN hub.
+           * v3.5.34 CENTER FIX: the ask now goes to the ACTIVE hub and
+           * the token lands in the RIGHT field (token for the self hub,
+           * centerToken for the center) - on a child PC the answer is
+           * the accurate "the hub only talks to its own PC" instead of
+           * a misleading "not reachable". */
+          const cfgT = await loadCfg();
+          const actT = await activeHub(cfgT);
+          const base = (actT.url ||
+            "http://127.0.0.1:9235").replace(/\/+$/, "");
           try {
             const r = await fetch(base + "/token/current", {
               cache: "no-store" });
@@ -2001,7 +2078,9 @@ chrome.runtime.onMessage.addListener((msg, sender, reply) => {
             }
             const d = await r.json();
             if (d && d.ok && d.token) {
-              await chrome.storage.local.set({ token: d.token });
+              await chrome.storage.local.set(actT.isCenter
+                ? { centerToken: String(d.token) }
+                : { token: String(d.token) });
               CFG = null; // reload on next use
               reply({ ok: true, token: d.token, version: d.version });
             } else {
@@ -2552,9 +2631,15 @@ async function rulesWithRuns(rules) {
 }
 
 async function hubRulesSyncBase() {
+  /* v3.5.34 CENTER FIX: the rules mirror, the ext_prefs sync and the
+   * extension update check now follow the ACTIVE hub (the self/center
+   * ladder) instead of always asking 127.0.0.1 - a child PC with no
+   * local hub used to sync its rules into nothing and never saw hub
+   * served updates, because this base ignored hubMode/centerUrl. */
   const cfg = await loadCfg();
-  const base = (cfg.hubUrl || DEFAULTS.hubUrl).replace(/\/+$/, "");
-  return { base, token: cfg.token || "" };
+  const act = await activeHub(cfg);
+  return { base: (act.url || DEFAULTS.hubUrl).replace(/\/+$/, ""),
+           token: act.token || cfg.token || "" };
 }
 
 async function pushRulesToHub(rules, why) {

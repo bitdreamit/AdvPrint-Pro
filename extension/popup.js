@@ -679,14 +679,32 @@ async function _refreshBody() {
     msg(AdvPrintI18n.t("popStatSlowHint"), "info");
   } else {
     $("dot").classList.remove("on");
-    $("stat").textContent = "Hub offline";
+    /* v3.5.34 THE CENTER STATUS FIX: name WHICH hub is offline. When
+     * printing goes through the CENTER hub (Setup > Center, or auto
+     * mode with the center answering), the old text said just "Hub
+     * offline" and the hint "start it: python advprint.py serve"
+     * pointed at THIS PC - while the hub that is actually down lives
+     * on the OTHER PC. The banner and the hint now name the center
+     * hub and the fix on THAT PC. */
+    const centerDown = !!st.active_is_center;
+    $("stat").textContent = centerDown
+      ? AdvPrintI18n.t("popStatOfflineCenter") : "Hub offline";
     $("qstate").textContent = "-";
     $("qpend").textContent = "";
     renderShareRxState(false, false, "");
     renderNetIcon("off", AdvPrintI18n.t("popNetOff"));
     const ri = await send({ type: "retryInfo" });
     showOffline(true, ri.ok ? ri.count : 0);
-    msg(AdvPrintI18n.t("popHubOfflineHint"), "err");
+    if (centerDown) {
+      $("offlineText").textContent =
+        AdvPrintI18n.t("popOfflineCenter") +
+        (ri.ok && ri.count ? " - " + ri.count + " " +
+          AdvPrintI18n.t("popRetryCount") : "");
+      msg(AdvPrintI18n.t("popHubOfflineCenterHint") +
+          (st.active_url ? "  [" + st.active_url + "]" : ""), "err");
+    } else {
+      msg(AdvPrintI18n.t("popHubOfflineHint"), "err");
+    }
   }
 
   const jobs = await send({ type: "hubJobs", limit: 8, target: "print" });

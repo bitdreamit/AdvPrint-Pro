@@ -13,6 +13,35 @@ Web page ──► Chrome extension ──► AdvPrint Pro hub (localhost:9235) 
 
 ---
 
+## What's new in v3.5.34 (THE CENTER STATUS FIX - the popup said
+HUB OFFLINE while printing worked through the center hub)
+
+Root cause: the popup status probe always asked 127.0.0.1:9235
+(this PC's hub) and, with Share Send off, answered with that
+result alone - so a child PC printing through the CENTER hub
+showed "Hub offline - jobs are saved and will retry" while
+every job printed fine on the center. What changed:
+
+- `hubStatus` probes the ACTIVE hub (the same self/center ladder
+  the printing uses); the popup names the center hub when IT is
+  the offline one (start AdvPrint Pro on THAT PC +
+  FIX-FIREWALL.bat).
+- The Options page follows the ACTIVE hub: the hub address row
+  is always visible again (it was display:none), "Use this
+  hub" runs the same pairing handshake as the popup (loopback =
+  this PC's hub, LAN address = the center + centerToken), and
+  the center hub's console opens automatically.
+- Config changes written from the options page now invalidate
+  the background's config + probe caches instantly (a hub
+  switch reaches the print path without a browser restart).
+- Rules mirror, ext_prefs sync and extension update checks
+  follow the ACTIVE hub; token auto-heal + tokenDetect heal the
+  ACTIVE hub's own token field (loopback-guarded).
+- The hub-served extension ZIP + signed CRX are rebuilt from
+  this tree (same extension ID, version 3.5.34).
+
+- Details: RELEASE-NOTES-v3.5.34.md.
+
 ## What's new in v3.5.33 (THE COMPLETE BASE - the working 3.5.25 tree + every later feature - the signing key ships again)
 
 - **The signing key ships in the zip again.** `extension-signing/advprint-printer.pem`

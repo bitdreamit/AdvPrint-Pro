@@ -696,7 +696,7 @@ Answers:
     {"ok": true, "token": "...", "token_fp": "1a2b3c4d",
      "config_file": "C:\\Users\\me\\AppData\\Local\\AdvPrintPro\\config.json",
      "dashboard": "http://127.0.0.1:9235/dashboard?token=...",
-     "version": "3.5.33"}
+     "version": "3.5.34"}
 
 - `token` - the CURRENT hub token (the one the extension's Options
   page needs).

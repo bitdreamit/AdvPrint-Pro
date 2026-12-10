@@ -1,7 +1,7 @@
-AdvPrint Pro (Advanced Printer) v3.5.33 - COMPLETE SOURCE MANIFEST
+AdvPrint Pro (Advanced Printer) v3.5.34 - COMPLETE SOURCE MANIFEST
 by Bit Dream IT - Innovative Healthcare Solutions
 
-This file lists EVERY file in the v3.5.33 source tree (the manifest
+This file lists EVERY file in the v3.5.34 source tree (the manifest
 file itself ships in the zip on top of this count). After extracting
 the source zip you can compare: the number of files and the total
 size must match. If anything on this list is missing from your local
@@ -9,58 +9,48 @@ tree, the build will tell you its exact name - re-extract the full
 source zip. (Build intermediates - dist/, installer/stage/, caches -
 are excluded: build-all.py regenerates them.)
 
-v3.5.33 - THE COMPLETE BASE - THE WORKING 3.5.25 TREE + EVERY LATER
-FEATURE - THE SIGNING KEY SHIPS AGAIN (the owner: "copy
-https://github.com/bitdreamit/AdvPrint-Pro/archive/refs/tags/v3.5.25.zip
-work fine other later all version probem. now 3.5.32 instailation
-failed base 3.5.25 then add later all version seture in latest
-3.5.33"). WHAT SHIPPED:
-(1) THE SIGNING KEY IS BACK IN THE RELEASE ZIP -
-extension-signing/advprint-printer.pem (byte-identical to the key
-every release since 3.5.25 signed the CRX with) ships again, and the
-.gitignore lines (*.pem, extension-signing/) that let an export
-silently drop it are GONE - build-all's REQUIRED_TREE_FILES preflight
-passes and AdvPrint-Pro-Setup-3.5.33.exe builds (the 3.5.32 source
-zip shipped WITHOUT the key, which is exactly why the build stopped
-at "MISSING 1 file(s): extension-signing/advprint-printer.pem" and
-the installation failed).
-(2) THE COMPLETE BASE: the tree is the WORKING 3.5.25 product line,
-complete, with EVERY later-version feature stacked on top and nothing
-dropped - ONE UI console (17 tabs), LAN sharing + the mDNS
-advprint.local domain, IPP 631 + RAW 9100 + fast print, fleet peers +
-/api/peers, rules, ONE CONFIG FILE + TOKEN FINGERPRINT, GET
-/api/local-token, /connect OPTION A, the printto backend, the
-data-folder migration, run_hub.bat/.sh + FIX-FIREWALL.bat.
-(3) THE LAN FIX STAYS factory-ON: share_lan true + the one-time
-marker migration upgrades configs saved by older releases, the LAN
-listener binds EVERY interface (IPv4 + IPv6) right after the loopback
-one, /health carries hub_fw, the console LAN card shows the blocked
-note + the one-click UAC fix, the boot log prints the LAN URLs other
-devices use + a FIREWALL warning, doctor reports LAN sharing + the
-firewall rule, FIX-FIREWALL.bat adds the TCP 9235 + UDP 5353 inbound
-rules in one double-click - other phones / PCs open /send and /ui
-with the token from any LAN address.
-(4) CARRIED: the whole REAL HUB BACK II release and every older
-feature, untouched. The hub twins are byte-identical.
+v3.5.34 - THE CENTER STATUS FIX ("hub offline show but print work -
+i think it show status off 127.0.0.1 but it connected enterpchub,
+option not goes ceter pc view, chrome extention diffrent pc connect
+bug exist"). WHAT SHIPPED:
+(1) THE ACTIVE-HUB STATUS - hubStatus probes the ACTIVE hub (the
+same self/center ladder the printing uses) instead of always probing
+127.0.0.1:9235; a child PC printing through the center hub shows
+CONNECTED (center hub), and the offline banner + hint name the
+CENTER hub with the fix on THAT PC.
+(2) THE OPTIONS PAGE FOLLOWS THE ACTIVE HUB - the hub address row is
+always visible again (it was display:none forever), the page
+resolves the active hub via hubState, Use this hub runs the SAME
+pairing handshake as the popup (loopback = This PC hub, LAN address
+= the center + centerToken), the token lands in the RIGHT field and
+the center hub's console opens in a new tab.
+(3) THE CACHE + SYNC FIX - external config writes invalidate the
+background config + probe caches instantly; rules mirror / ext_prefs
+sync / extension update checks follow the ACTIVE hub; token
+auto-heal + tokenDetect heal the ACTIVE hub's own token field
+(loopback-guarded).
+(4) THE HUB-SERVED EXTENSION REBUILT - EXT_ZIP_B64 + the signed CRX
+(same extension ID likldbkamojokkfdlcjibiljpgbbnohc) carry 3.5.34.
+(5) CARRIED - the whole 3.5.33 THE COMPLETE BASE release and every
+older feature, untouched. The hub twins are byte-identical.
 
 Files below: count, then every path with its size in bytes.
 
-FILE COUNT (without this manifest): 477
-TOTAL SIZE: 79053509 bytes
+FILE COUNT (without this manifest): 481
+TOTAL SIZE: 79146998 bytes
 
        257 .build-bin-makensis
         87 .gitignore
-    237783 CHANGELOG.md
-      2005 FIX-FIREWALL.bat
+    240715 CHANGELOG.md
+      1963 FIX-FIREWALL.bat
       2807 INSTALL-FIX.txt
       1068 LICENSE
+     22703 MANIFEST-3.5.33.txt
       2127 README-BUILDKIT.txt
-    105925 README.md
-     31535 START-HERE.txt
+    107346 README.md
+     32468 START-HERE.txt
        108 VERSION.txt
       1464 build.cmd
-       959 run_hub.bat
-       708 run_hub.sh
      37653 docs/API.md
     260046 docs/AdvPrint-Pro-3.1.2-BUILD-and-DEPLOY-Guide.pdf
     152449 docs/AdvPrint-Pro-AllInOne-UI-Design-v3.1.3.html
@@ -176,6 +166,7 @@ TOTAL SIZE: 79053509 bytes
       6783 docs/RELEASE-NOTES-v3.5.31.md
       6930 docs/RELEASE-NOTES-v3.5.32.md
       5801 docs/RELEASE-NOTES-v3.5.33.md
+      6124 docs/RELEASE-NOTES-v3.5.34.md
       5020 docs/RELEASE-NOTES-v3.5.4.md
       8643 docs/SELF-HOST-DEPLOY.md
       5374 docs/advprint-auto.js
@@ -188,6 +179,9 @@ TOTAL SIZE: 79053509 bytes
       1027 docs/sample-report.pdf
     157878 docs/shot-2-how-it-works.png
     157515 docs/shot-3-options.png
+      4464 docs/store/PRIVACY-POLICY.md
+      7808 docs/store/STORE-LISTING-TEXTS.md
+      7202 docs/store/privacy-policy.html
     206860 docs/ui-dashboard.png
     183161 docs/ui-jobs.png
     199158 docs/ui-settings.png
@@ -205,28 +199,23 @@ TOTAL SIZE: 79053509 bytes
     266312 docs/v326-qr-modal.png
     321127 docs/v327-docs-modal.png
     256542 docs/v327-docs-page.png
-      4464 docs/store/PRIVACY-POLICY.md
-      7808 docs/store/STORE-LISTING-TEXTS.md
-      7202 docs/store/privacy-policy.html
-    130914 extension/background.js
-     19309 extension/i18n.js
-      4847 extension/managed.json
-      1811 extension/manifest.json
-      5158 extension/options.html
-      7493 extension/options.js
-     21655 extension/popup.html
-     36403 extension/popup.js
+      1704 extension-signing/advprint-printer.pem
+    135786 extension/background.js
       5151 extension/content/api.js
       3500 extension/content/hook.js
       3831 extension/content/relay.js
+     20418 extension/i18n.js
       8089 extension/icons/icon128.png
        783 extension/icons/icon16.png
       1899 extension/icons/icon32.png
       2897 extension/icons/icon48.png
-      1704 extension-signing/advprint-printer.pem
+      4847 extension/managed.json
+      1811 extension/manifest.json
+      5450 extension/options.html
+     12592 extension/options.js
+     21655 extension/popup.html
+     37310 extension/popup.js
       1068 installer/LICENSE
-     34810 installer/installer.ico
-     30429 installer/setup.nsi
        371 installer/deb/DEBIAN/control
        709 installer/deb/DEBIAN/postinst
        477 installer/deb/DEBIAN/prerm
@@ -234,11 +223,15 @@ TOTAL SIZE: 79053509 bytes
        753 installer/deb/data/advprint-start
        127 installer/deb/data/advprint.desktop
        595 installer/deb/data/advprint.service
+     34810 installer/installer.ico
+     30429 installer/setup.nsi
      73640 prebuilt/AdvPrint-Pro-Crx-3.5.4.zip
      74453 prebuilt/AdvPrint-Pro-Extension-3.5.4.zip
   10178097 prebuilt/AdvPrint-Pro-Setup-3.5.4.exe
      89123 prebuilt/AdvPrint-Pro.crx
     363500 prebuilt/advprint-pro_3.5.4_all.deb
+       959 run_hub.bat
+       708 run_hub.sh
      15513 scripts/_popup_harness.html
       3134 scripts/blink_debug.py
     113969 scripts/build-all.py
@@ -263,6 +256,7 @@ TOTAL SIZE: 79053509 bytes
      20224 scripts/bump_3528.py
      19420 scripts/bump_3529.py
      18170 scripts/bump_3530.py
+     10288 scripts/bump_3534.py
      10097 scripts/bump_356.py
     191053 scripts/console-printers-v346.png
       2476 scripts/depin2_3529.py
@@ -411,6 +405,7 @@ TOTAL SIZE: 79053509 bytes
      13644 tests/test_v3531.py
      19807 tests/test_v3532.py
      11814 tests/test_v3533.py
+      6937 tests/test_v3534.py
       9211 tests/test_v354.py
      14572 tests/test_v355.py
      17247 tests/test_v356.py
@@ -420,28 +415,27 @@ TOTAL SIZE: 79053509 bytes
      11590 tool/crx3.py
        287 tool/unix/advprint-livetest.sh
        822 tool/unix/advprint.service.system
-     10079 tool/unix/install-unix.sh
-      2018 tool/unix/uninstall-unix.sh
      34810 tool/unix/hub/advprint.ico
-   2874861 tool/unix/hub/advprint.py
+   2881523 tool/unix/hub/advprint.py
     483883 tool/unix/hub/console.html
+     92907 tool/unix/hub/extension/AdvPrint-Pro.crx
       8368 tool/unix/hub/gui_app.py
+      7433 tool/unix/hub/service/AdvPrintProService.cs
      10559 tool/unix/hub/service_main.py
      29141 tool/unix/hub/tool.py
      36990 tool/unix/hub/tray_windows.py
-     89117 tool/unix/hub/extension/AdvPrint-Pro.crx
-      7433 tool/unix/hub/service/AdvPrintProService.cs
+     10079 tool/unix/install-unix.sh
+      2018 tool/unix/uninstall-unix.sh
        414 tool/windows/portable/AdvPrint-Tool.bat
-    411205 tool/windows/portable/unix-hub-sync-target
      34810 tool/windows/portable/hub/advprint.ico
-   2874861 tool/windows/portable/hub/advprint.py
+   2881523 tool/windows/portable/hub/advprint.py
     483883 tool/windows/portable/hub/console.html
+     92907 tool/windows/portable/hub/extension/AdvPrint-Pro.crx
       8368 tool/windows/portable/hub/gui_app.py
+      7433 tool/windows/portable/hub/service/AdvPrintProService.cs
      10559 tool/windows/portable/hub/service_main.py
      29141 tool/windows/portable/hub/tool.py
      36990 tool/windows/portable/hub/tray_windows.py
-     89117 tool/windows/portable/hub/extension/AdvPrint-Pro.crx
-      7433 tool/windows/portable/hub/service/AdvPrintProService.cs
       1028 tool/windows/portable/install/ADVPRINT-LIVETEST.bat
       1923 tool/windows/portable/install/FIX-MY-NETWORK-DHCP.bat
        344 tool/windows/portable/install/INSTALL-WINDOWS-SERVICE.bat
@@ -484,12 +478,6 @@ TOTAL SIZE: 79053509 bytes
    5800216 tool/windows/portable/installer/python311.dll
    4285636 tool/windows/portable/installer/python311.zip
     101656 tool/windows/portable/installer/pythonw.exe
-     30488 tool/windows/portable/installer/select.pyd
-   1540888 tool/windows/portable/installer/sqlite3.dll
-   1140504 tool/windows/portable/installer/unicodedata.pyd
-    119192 tool/windows/portable/installer/vcruntime140.dll
-     49528 tool/windows/portable/installer/vcruntime140_1.dll
-     31512 tool/windows/portable/installer/winsound.pyd
     101656 tool/windows/portable/installer/runtime/AdvPrintPro.exe
      36235 tool/windows/portable/installer/runtime/LICENSE.txt
      65304 tool/windows/portable/installer/runtime/_asyncio.pyd
@@ -525,3 +513,10 @@ TOTAL SIZE: 79053509 bytes
     119192 tool/windows/portable/installer/runtime/vcruntime140.dll
      49528 tool/windows/portable/installer/runtime/vcruntime140_1.dll
      31512 tool/windows/portable/installer/runtime/winsound.pyd
+     30488 tool/windows/portable/installer/select.pyd
+   1540888 tool/windows/portable/installer/sqlite3.dll
+   1140504 tool/windows/portable/installer/unicodedata.pyd
+    119192 tool/windows/portable/installer/vcruntime140.dll
+     49528 tool/windows/portable/installer/vcruntime140_1.dll
+     31512 tool/windows/portable/installer/winsound.pyd
+    411205 tool/windows/portable/unix-hub-sync-target

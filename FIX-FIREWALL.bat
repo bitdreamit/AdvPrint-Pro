@@ -1,6 +1,6 @@
 @echo off
 REM ============================================================
-REM  AdvPrint Pro v3.5.33 - FIX-FIREWALL.bat
+REM  AdvPrint Pro v3.5.34 - FIX-FIREWALL.bat
 REM  One double-click fixes: "other PCs / phones cannot open
 REM  http://<this-PC-ip>:9235/ui or /send - only this PC works".
 REM

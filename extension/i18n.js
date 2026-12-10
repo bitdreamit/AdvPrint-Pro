@@ -1,4 +1,4 @@
-/* AdvPrint Pro v3.5.33 - UI language: English + Bangla (বাংলা).
+/* AdvPrint Pro v3.5.34 - UI language: English + Bangla (বাংলা).
  * Used by the popup, the options page and the notifications (the popup
  * is BACK in v3.2.5 with its branding-only footer; the toolbar icon
  * opens the popup, exactly like before v3.2.2).
@@ -39,6 +39,12 @@
       popCheckPrinter: " - check the printer",
       popFailed: "Failed: ",
       popHubOfflineHint: "Hub not reachable. Start it:  python advprint.py serve",
+      // v3.5.34 THE CENTER STATUS FIX: when the ACTIVE hub is the center
+      // / another PC's hub, "start it HERE with python advprint.py
+      // serve" is the wrong advice - the offline hub lives on THAT PC.
+      popStatOfflineCenter: "Center hub offline",
+      popOfflineCenter: "Center hub offline - jobs are saved and will retry",
+      popHubOfflineCenterHint: "Center hub not reachable - start AdvPrint Pro on THAT PC (python advprint.py serve) and allow inbound TCP 9235 (FIX-FIREWALL.bat), then press Retry now.",
       popPaused: "PAUSED",
       popRunning: "running",
       popResume: "Resume",
@@ -120,7 +126,7 @@
       optTypeGlob: "Glob (* wildcard)",
       optTypeRegex: "Regex",
       // about / branding
-      brandLine: "Version 3.5.33 - AdvPrint Pro (Advanced Printer) by Bit Dream IT - Innovative Healthcare Solutions - MIT license - 100% local - no cloud, no tracking."
+      brandLine: "Version 3.5.34 - AdvPrint Pro (Advanced Printer) by Bit Dream IT - Innovative Healthcare Solutions - MIT license - 100% local - no cloud, no tracking."
     },
     bn: {
       appName: "AdvPrint Pro",
@@ -149,6 +155,9 @@
       popCheckPrinter: " - প্রিন্টার দেখুন",
       popFailed: "ব্যর্থ: ",
       popHubOfflineHint: "হাব পাওয়া যাচ্ছে না। চালু করুন:  python advprint.py serve",
+      popStatOfflineCenter: "সেন্টার হাব অফলাইন",
+      popOfflineCenter: "সেন্টার হাব অফলাইন - কাজ সংরক্ষিত আছে, পরে আবার চেষ্টা হবে",
+      popHubOfflineCenterHint: "সেন্টার হাব পাওয়া যাচ্ছে না - সেই পিসিতে AdvPrint Pro চালু করুন (python advprint.py serve), inbound TCP 9235 অনুমতি দিন (FIX-FIREWALL.bat), তারপর Retry now চাপুন।",
       popPaused: "বিরত",
       popRunning: "চলছে",
       popResume: "চালু করুন",
@@ -224,7 +233,7 @@
       optRulesType: "ধরন",
       optTypeGlob: "Glob (* ওয়াইল্ডকার্ড)",
       optTypeRegex: "Regex",
-      brandLine: "সংস্করণ 3.5.33 - AdvPrint Pro (Advanced Printer) by Bit Dream IT - Innovative Healthcare Solutions - MIT লাইসেন্স - ১০০% লোকাল - কোনো ক্লাউড নেই, কোনো ট্র্যাকিং নেই।"
+      brandLine: "সংস্করণ 3.5.34 - AdvPrint Pro (Advanced Printer) by Bit Dream IT - Innovative Healthcare Solutions - MIT লাইসেন্স - ১০০% লোকাল - কোনো ক্লাউড নেই, কোনো ট্র্যাকিং নেই।"
     }
   };
 
