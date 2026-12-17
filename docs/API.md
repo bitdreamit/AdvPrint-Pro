@@ -438,6 +438,89 @@ The job appears in history with status `saved`; download it any time via `GET /j
 
 Errors: `400` bad payload · `401` bad token · `500` render failure (html/page).
 
+## GET /print/zpl — print a label by hitting ONE URL *(v3.5.37)*
+
+A plain browser link / QR code / `redirect()` that prints a ZPL label
+instantly — no headers needed, the token rides the query string (every
+GET endpoint accepts `?token=`). Aliases: `/print/label`,
+`/api/print/zpl`, `/api/print/label`.
+
+```
+GET /print/zpl?text=<urlencoded ^XA...^XZ>&token=<hub token>
+GET /print/zpl?url=<a .zpl / plain-text URL>&token=<hub token>
+```
+
+| Param | Meaning | Default |
+|---|---|---|
+| `text` / `zpl` | the ZPL itself (urlencoded, max 256 KB) | — |
+| `url` | a `http(s)` URL the hub downloads (SAME SSRF guard as `pdf_url`, redirects re-guarded on every hop, max 256 KB) | — |
+| `printer` | exact installed printer name (unknown name → `400` with the installed list) | OS default |
+| `title` | history title | `ZPL label` |
+| `copies` | 1–50 | 1 |
+| `priority` | 1–9 | 5 |
+| `queue` | `true` = FIFO; anything else = **instant** (own thread, queue mode off) | instant |
+| `dedupe` | `false` allows identical repeats inside the 5-min window | `true` |
+
+```bash
+curl "http://127.0.0.1:9235/print/zpl?text=%5EXA%5EPW399%5ELL203%5EXZ&title=Sample+label&token=$TOKEN"
+```
+
+Response: `{"ok": true, "job_id": 30, "kind": "raw", "lang": "zpl", "copies": 1, "destination": "printer", "printer": "(default printer)", "duplicate": false, "queue_mode": false, "instant": true, "auto_queued": false, "status": "printing", "message": "printing immediately (queue mode off)"}`
+
+Errors: `400` no text/url, empty payload, unknown printer, bad/guarded URL · `401` bad token · `413` payload too large · `502` the label URL could not be downloaded.
+
+The complete Laravel recipes (routes, controller, JS, `.zpl` file URLs,
+rule patterns) live in [`LARAVEL-ZPL-PRINTING.md`](LARAVEL-ZPL-PRINTING.md)
+and in the shipped `laravel/` kit.
+
+## POST /print/combo — receipt PDF + ZPL label at the same time *(v3.5.37)*
+
+ONE request, TWO printers, the SAME moment: the lab receipt PDF goes to
+the laser while the sample label goes to the Zebra. Both jobs print
+IMMEDIATELY in their own threads (queue mode off by default; `queue:
+true` sends both through the FIFO). Aliases: `/api/print/combo`.
+Auth exactly like `POST /print` (the `X-AdvPrint-Token` header).
+
+```json
+{
+  "receipt": {"pdf_base64": "JVBERi0...", "printer": "HP Laser 103 107 108",
+               "title": "Lab receipt", "copies": 1},
+  "label":   {"text": "^XA\n^PW399\n...^XZ",
+              "printer": "ZDesigner ZD230-203dpi ZPL",
+              "title": "Sample label", "copies": 1}
+}
+```
+
+| Field | Meaning |
+|---|---|
+| `receipt.pdf_base64` / `receipt.pdf_url` / a multipart `pdf` file | the PDF (must start with `%PDF-`, max 25 MB) |
+| `receipt.printer` / `receipt.title` / `receipt.copies` / `receipt.priority` / `receipt.kind` (`a4`\|`thermal`) | receipt job options (top-level fallbacks: `printer`, `title`, `copies`, `kind`) |
+| `label.text` / `label.raw_base64` (flat aliases: `label_text`, `zpl`) | the ZPL (latin-1, verbatim `^XA…^XZ`) |
+| `label.printer` / `label.title` / `label.copies` / `label.priority` | label job options (flat aliases: `label_printer`, `label_title`, `label_copies`) |
+| `queue` | `true` = FIFO both; anything else = instant both |
+
+**Multipart** (Laravel `Http::attach('pdf', $bytes)`): file field `pdf`
++ the text fields `label_text` / `label_printer` / `label_title` /
+`label_copies` / `printer` / `title`.
+
+Both halves are validated BEFORE one job fires — a missing or broken
+half answers `400` with the exact fix, never a half-printed combo.
+
+Response:
+
+```json
+{"ok": true, "combo": true,
+ "receipt": {"ok": true, "job_id": 30, "kind": "a4", "copies": 1,
+              "printer": "HP Laser 103 107 108", "duplicate": false},
+ "label":   {"ok": true, "job_id": 31, "kind": "raw", "lang": "zpl",
+              "copies": 1, "printer": "ZDesigner ZD230-203dpi ZPL",
+              "duplicate": false},
+ "queue_mode": false, "instant": true, "status": "printing",
+ "message": "receipt + label submitted - both printers run at the same time"}
+```
+
+Errors: `400` a half missing / not a PDF / unknown printer · `401` bad token · `413` PDF too large.
+
 ---
 
 ## Queue control
@@ -696,7 +779,7 @@ Answers:
     {"ok": true, "token": "...", "token_fp": "1a2b3c4d",
      "config_file": "C:\\Users\\me\\AppData\\Local\\AdvPrintPro\\config.json",
      "dashboard": "http://127.0.0.1:9235/dashboard?token=...",
-     "version": "3.5.36"}
+     "version": "3.5.37"}
 
 - `token` - the CURRENT hub token (the one the extension's Options
   page needs).

@@ -1,8 +1,25 @@
-AdvPrint Pro (Advanced Printer) v3.5.36 - START HERE
+AdvPrint Pro (Advanced Printer) v3.5.37 - START HERE
 ====================================================
 by Bit Dream IT - Innovative Healthcare Solutions
 
-QUICK NOTE ON v3.5.36 - THE RAW-SPOOL FIX ("argument 3:
+QUICK NOTE ON v3.5.37 - THE URL-PRINT RELEASE
+Print a ZPL label by hitting ONE URL, print the lab
+receipt PDF and the ZPL label AT THE SAME TIME, and stop
+fighting Zebra Browser Print over port 9100.
+1. ONE URL = one label:
+   http://<hub-ip>:9235/print/zpl?url=<your .zpl URL>
+   or ?text=<urlencoded ^XA...^XZ> - add &token=<hub token>.
+2. Receipt + label together: POST /print/combo with
+   {"receipt":{"pdf_base64":...},"label":{"text":...}}
+   - both printers start at the same moment.
+3. Zebra Browser Print keeps 9100: the hub's JetDirect
+   listener auto-moves to 9101/9102 (its own ZPL printing
+   goes through the spooler and never needed 9100).
+The complete Laravel routes + controller + JS live in
+laravel/ and docs/LARAVEL-ZPL-PRINTING.md.
+Install the new advprint.py on the HUB PC and print.
+
+QUICK NOTE ON v3.5.36 (CARRIED) - THE RAW-SPOOL FIX ("argument 3:
 TypeError: expected LP_c_void_p instance instead of
 pointer to DOCINFO1")
 The reason column we added in v3.5.35 exposed the REAL
@@ -67,7 +84,7 @@ TOKEN FINGERPRINT, /connect OPTION A, printto backend, the data
 folder move). The release zip carries the CRX signing key
 (extension-signing/advprint-printer.pem) again and the .gitignore
 lines that dropped it are gone - "python scripts\build-all.py"
-builds AdvPrint-Pro-Setup-3.5.36.exe. (The 3.5.32 zip shipped
+builds AdvPrint-Pro-Setup-3.5.37.exe. (The 3.5.32 zip shipped
 without the key, which is why the build stopped at "MISSING 1
 file(s): extension-signing/advprint-printer.pem" and the
 installation failed.)

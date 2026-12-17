@@ -968,7 +968,7 @@ html[data-frame="flush"] .window{max-width:none;border-radius:0;border:none;box-
             <div class="stat g"><div class="d">7d 17 ok / 1 fail</div><div class="v">94.7%</div><div class="l">Success Rate</div></div>
             <div class="stat w"><div class="d">live</div><div class="v">4</div><div class="l">In Queue</div></div>
             <div class="stat r"><div class="d">1 offline</div><div class="v">3/4</div><div class="l">Printers Ready</div></div>
-            <div class="stat"><div class="d">hub</div><div class="v">v3.5.36</div><div class="l">Version</div></div>
+            <div class="stat"><div class="d">hub</div><div class="v">v3.5.37</div><div class="l">Version</div></div>
           </div>
 
           <!-- v3.2.3: the Quick-actions card is GONE - all six of its
@@ -1254,7 +1254,7 @@ html[data-frame="flush"] .window{max-width:none;border-radius:0;border:none;box-
             <div class="lrow" id="row-mdns"><span class="lk">AirPrint / mDNS discovery <small>the printer appears BY ITSELF in phone &amp; PC lists</small></span><span class="chip gray">STARTING</span><span class="lv plain">Bonjour/_ipp._tcp broadcast on the LAN</span><span class="sp"></span><span class="ops"></span></div>
             <div class="lrow" id="row-ipp631"><span class="lk">Standard IPP port 631 <small>mirror of /ipp/print — Android &amp; printer defaults</small></span><span class="chip gray">STARTING</span><span class="lv plain">ipp://IP:631/ipp/print answers like a real printer</span><span class="sp"></span><span class="ops"></span></div>
             <div class="lrow" id="row-hubips"><span class="lk">Hub addresses <small>EVERY interface IP, IPv4 + IPv6; pick the one YOUR PC reaches</small></span><span class="chip info">ALL IPs</span><span class="lv plain" id="hubIpList"></span><span class="sp"></span><span class="ops"></span></div>
-            <div class="lrow"><span class="lk">RAW printer port <small>JetDirect, port 9100</small></span><span class="chip ok">LISTENING</span><span class="lv">10.26.94.206:9100</span><span class="sp"></span><span class="ops"><button class="btn small">How to add</button></span></div>
+            <div class="lrow"><span class="lk">RAW printer port <small>JetDirect, port 9100 (auto-moves to 9101/9102 when Zebra Browser Print holds 9100)</small></span><span class="chip ok">LISTENING</span><span class="lv">10.26.94.206:9100</span><span class="sp"></span><span class="ops"><button class="btn small">How to add</button></span></div>
             <div class="lrow"><span class="lk">Windows firewall <small>inbound rule for LAN PCs</small></span><span class="chip ok">ALLOWED</span><span class="lv plain">inbound TCP 9235 allowed for LAN PCs</span><span class="sp"></span><span class="ops"><button class="btn small">Test LAN</button></span></div>
             <div class="lrow"><span class="lk">Printer status hold <small>pause jobs while a printer is offline</small></span><span class="chip ok">ON</span><span class="lv plain">jobs wait while the printer reports offline</span><span class="sp"></span><span class="ops"><button class="btn small">Disable</button></span></div>
             <div class="note" id="lanSecurityNote" style="margin-top:10px"><b>&#128274; Security model (v3.5.6):</b> the console UI answers on this PC (loopback + this machine's own IPs) <b>and, by default (<code>ui_admin_mode: lan</code>), on every device of this PC's own network</b> — the card below controls it. Print access is unchanged: other PCs and phones keep the Send portal, the IPP printer URL (<span class="mono">ipp://IP:631/ipp/print</span>), the print API and ports 9235/631/9100 exactly per the Allowed-IPs list below; devices outside the admin set simply cannot open the UI or change anything, and every remote console session lands in the Audit trail (<span class="mono">ui.remote_admin</span>). The hub PC itself can never be locked out.</div>
@@ -1942,7 +1942,7 @@ https://reports.example.com/*</textarea>
               </div>
               <div class="frow" style="margin-bottom:8px">
                 <button class="btn small" style="background:#16a34a;border-color:#16a34a;color:#fff;font-weight:700">Download extension ZIP</button>
-                <span class="mono" style="font-size:11px;color:var(--blue-deep)">AdvPrint-Pro-Extension-v3.5.36.zip</span>
+                <span class="mono" style="font-size:11px;color:var(--blue-deep)">AdvPrint-Pro-Extension-v3.5.37.zip</span>
                 <span style="flex:1"></span>
                 <span style="font-size:10.5px;color:var(--muted)">served by this hub &mdash; works from ANY PC on the LAN</span>
               </div>
@@ -3039,9 +3039,14 @@ function renderDashboard(h, st, q, pr){
   } else {
     rawIp = rawIp + ":" + (rawPort || 9100);
   }
+  var rawNote = (rawUp && h.raw_port_configured &&
+                 rawPort !== h.raw_port_configured)
+    ? " <span class='mono' style='font-size:10px;color:#b45309'>moved from " +
+      esc(h.raw_port_configured) + " - Zebra Browser Print uses it</span>"
+    : "";
   setH("dashRaw", rawUp
     ? chipC("ok", "LISTENING") + " <span class='mono' style='font-size:11px'>" +
-      esc(rawIp) + "</span>"
+      esc(rawIp) + "</span>" + rawNote
     : chipC("gray", "OFF") + " <span style='font-size:11px'>raw printing disabled</span>");
   /* DropZone - live watch state + the real waiting count */
   var dzOn = (cfgCache.drop_enabled != null) ? !!cfgCache.drop_enabled : dzWatchOn;
@@ -3299,6 +3304,20 @@ function renderLanRows(){
          interface) instead of one lan_ip guess */
       var rw = (window._lastHealth && window._lastHealth.raw_addrs) || [];
       v.textContent = rw.length ? rw.join("  \u00b7  ") : (hubHost(hubIp()) + ":9100");
+      /* v3.5.37 ZEBRA 9100 FIX: when 9100 was taken (Zebra Browser
+         Print listens on 9100 too) the listener moved - say it out
+         loud with the WHY, no mystery ports */
+      var hl = window._lastHealth || {};
+      if (hl.raw_active && hl.raw_port_configured &&
+          hl.raw_printer_port &&
+          hl.raw_printer_port !== hl.raw_port_configured) {
+        var zn = document.createElement("span");
+        zn.style.cssText = "display:block;font-size:10.5px;color:#b45309;margin-top:2px";
+        zn.textContent = "moved from " + hl.raw_port_configured +
+          " - that port is used by Zebra Browser Print on this PC;" +
+          " the hub's own label printing never needed it (spooler).";
+        v.appendChild(zn);
+      }
     } else if (k.indexOf("Printer status hold") === 0) {
       var c1 = r.querySelector(".chip");
       if (c1) { c1.textContent = cfgCache.hold_offline === false ? "OFF" : "ON";
@@ -5551,7 +5570,7 @@ function renderExt(audit){
     rows.slice(0, 6).forEach(function(r2){
       var tr = tmpl.cloneNode(true), td = tr.querySelectorAll("td");
       td[0].innerHTML = "<b>" + esc(r2.who) + "</b>";
-      td[1].textContent = "v" + (BOOT.version || "3.5.36");
+      td[1].textContent = "v" + (BOOT.version || "3.5.37");
       td[2].textContent = r2.at ? r2.at.slice(11, 19) : "\u2014";
       td[3].innerHTML = '<span class="chip ok"><span class="d"></span>PAIRED</span>';
       tbl.appendChild(tr);
@@ -5573,7 +5592,7 @@ function renderExt(audit){
       m2.textContent = BASE + "/extension/updates.xml";
   });
   var crxChip = document.querySelector("#p-extension .frow .chip.ok");
-  if (crxChip) crxChip.innerHTML = '<span class="d"></span>CRX v' + (BOOT.version || "3.5.36") + " READY";
+  if (crxChip) crxChip.innerHTML = '<span class="d"></span>CRX v' + (BOOT.version || "3.5.37") + " READY";
   /* v3.2.8 STALE-CRX GUARD: ask the hub which package it really
    * serves (/extension/info is open, no token). Older than the hub
    * itself -> Chrome never updates -> browsers keep the old bugs.
@@ -5786,7 +5805,7 @@ async function renderUpdate(res){
    builder stays as the fallback when the guide cannot load.
    ============================================================ */
 function docsHtml(){
-  var v = esc(BOOT.version || "3.5.36");
+  var v = esc(BOOT.version || "3.5.37");
   var ip = esc(BOOT.lan_ip || location.hostname || "127.0.0.1");
   var port = esc(String(BOOT.port || location.port || "9235"));
   var base = "http://" + ip + ":" + port;

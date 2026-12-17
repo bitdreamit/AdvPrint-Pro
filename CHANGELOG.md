@@ -1,6 +1,53 @@
 # Changelog - AdvPrint Pro (Advanced Printer)
 by Bit Dream IT - Innovative Healthcare Solutions
 
+## v3.5.37 - THE URL-PRINT RELEASE (2026-12-17)
+
+The owner: "hor my any areare specific url to hit and print
+through zpl please jsujjext rule and js script laravel url and
+controller code how managed any where just click buton to print
+zpl ... some so when lab receipt print using specific pdf same
+time zpl to another print lavel same time ... zebra browser
+print driver not run same time 9100 prort used same time it
+create a probelm also also solvethis probelm".
+
+After the 3.5.36 RAW-SPOOL FIX the labels really print (history
+shows PRINTED for #28-#31), so this release builds the URL
+layer on top of the WORKING base:
+
+- GET /print/zpl (+ /print/label, /api/print/zpl,
+  /api/print/label): ONE URL prints ONE ZPL label - ?text=
+  (urlencoded ^XA...^XZ) or ?url= (a .zpl / plain-text URL the
+  hub downloads, SAME SSRF guard as pdf_url, redirects
+  re-guarded) + &token= (query token - every GET endpoint
+  already accepts it) + &printer= / &title= / &copies= /
+  &priority= / &queue=true / &dedupe=false. Instant by default
+  (queue mode off, own thread); an unknown printer answers 400
+  with the installed list.
+- POST /print/combo (+ /api/print/combo): receipt PDF + ZPL
+  label in ONE request, BOTH printers at the SAME TIME (queue
+  mode off, own threads). JSON {receipt,label} or multipart
+  (Http::attach('pdf', $bytes) + label_* fields). Both halves
+  validated BEFORE one job fires; the answer carries both job
+  ids; one audit row keeps the pair together.
+- THE ZEBRA 9100 FIX: Zebra Browser Print listens on 9100 too -
+  whichever app started second lost the bind. The hub's
+  JetDirect listener now walks 9100 -> 9101 -> 9102
+  (raw_printer_fallback, default ON), /health reports the
+  ACTUAL port (raw_printer_port) next to the configured one
+  (raw_port_configured), the firewall helper opens the fallback
+  ports as well, and raw_printer_port 0 disables the listener -
+  the hub's own RAW/ZPL printing goes through the Windows
+  spooler and never used 9100.
+- THE LARAVEL KIT: laravel/ ships config/advprint.php,
+  routes/advprint.php, AdvPrintController, AdvPrintZpl (tube
+  label builder), advprint.js (browser helper), a demo blade
+  and README; docs/LARAVEL-ZPL-PRINTING.md is the full recipe
+  book. The extension version moves to 3.5.37 with the hub
+  (the features themselves are hub-side; the embedded
+  EXT_ZIP_B64 + signed CRX are rebuilt so the hub serves the
+  matching extension).
+
 ## v3.5.36 - THE RAW-SPOOL FIX (2026-12-17)
 
 The owner: "#23 2026-12-17 16:36:23 Sample label ZDesigner

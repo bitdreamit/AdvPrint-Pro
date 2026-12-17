@@ -13,6 +13,43 @@ Web page ──► Chrome extension ──► AdvPrint Pro hub (localhost:9235) 
 
 ---
 
+## What's new in v3.5.37 (THE URL-PRINT RELEASE - one URL prints
+a label, receipt + label print at the same time, Zebra Browser
+Print stops fighting over port 9100)
+
+With v3.5.36 the labels really print again (history shows
+PRINTED), so v3.5.37 builds the URL layer on top of the working
+base:
+
+- GET /print/zpl - ONE URL prints ONE label: hit
+  `http://<hub>:9235/print/zpl?text=<urlencoded ZPL>&token=...`
+  or `.../print/zpl?url=<a .zpl URL>&token=...` from a button,
+  a QR code, a Laravel redirect() or any web page. Instant by
+  default; `&printer=`, `&copies=`, `&queue=true`,
+  `&dedupe=false` supported; unknown printers answer 400 with
+  the installed list; the ?url= fetch reuses the pdf_url SSRF
+  guard (redirects re-guarded).
+- POST /print/combo - the lab receipt PDF and the ZPL label in
+  ONE request; both jobs print AT THE SAME TIME (each in its
+  own thread, queue mode off by default). JSON or multipart
+  (Laravel Http::attach). Both halves validated before one job
+  fires; the answer reports both job ids.
+- THE ZEBRA 9100 FIX - Zebra Browser Print listens on 9100 too;
+  the hub's JetDirect listener now auto-moves to 9101/9102
+  (raw_printer_fallback, default ON) instead of dying, /health
+  + the console show the ACTUAL port (raw_port_configured keeps
+  the configured one), the firewall helper opens the fallback
+  ports, and raw_printer_port 0 turns the listener off - the
+  hub's own label printing goes through the Windows spooler and
+  never needed 9100.
+- THE LARAVEL KIT - laravel/ ships config, routes,
+  AdvPrintController, a ZPL label builder, a browser JS helper
+  and a demo page; docs/LARAVEL-ZPL-PRINTING.md is the full
+  recipe book (button -> print, controller -> print, receipt +
+  label same time, .zpl file URLs, extension rule patterns).
+
+- Details: RELEASE-NOTES-v3.5.37.md.
+
 ## What's new in v3.5.36 (THE RAW-SPOOL FIX - Windows RAW/ZPL
 labels now really reach the spooler)
 
