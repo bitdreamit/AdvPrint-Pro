@@ -13,6 +13,43 @@ Web page ──► Chrome extension ──► AdvPrint Pro hub (localhost:9235) 
 
 ---
 
+## What's new in v3.5.38 (THE TYPE-ROUTE RELEASE - every printer
+gets a default type, jobs find their printer by type, and
+printLabel() needs NO printer name)
+
+- PER-PRINTER DEFAULT TYPE - every printer card in the console
+  PRINTERS tab gets a **Type** select (All / default, ZPL label,
+  Text / ESC-POS, PDF, Image, Web page; default All = prints
+  everything exactly like before). The new TYPE ROUTES card below
+  the grid shows the same assignment as an ordered table
+  (add / remove / up / down / Save) - several rows of one type are
+  a fallback chain, first match wins.
+- THE TYPE ROUTER - a job WITHOUT an explicit printer walks the
+  rows of its type in order and prints on the FIRST printer that
+  is installed and visible; a hidden or uninstalled typed printer
+  (the manual enable/disable case) falls to the next row, then to
+  the default printer. Derived types: text+lang=zpl -> zpl,
+  text+lang=escpos -> text, thermal -> text, PDF/A4 -> pdf,
+  image -> image, page -> web. Applied to POST /print,
+  GET /print/zpl and POST /testprint. With NO routes configured
+  nothing changes at all.
+- printLabel() - `window.advprint.printLabel({kind:'zpl'|'text'|
+  'escpos'|'pdf'|'image'|'web', text|url|pdfBase64|pdfUrl|
+  imageBase64|html|pageUrl, title, copies, printer?})` - ONE call,
+  NO printer name mandatory; POST /print accepts the same
+  `printer_type` hint, and the /print answer now reports
+  `printer` + `routed_by` (explicit | route | default).
+- POST /printers/set-type + POST /testprint FIX - set-type is the
+  API twin of the printer-card Type select; the POST /testprint
+  endpoint actually EXISTS now (the console Test Page button used
+  to die with "unknown endpoint" - only the GET variant existed).
+- Docs - docs/DEVELOPER-API.md 2.5 (printLabel) + 3.7 (TYPE
+  ROUTES); docs/LARAVEL-ZPL-PRINTING.md section 8 (the "Page
+  content + ZPL label page" rule pitfall and the inline-vs-
+  attachment Content-Disposition warning).
+
+- Details: RELEASE-NOTES-v3.5.38.md.
+
 ## What's new in v3.5.37 (THE URL-PRINT RELEASE - one URL prints
 a label, receipt + label print at the same time, Zebra Browser
 Print stops fighting over port 9100)

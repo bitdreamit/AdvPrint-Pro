@@ -12,6 +12,23 @@
  *     pdfBase64 | pdfUrl | text | html | pageUrl,
  *     run_at, queue, dedupe, tray        (v3.2.7: full HTTP parity)
  *   })
+ *   window.advprint.printLabel({             -> v3.5.38 TYPE-ROUTE print
+ *     kind: "zpl" | "text" | "escpos" | "pdf" | "image" | "web"
+ *           (aliases: label -> zpl, txt -> text, a4 -> pdf,
+ *            img -> image, page -> web),
+ *     text | url | pdfBase64 | pdfUrl | imageBase64 | html | rawBase64,
+ *     title, copies, priority, printer?      (printer is OPTIONAL)
+ *   })
+ *     NO printer name needed: the job carries printer_type=<kind> and
+ *     the HUB picks the printer from its TYPE ROUTES - the first
+ *     printer whose default type matches (set per printer in the
+ *     console PRINTERS tab); none / disabled / hidden -> the next one
+ *     of that type, then the DEFAULT printer. kind "zpl" streams the
+ *     text verbatim as ZPL; "text" renders a receipt (use "escpos" to
+ *     send a raw ESC-POS stream instead); "pdf"/"image"/"web" print
+ *     the matching source. Resolves with the hub job JSON, which now
+ *     names the chosen printer in "printer" + "routed_by".
+ *   })
  *   v2.0 extras:
  *     priority: 1 (urgent) .. 9 (low)        -> queue jump
  *     pages: "1-3,5"                          -> page range (PDF prints)
@@ -104,7 +121,7 @@
   /* v2.6.2 SINGLE VERSION SOURCE: the version comes from the DOM
    * attribute stamped by the ISOLATED-world relay (which reads the
    * real manifest). The string below is only a last-resort fallback. */
-  var _apVerFallback = "3.5.36";
+  var _apVerFallback = "3.5.38";
   function _apVersion() {
     try {
       var v = document.documentElement &&
@@ -124,6 +141,8 @@
     printPdf: (url, opts) =>
       call(Object.assign({ fn: "printPdf", url: url }, opts || {})),
     print: (opts) => call(Object.assign({ fn: "print" }, opts || {})),
+    printLabel: (opts) =>
+      call(Object.assign({ fn: "printLabel" }, opts || {})),
     printPdfLink: printPdfLink
   };
 

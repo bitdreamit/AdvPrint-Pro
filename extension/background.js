@@ -1975,7 +1975,8 @@ chrome.runtime.onMessage.addListener((msg, sender, reply) => {
                 body: JSON.stringify({
                   ext_id: chrome.runtime.id,
                   name: "Chrome extension",
-                  version: "3.5.36" })
+                  version: chrome.runtime.getManifest()
+                    .version })
               });
               const d = await pr.json().catch(() => ({}));
               if (pr.ok && d && d.ok) {
@@ -2402,7 +2403,7 @@ async function handleApi(msg, sender) {
   }
   // read-only calls stay available even while disabled; printing calls
   // are refused so a disabled AdvPrint never prints from a page
-  const PRINT_FNS = ["printPage", "printPdf", "print"];
+  const PRINT_FNS = ["printPage", "printPdf", "print", "printLabel"];
   if (PRINT_FNS.includes(req.fn) && cfg.enabled === false) {
     throw new HubError("AdvPrint is disabled - enable it in the Console (Power Switches)");
   }
@@ -2471,6 +2472,10 @@ async function handleApi(msg, sender) {
       if (o.dedupe != null) body.dedupe = o.dedupe;   // false = allow repeats
       if (o.tray) body.tray = o.tray;                 // CUPS tray select
       if (o.watermark_text) body.watermark_text = o.watermark_text;
+      // v3.5.38 TYPE ROUTES parity: a "printer_type" (aliases
+      // printer_kind / type) routes the job WITHOUT naming a printer
+      const _pt = o.printer_type || o.printerKind || o.type;
+      if (_pt) body.printer_type = String(_pt);
       if (!body.pdf_base64 && !body.pdf_url && body.text == null &&
           body.html == null && !body.page_url && !body.raw_base64) {
         throw new HubError("advprint.print: provide pdfBase64, pdfUrl, text, html, pageUrl or rawBase64");
@@ -2478,6 +2483,89 @@ async function handleApi(msg, sender) {
       const out = await hubPrint(body);
       await rememberJob({ id: out.job_id, title: body.title,
                           printer: body.destination === "file" ? "File (PDF)" : "default",
+                          status: out.status || "queued" });
+      await flashBadge(true, "OK");
+      return out;
+    }
+    case "printLabel": {
+      /* v3.5.38 THE TYPE-ROUTE API - ONE call, NO printer name needed:
+       *   printLabel({ kind: "zpl" | "text" | "escpos" | "pdf" |
+       *                      "image" | "web",
+       *                text | url | pdfBase64 | pdfUrl | imageBase64 |
+       *                html | rawBase64, title, copies, priority,
+       *                printer? })
+       * The job carries printer_type=<kind> and the HUB's TYPE ROUTES
+       * pick the printer: the first printer whose default type matches
+       * (assigned per printer in the console PRINTERS tab) that is
+       * installed and visible; none -> the DEFAULT printer. kind
+       * aliases: label->zpl, txt/txt->text, receipt->text, a4->pdf,
+       * img->image, page->web. kind "zpl" streams text VERBATIM
+       * (^XA...^XZ byte-for-byte), "text" renders a receipt page, and
+       * "escpos" sends a raw ESC-POS stream. The hub answer reports the
+       * chosen printer in "printer" + "routed_by". */
+      const o = req;
+      const KINDMAP = { label: "zpl", zebra: "zpl", zpl: "zpl",
+                        txt: "text", text: "text", receipt: "text",
+                        escpos: "text", "esc-pos": "text",
+                        thermal: "text",
+                        pdf: "pdf", a4: "pdf", doc: "pdf",
+                        image: "image", img: "image", jpg: "image",
+                        jpeg: "image",
+                        web: "web", page: "web", html: "web" };
+      const ptype = KINDMAP[String(o.kind || o.type || "").toLowerCase()] || "";
+      if (!ptype) {
+        throw new HubError("advprint.printLabel: give kind: \"zpl\" | " +
+          "\"text\" | \"escpos\" | \"pdf\" | \"image\" | \"web\" " +
+          "(aliases label/txt/receipt/a4/img/page work too)");
+      }
+      const body = {
+        title: o.title || (ptype === "zpl" ? "label" : "api"),
+        printer: o.printer || "",
+        printer_type: ptype,          // <- the hub type router reads THIS
+        copies: o.copies || 1,
+        source: "website"
+      };
+      if (o.priority) body.priority = o.priority;
+      if (o.rawBase64) body.raw_base64 = o.rawBase64;
+      if (o.pdfBase64) body.pdf_base64 = o.pdfBase64;
+      if (o.pdfUrl) body.pdf_url = o.pdfUrl;
+      if (o.imageBase64) body.image_base64 = o.imageBase64;
+      if (o.html != null) body.html = o.html;
+      if (o.pageUrl) body.page_url = o.pageUrl;   // kind "web" via URL
+      if (o.text != null) body.text = o.text;
+      if (o.lang) {
+        body.lang = o.lang;           // explicit stream language wins
+      } else if (ptype === "zpl") {
+        body.lang = "zpl";            // verbatim ^XA...^XZ stream
+      } else if (String(o.kind || "").toLowerCase() === "escpos") {
+        body.lang = "escpos";         // raw ESC-POS receipt stream
+      }
+      // "url" -> a .zpl / plain-text URL the extension downloads first
+      // (the hub's GET /print/zpl?url= pull with its SSRF guard is the
+      // server-side twin of this door)
+      if (o.url && body.text == null && !body.raw_base64) {
+        const res = await fetch(o.url, { credentials: "omit" });
+        if (!res.ok) {
+          throw new HubError("printLabel: could not download " + o.url +
+                             " (HTTP " + res.status + ")");
+        }
+        body.text = await res.text();
+      }
+      if (body.text == null && !body.raw_base64 && !body.pdf_base64 &&
+          !body.pdf_url && !body.image_base64 && body.html == null &&
+          !body.page_url) {
+        throw new HubError("advprint.printLabel: provide text, url, " +
+          "pdfBase64, pdfUrl, imageBase64, html, pageUrl or rawBase64");
+      }
+      if (ptype === "zpl" && typeof body.text === "string" &&
+          !body.text.includes("^")) {
+        throw new HubError("printLabel: this text does not look like " +
+          "ZPL - no ^ commands found (ZPL labels start with ^XA)");
+      }
+      const out = await hubPrint(body);
+      await rememberJob({ id: out.job_id, title: body.title,
+                          printer: out.printer ||
+                                   ("type: " + ptype),
                           status: out.status || "queued" });
       await flashBadge(true, "OK");
       return out;

@@ -1217,13 +1217,42 @@ def validate_nsi_refs(V):
                 hints.append("- %s : restore it from the full source zip" % m)
         die("setup.nsi needs %d file(s) that do not exist:\n  - %s\n%s"
             % (len(missing), "\n  - ".join(missing), "\n".join(hints)))
+    # v3.5.5 GUARD: every setup.nsi File reference must resolve
+    nsi_path = rel("installer", "setup.nsi")
+    raw = open(nsi_path, encoding="utf-8", errors="replace", newline="").read()
     m = re.search(r'(?m)^OutFile\s+"\.\.[\\/]dist[\\/]AdvPrint-Pro-Setup-(.+)\.exe"',
-                  open(rel("installer", "setup.nsi"), encoding="utf-8",
-                       errors="replace").read())
-    if not m or m.group(1) != V:
-        die("installer/setup.nsi OutFile is %s - update it to:\n   %s"
-            % (('"%s"' % m.group(1)) if m else "missing/unparsable",
-               'OutFile "../dist/AdvPrint-Pro-Setup-%s.exe"' % V))
+                  raw)
+    if not m:
+        die('installer/setup.nsi has no parsable OutFile line - add:\n   %s'
+            % 'OutFile "../dist/AdvPrint-Pro-Setup-%s.exe"' % V)
+    # v3.5.38 AUTO-HEAL: a version bump that missed installer/setup.nsi
+    # used to abort the NSIS stage with "OutFile is 3.5.37 - update it
+    # to ...". This script already self-heals the install scripts and
+    # re-stages files an antivirus made vanish, so a stale version
+    # string gets the SAME treatment: rewrite the OutFile, the
+    # VIProductVersion / FileVersion / ProductVersion resources and the
+    # "DisplayVersion" uninstall-registry value to the release version
+    # and keep building. The file is edited in place, so the fix sticks.
+    healed = re.sub(
+        r'(?m)^(\s*OutFile\s+"\.\.[\\/]dist[\\/]AdvPrint-Pro-Setup-)[^"]+(\.exe")',
+        lambda mo: mo.group(1) + V + mo.group(2), raw)
+    healed = re.sub(
+        r'(?m)^(\s*VIProductVersion\s+")\d+\.\d+\.\d+(\.\d+)?(")',
+        lambda mo: mo.group(1) + V + ".0" + mo.group(3), healed)
+    healed = re.sub(
+        r'(?m)^(\s*VIAddVersionKey\s+(?:FileVersion|ProductVersion)\s+")'
+        r'\d+\.\d+\.\d+(\.\d+)?(")',
+        lambda mo: mo.group(1) + V + ".0" + mo.group(3), healed)
+    healed = re.sub(
+        r'(?m)^(\s*"DisplayVersion"\s+")\d+(?:\.\d+)+(")',
+        lambda mo: mo.group(1) + V + mo.group(2), healed)
+    healed = re.sub(
+        r'(AdvPrint-Pro-Setup-)\d+(?:\.\d+)+(\.exe)',
+        lambda mo: mo.group(1) + V + mo.group(2), healed)
+    if healed != raw:
+        with open(nsi_path, "w", encoding="utf-8", newline="") as f:
+            f.write(healed)
+        print("   auto-synced installer/setup.nsi version strings -> %s" % V)
 
 
 # ------------------------------------------------------------ DEB (pure python)

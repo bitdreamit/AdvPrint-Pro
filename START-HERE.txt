@@ -1,8 +1,33 @@
-AdvPrint Pro (Advanced Printer) v3.5.37 - START HERE
+AdvPrint Pro (Advanced Printer) v3.5.38 - START HERE
 ====================================================
 by Bit Dream IT - Innovative Healthcare Solutions
 
-QUICK NOTE ON v3.5.37 - THE URL-PRINT RELEASE
+QUICK NOTE ON v3.5.38 - THE TYPE-ROUTE RELEASE
+Every printer gets a default TYPE, jobs find their printer
+by type, and the Developer API learns printLabel() -
+NO printer name mandatory any more.
+1. Give each printer its type ONCE (console > Printers):
+   the Zebra card Type = "ZPL label", the XP-58 card Type =
+   "Text / ESC-POS", the HP stays "All / default" (prints
+   everything). The TYPE ROUTES card under the grid is the
+   ordered view of the same assignment (first match wins,
+   several rows of one type = fallback chain).
+2. From now on print WITHOUT naming a printer:
+   await window.advprint.printLabel({kind:'zpl', text:'^XA...^XZ'})
+   -> the Zebra. kind:'text' -> the XP-58. No zpl/text printer
+   exists (or it is disabled/hidden)? The DEFAULT printer
+   takes the job. POST /print accepts the same "printer_type"
+   hint and answers "printer" + "routed_by" so you always see
+   WHICH hardware got the job.
+3. The console Test Page button is FIXED - POST /testprint
+   existed only as GET before, so every press died with
+   "unknown endpoint" on 3.5.37.
+Docs: docs/DEVELOPER-API.md sections 2.5 + 3.7 and
+docs/LARAVEL-ZPL-PRINTING.md section 8 (the "Page content +
+ZPL label page" rule pitfall).
+Install the new advprint.py on the HUB PC and print.
+
+QUICK NOTE ON v3.5.37 (CARRIED) - THE URL-PRINT RELEASE
 Print a ZPL label by hitting ONE URL, print the lab
 receipt PDF and the ZPL label AT THE SAME TIME, and stop
 fighting Zebra Browser Print over port 9100.
@@ -84,7 +109,7 @@ TOKEN FINGERPRINT, /connect OPTION A, printto backend, the data
 folder move). The release zip carries the CRX signing key
 (extension-signing/advprint-printer.pem) again and the .gitignore
 lines that dropped it are gone - "python scripts\build-all.py"
-builds AdvPrint-Pro-Setup-3.5.37.exe. (The 3.5.32 zip shipped
+builds AdvPrint-Pro-Setup-3.5.38.exe. (The 3.5.32 zip shipped
 without the key, which is why the build stopped at "MISSING 1
 file(s): extension-signing/advprint-printer.pem" and the
 installation failed.)

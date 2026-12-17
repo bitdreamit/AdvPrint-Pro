@@ -1,6 +1,84 @@
 # Changelog - AdvPrint Pro (Advanced Printer)
 by Bit Dream IT - Innovative Healthcare Solutions
 
+## v3.5.38 - THE TYPE-ROUTE RELEASE (2026-12-17)
+
+The owner: "in printer settinting defaut printer print ok / but
+simple every printer kind/type if diffrent type seted defaut for
+this printer it managed auto print this seted type easy / suppost
+Hp printer is defaut it print all / same time ZDprinnter suppos on
+and set zpl or text ... await window.advprint.printLabel(type/kind=
+zpl/txt it must print using printer that is type zpl if no
+zpl/text exist it try defefaut simpe change in Developer api and
+printer default type it be by default all type input select
+diffrent type for this printer to solve ... type/kind = selecct
+zpl then select printer, agign type/kind = select option pdf, this
+type selected extention type override default printer easly so
+easy maanged no needed to send specific printer with name
+mandatory".
+
+- PER-PRINTER DEFAULT TYPE + TYPE ROUTES, ONE source of truth:
+  config.json "type_routes" - an ORDERED
+  [{"kind": "zpl", "printer": "ZDesigner..."}] list. Every printer
+  card in the console PRINTERS tab gets a Type select (All /
+  default, ZPL label, Text / ESC-POS, PDF, Image, Web page -
+  default All = print everything like before) that PROMOTES that
+  printer to the top of its type's rows (POST /printers/set-type
+  {name, type} is the API twin); GET /printers answers every
+  printer with its "type". The TYPE ROUTES card edits the rows
+  directly (add / remove / up / down / Save, POST /config
+  {type_routes}, validated + capped at 32, first match wins,
+  several rows of one type = a fallback chain).
+- THE TYPE ROUTER (resolve_printer_for_kind + job_route_kind): a
+  job WITHOUT an explicit printer walks the route rows of its
+  type IN ORDER and prints on the FIRST printer that is INSTALLED
+  and VISIBLE - a hidden or uninstalled typed printer (the
+  owner's manual enable/disable case) falls to the next row of
+  that type, then to the default printer ("if no zpl/text exist
+  it try default"). Derived types: raw+lang=zpl -> zpl,
+  raw+lang=escpos -> text, thermal -> text, a4 -> pdf,
+  page -> web, image -> image. Applied in POST /print (no
+  printer field), in GET /print/zpl (no ?printer= -> the zpl
+  route) and in POST /testprint (thermal -> text type, a4 ->
+  pdf type). With NO routes configured NOTHING changes - the
+  classic Selected / IP / OS-default chain stands.
+- THE DEVELOPER API: window.advprint.printLabel({kind:
+  "zpl"|"text"|"escpos"|"pdf"|"image"|"web", text | url |
+  pdfBase64 | pdfUrl | imageBase64 | html | pageUrl | rawBase64,
+  title, copies, priority, printer?}) - ONE call sends
+  "printer_type" to the hub so the TYPE ROUTER picks the printer
+  (no printer name mandatory any more; kind aliases label/zebra/
+  txt/receipt/a4/img/page accepted; kind:'zpl' streams text
+  verbatim with a ^-command guard, kind:'escpos' sends a raw
+  ESC-POS stream, kind:'url' downloads first); POST /print
+  accepts the same printer_type (aliases printer_kind / type) and
+  the /print answer reports "printer" + "routed_by" (explicit |
+  route | default) + echoes "printer_type".
+- POST /testprint FIX: the console printer-card Test Page button
+  POSTs /testprint but ONLY the GET variant existed - every press
+  died with "unknown endpoint" on 3.5.37. The POST twin renders
+  the same test page, honours the explicit printer and type-routes
+  when none is given.
+- Console: the TYPE ROUTES editor card (Add / Save routes, row
+  up/down/Remove, dirty-guard against the 3 s poll), the printer
+  card Type select with toast + rollback on error, and the card
+  line shows "type: zpl" next to the driver name. Version
+  fallbacks bumped.
+- Docs: docs/DEVELOPER-API.md 2.5 printLabel reference + 3.7 TYPE
+  ROUTES guide (+ printer_type in the option table, routed_by in
+  the response notes); docs/LARAVEL-ZPL-PRINTING.md section 8 -
+  the "Page content + ZPL label page" rule pitfall (a PURE URL
+  rule streams ZPL as lang=escpos receipt junk on a Zebra) and
+  the inline-vs-attachment Content-Disposition warning.
+- BUILD KIT FIX: installer/setup.nsi now carries 3.5.38 (OutFile,
+  VIProductVersion / FileVersion / ProductVersion, the
+  "DisplayVersion" uninstall-registry value and the setup-name
+  strings). A version bump that misses setup.nsi used to abort the
+  NSIS stage with "OutFile is 3.5.37 - update it to ..."; build-all
+  now AUTO-SYNCS those version strings from the release version and
+  keeps building (same self-heal philosophy as the install-script
+  re-staging).
+
 ## v3.5.37 - THE URL-PRINT RELEASE (2026-12-17)
 
 The owner: "hor my any areare specific url to hit and print

@@ -968,7 +968,7 @@ html[data-frame="flush"] .window{max-width:none;border-radius:0;border:none;box-
             <div class="stat g"><div class="d">7d 17 ok / 1 fail</div><div class="v">94.7%</div><div class="l">Success Rate</div></div>
             <div class="stat w"><div class="d">live</div><div class="v">4</div><div class="l">In Queue</div></div>
             <div class="stat r"><div class="d">1 offline</div><div class="v">3/4</div><div class="l">Printers Ready</div></div>
-            <div class="stat"><div class="d">hub</div><div class="v">v3.5.37</div><div class="l">Version</div></div>
+            <div class="stat"><div class="d">hub</div><div class="v">v3.5.38</div><div class="l">Version</div></div>
           </div>
 
           <!-- v3.2.3: the Quick-actions card is GONE - all six of its
@@ -1204,6 +1204,18 @@ html[data-frame="flush"] .window{max-width:none;border-radius:0;border:none;box-
               <div class="frow" style="margin:8px 0 0">
                 <button class="btn small" data-hpreset="1">&#128683; Hide common virtuals (PDF / XPS / OneNote / Fax)</button>
                 <span class="note" style="margin-left:8px">one click hides the usual virtual printers everywhere &mdash; console pickers, extension popup, child PCs, IPP queues and Bonjour &mdash; they still print by exact name</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="card" id="typeRoutesCard">
+            <div class="card-h">&#129520; Type routes &mdash; which printer takes which job type <span class="r">first match wins &middot; no match = default printer</span></div>
+            <div class="card-b">
+              <div id="typeRoutesBox"></div>
+              <div class="frow" style="margin:10px 0 0">
+                <button class="btn small" id="trAdd">+ Add route</button>
+                <button class="btn small blue" id="trSave">Save routes</button>
+                <span class="note" style="margin-left:8px">a job WITHOUT an explicit printer is matched by its type &mdash; <b>zpl</b> = ZPL stream, <b>text</b> = ESC-POS / receipt stream &amp; thermal text, <b>pdf</b> = PDF &amp; A4, <b>image</b>, <b>web</b> = page prints. The first row whose printer is installed and visible wins; several rows of one type = a fallback chain. Every printer card above has a <b>Type</b> select that puts that printer at the top of its type. Everything unmatched prints on the default printer &mdash; with no routes here, nothing changes.</span>
               </div>
             </div>
           </div>
@@ -1942,7 +1954,7 @@ https://reports.example.com/*</textarea>
               </div>
               <div class="frow" style="margin-bottom:8px">
                 <button class="btn small" style="background:#16a34a;border-color:#16a34a;color:#fff;font-weight:700">Download extension ZIP</button>
-                <span class="mono" style="font-size:11px;color:var(--blue-deep)">AdvPrint-Pro-Extension-v3.5.37.zip</span>
+                <span class="mono" style="font-size:11px;color:var(--blue-deep)">AdvPrint-Pro-Extension-v3.5.38.zip</span>
                 <span style="flex:1"></span>
                 <span style="font-size:10.5px;color:var(--muted)">served by this hub &mdash; works from ANY PC on the LAN</span>
               </div>
@@ -4416,8 +4428,12 @@ function renderPrinters(list){
       if (!p.is_default && badge) badge.remove();
       c.classList.toggle("off", p.status !== "ready");
       c.querySelector(".nm").textContent = p.name;
+      /* v3.5.38 TYPE ROUTES: the card line shows the printer's default
+         type ("zpl" / "text" / ...) so the assignment is visible at a
+         glance - "all" (the default) shows nothing, it prints all. */
       c.querySelector(".mdl").textContent = (p.is_default ? "OS default \u00b7 " : "") +
-        (p.model || p.driver || (p.ipp_queue ? "IPP queue" : "system printer"));
+        (p.model || p.driver || (p.ipp_queue ? "IPP queue" : "system printer")) +
+        (p.type && p.type !== "all" ? " \u00b7 type: " + p.type : "");
       var st = c.querySelector(".st");
       st.innerHTML = "<span>State <b>" + esc(p.status || "unknown") + "</b></span>" +
         "<span>Jobs <b>" + (p.jobs != null ? p.jobs : 0) + "</b></span>" +
@@ -4443,7 +4459,35 @@ function renderPrinters(list){
         /* v3.5.17 HIDE PRINTERS: Hide on every printer card - the
            printer slides into the grey Hidden printers card below. */
         '<button class="btn" data-hide="' + esc(p.name) +
-        '" title="Hide from every picker, IPP queue and Bonjour - still printable by exact name">Hide</button>';
+        '" title="Hide from every picker, IPP queue and Bonjour - still printable by exact name">Hide</button>' +
+        /* v3.5.38 TYPE ROUTES: this printer's DEFAULT TYPE - a job of
+           this type (zpl / text / pdf / image / web) without an explicit
+           printer prints HERE first (other printers of the same type
+           stay below as a fallback chain, then the default printer).
+           "All" = print everything, the pre-3.5.38 behaviour. The select
+           writes POST /printers/set-type immediately. */
+        '<select class="inp ptype" data-ptype="' + esc(p.name) +
+        '" data-was="' + esc(p.type || "all") +
+        '" style="height:28px;font-size:11px;padding:0 6px;max-width:200px" title="Default type: jobs of this type auto-print here first - no printer name needed in the job. All = this printer prints everything.">' +
+        [["all","Type: All (default)"],["zpl","Type: ZPL label"],
+         ["text","Type: Text / ESC-POS"],["pdf","Type: PDF"],
+         ["image","Type: Image"],["web","Type: Web page"]].map(function(k){
+          return '<option value="' + k[0] + '">' + k[1] + '</option>';
+        }).join("") + '</select>';
+      var psel = ops.querySelector("select.ptype");
+      if (psel) { psel.value = p.type || "all";
+        psel.addEventListener("change", async function(){
+          var nm = this.getAttribute("data-ptype"), v = this.value || "all";
+          var was = this.getAttribute("data-was") || "all";
+          try {
+            var r = await api("/printers/set-type",
+                              { method: "POST", body: { name: nm, type: v } });
+            toast(r.message || (nm + " type: " + v), "ok");
+            if (r.type_routes) syncTypeRoutes(r.type_routes, true);
+            poll();
+          } catch (e) { toast(e.message, "err"); this.value = was; }
+        });
+      }
       grid.appendChild(c);
     });
     if (!real.length && t0) {
@@ -4528,6 +4572,119 @@ function renderHiddenPrinters(list){
   if (!list.length) { box.style.display = "none"; box.innerHTML = ""; return; }
   box.innerHTML = html;
   box.style.display = "";
+}
+
+/* ---- v3.5.38 TYPE ROUTES (the routes editor card) ----
+   ONE source of truth on the hub: config.json "type_routes" - an
+   ORDERED [{kind, printer}] list. A job WITHOUT an explicit printer
+   walks the rows of its type in order and prints on the FIRST printer
+   that is installed and visible; no match -> the default printer.
+   This card edits the rows (add / remove / up / down / Save); the
+   printer cards' Type select writes the SAME list through
+   POST /printers/set-type (it promotes that printer to the top of its
+   type). typeRoutesCache is the EDITABLE working copy; _trDirty marks
+   unsaved user edits so the poll never clobbers them mid-edit. */
+var typeRoutesCache = [];     /* editable working copy [{kind, printer}] */
+var _trHubKey = "";           /* the hub's last-known serialized list */
+var _trDirty = false;         /* unsaved edits - poll must not rebuild */
+var _trRendered = false;      /* the card never rendered yet */
+var TR_KINDS = [["zpl", "ZPL label"], ["text", "Text / ESC-POS"],
+                ["pdf", "PDF"], ["image", "Image"], ["web", "Web page"]];
+function trKindOpts(sel){
+  return TR_KINDS.map(function(k){
+    return '<option value="' + k[0] + '"' + (sel === k[0] ? " selected" : "") +
+      '>' + k[1] + '</option>';
+  }).join("");
+}
+function syncTypeRoutes(hub, force){
+  /* hub = the authoritative list (from /config or a set-type answer). */
+  hub = hub || [];
+  var key = JSON.stringify(hub);
+  _trHubKey = key;
+  if (!force && _trDirty) return;        /* the user is editing - never clobber */
+  var changed = JSON.stringify(typeRoutesCache) !== key;
+  typeRoutesCache = hub.map(function(r){
+    return { kind: r.kind || "zpl", printer: r.printer || "" };
+  });
+  _trDirty = false;
+  if (force || changed || !_trRendered) {
+    _trRendered = true;
+    renderTypeRoutes();
+  }
+}
+function renderTypeRoutes(){
+  var box = document.getElementById("typeRoutesBox");
+  if (!box) return;
+  var prs = (printersCache || []).filter(function(p){ return !p.is_group; });
+  if (!typeRoutesCache.length) {
+    box.innerHTML = '<div class="note" style="margin:0">No type routes yet &mdash; every job prints on the default printer, exactly like before. Click <b>+ Add route</b>: pick the job TYPE, then the printer that should take it.</div>';
+    return;
+  }
+  box.innerHTML = typeRoutesCache.map(function(r, i){
+    var opts = prs.map(function(p){
+      return '<option' + (p.name === r.printer ? " selected" : "") + '>' +
+        esc(p.name) + '</option>';
+    }).join("") || '<option>' + esc(r.printer) + '</option>';
+    return '<div class="frow" data-trrow="' + i +
+      '" style="margin-bottom:6px;align-items:center">' +
+      '<span class="mono" style="font-size:10.5px;color:var(--muted);min-width:26px">' +
+      (i + 1) + '.</span>' +
+      '<select class="inp" style="min-width:135px" data-trkind="' + i + '">' +
+      trKindOpts(r.kind) + '</select>' +
+      '<span style="font-size:11px;color:var(--muted)">&#8594;</span>' +
+      '<select class="inp" style="min-width:250px;flex:1" data-trprinter="' + i + '">' +
+      opts + '</select>' +
+      (i > 0 ? '<button class="btn small" data-trup="' + i + '" title="Move up">&#9650;</button>' : '') +
+      (i < typeRoutesCache.length - 1 ? '<button class="btn small" data-trdown="' + i + '" title="Move down">&#9660;</button>' : '') +
+      '<button class="btn small danger" data-trdel="' + i + '">Remove</button></div>';
+  }).join("");
+  box.querySelectorAll("select[data-trkind]").forEach(function(s){
+    s.addEventListener("change", function(){
+      var i = +this.getAttribute("data-trkind");
+      if (typeRoutesCache[i]) {
+        typeRoutesCache[i].kind = this.value;
+        _trDirty = true;
+      }
+    });
+  });
+  box.querySelectorAll("select[data-trprinter]").forEach(function(s){
+    s.addEventListener("change", function(){
+      var i = +this.getAttribute("data-trprinter");
+      if (typeRoutesCache[i]) {
+        typeRoutesCache[i].printer = this.value;
+        _trDirty = true;
+      }
+    });
+  });
+}
+async function trSaveRoutes(){
+  try {
+    await api("/config", { method: "POST",
+                           body: { type_routes: typeRoutesCache } });
+    _trDirty = false;
+    toast(typeRoutesCache.length
+          ? "Type routes saved - " + typeRoutesCache.length + " row(s), first match wins"
+          : "Type routes cleared - every job prints on the default printer", "ok");
+    poll();
+  } catch (e) { toast(e.message, "err"); }
+}
+function wireTypeRoutesButtons(){
+  var add = document.getElementById("trAdd");
+  if (add && !add.dataset.bound) {
+    add.dataset.bound = "1";
+    add.addEventListener("click", function(){
+      var prs = (printersCache || []).filter(function(p){ return !p.is_group; });
+      typeRoutesCache.push({ kind: "zpl",
+                             printer: (prs[0] && prs[0].name) || "" });
+      _trDirty = true;
+      renderTypeRoutes();
+    });
+  }
+  var save = document.getElementById("trSave");
+  if (save && !save.dataset.bound) {
+    save.dataset.bound = "1";
+    save.addEventListener("click", trSaveRoutes);
+  }
 }
 
 /* ---- v3.3.2 REMOTE DEVICES in the printers list ----
@@ -5570,7 +5727,7 @@ function renderExt(audit){
     rows.slice(0, 6).forEach(function(r2){
       var tr = tmpl.cloneNode(true), td = tr.querySelectorAll("td");
       td[0].innerHTML = "<b>" + esc(r2.who) + "</b>";
-      td[1].textContent = "v" + (BOOT.version || "3.5.37");
+      td[1].textContent = "v" + (BOOT.version || "3.5.38");
       td[2].textContent = r2.at ? r2.at.slice(11, 19) : "\u2014";
       td[3].innerHTML = '<span class="chip ok"><span class="d"></span>PAIRED</span>';
       tbl.appendChild(tr);
@@ -5592,7 +5749,7 @@ function renderExt(audit){
       m2.textContent = BASE + "/extension/updates.xml";
   });
   var crxChip = document.querySelector("#p-extension .frow .chip.ok");
-  if (crxChip) crxChip.innerHTML = '<span class="d"></span>CRX v' + (BOOT.version || "3.5.37") + " READY";
+  if (crxChip) crxChip.innerHTML = '<span class="d"></span>CRX v' + (BOOT.version || "3.5.38") + " READY";
   /* v3.2.8 STALE-CRX GUARD: ask the hub which package it really
    * serves (/extension/info is open, no token). Older than the hub
    * itself -> Chrome never updates -> browsers keep the old bugs.
@@ -5805,7 +5962,7 @@ async function renderUpdate(res){
    builder stays as the fallback when the guide cannot load.
    ============================================================ */
 function docsHtml(){
-  var v = esc(BOOT.version || "3.5.37");
+  var v = esc(BOOT.version || "3.5.38");
   var ip = esc(BOOT.lan_ip || location.hostname || "127.0.0.1");
   var port = esc(String(BOOT.port || location.port || "9235"));
   var base = "http://" + ip + ":" + port;
@@ -6327,6 +6484,23 @@ function bindButtons(){
         toast(ru.message || ("Back in the list: " + uh), "ok");
       } catch (e) { toast(e.message, "err"); }
       loadPrintersAll(); poll(); }
+    /* v3.5.38 TYPE ROUTES editor: row up / down / remove (the working
+       copy only - the Save button posts it to POST /config) */
+    var trup = t.getAttribute && t.getAttribute("data-trup");
+    if (trup !== null) { var ti = +trup;
+      if (ti > 0 && ti < typeRoutesCache.length) {
+        var trm = typeRoutesCache.splice(ti, 1)[0];
+        typeRoutesCache.splice(ti - 1, 0, trm);
+        _trDirty = true; renderTypeRoutes(); } }
+    var trdn = t.getAttribute && t.getAttribute("data-trdown");
+    if (trdn !== null) { var tj = +trdn;
+      if (tj >= 0 && tj < typeRoutesCache.length - 1) {
+        var trn = typeRoutesCache.splice(tj, 1)[0];
+        typeRoutesCache.splice(tj + 1, 0, trn);
+        _trDirty = true; renderTypeRoutes(); } }
+    var trdl = t.getAttribute && t.getAttribute("data-trdel");
+    if (trdl !== null) { typeRoutesCache.splice(+trdl, 1);
+      _trDirty = true; renderTypeRoutes(); }
     var hpr = t.getAttribute && t.getAttribute("data-hpreset");
     if (hpr) { try { var rz = await api("/printers/hide-preset",
         { method: "POST", body: {} });
@@ -7375,6 +7549,10 @@ async function poll(){
     renderStats(h, st || {}, q || {}, pr || { printers: [] });
     renderLanRows();
     renderPrinters((pr && pr.printers) || []);
+    /* v3.5.38 TYPE ROUTES: mirror the hub's route list into the editor
+       card (skipped while the user has unsaved edits) + one-time wiring */
+    syncTypeRoutes((cfgCache && cfgCache.type_routes) || []);
+    wireTypeRoutesButtons();
     /* v3.3.5 MANUAL RE-SCAN: the remote cards render from the LAST
        manual scan (zero network) so they survive the grid rebuild -
        a FRESH probe of the other PC happens only in scanRemotePrinters

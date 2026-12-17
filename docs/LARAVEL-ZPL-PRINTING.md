@@ -26,7 +26,8 @@ Any page / button / QR ──► advprint.js (or a Laravel route)
 5. [Recipe D — receipt PDF + ZPL label at the SAME time](#5-recipe-d--receipt-pdf--zpl-label-at-the-same-time)
 6. [Recipe E — URL-pattern rules](#6-recipe-e--url-pattern-rules)
 7. [Zebra Browser Print and port 9100](#7-zebra-browser-print-and-port-9100)
-8. [Troubleshooting](#8-troubleshooting)
+8. [The rule pitfall — "Page content" + "ZPL label page" (v3.5.38)](#8-the-rule-pitfall--page-content--zpl-label-page-v3538)
+9. [Troubleshooting](#9-troubleshooting)
 
 ---
 
@@ -267,7 +268,48 @@ bind and the user saw "zebra browser print driver not run same time,
 
 ---
 
-## 8. Troubleshooting
+## 8. The rule pitfall — "Page content" + "ZPL label page" (v3.5.38)
+
+Two details decide whether a URL rule prints a REAL label or receipt
+junk on the Zebra. Both were verified on the live pipeline:
+
+**Pitfall 1 — a PURE URL rule streams ZPL as ESC-POS.** A rule with
+only a URL pattern and "What to print: Raw text/ZPL/ESC-POS stream"
+sends the page body with `lang:"escpos"` (the receipt builder), so the
+Zebra prints the ^XA text as garbage instead of a label. THE FIX: fill
+**Page content** (any string that occurs on the label page, e.g. `ZPL`)
+and set **URL TYPE = ZPL label page** — a content rule with kind `zpl`
+forces `lang:"zpl"`, and the page body reaches the printer
+**byte-for-byte** (`SENT raw N B · ^XA…^XZ` in the activity log).
+
+**Pitfall 2 — the Laravel response must be `inline`, not `attachment`.**
+
+```php
+// WRONG - Chrome downloads the file instead of rendering it, so the
+// page-content rule never sees any text and the rule cannot fire:
+return response($zpl, 200)
+    ->header('Content-Disposition', 'attachment; filename="tube-1.zpl"');
+
+// RIGHT - the browser renders the raw ZPL as plain text in a tab:
+return response($zpl, 200)
+    ->header('Content-Type', 'text/plain; charset=utf-8')
+    ->header('Content-Disposition', 'inline');
+```
+
+Body = the raw ZPL only (`^XA…^XZ`, no BOM, no HTML wrapper, ASCII
+label fields so latin-1 encoding is safe).
+
+**With v3.5.38 you can drop the printer name entirely:** give the
+Zebra the default type `zpl` (PRINTERS tab > Type select, or
+`POST /printers/set-type`) and a rule with NO printer routes every zpl
+job to the Zebra automatically — other zpl printers may follow as a
+fallback chain, and when no zpl printer exists the job falls back to
+the default printer. `window.advprint.printLabel({kind:'zpl', …})` in
+page code does the same with one call (Developer API 2.5 / 3.7).
+
+---
+
+## 9. Troubleshooting
 
 | Symptom | Fix |
 |---|---|

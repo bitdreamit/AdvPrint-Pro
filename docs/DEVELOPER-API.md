@@ -150,6 +150,7 @@ Extension panel.
 | `printPage({title, printer?, destination?})` | DOM render of the current tab → `POST /print` | job JSON |
 | `printPdf(url, {title, printer?, …})` | downloads the URL **with your login cookies**, uploads raw PDF | job JSON |
 | `print({…})` | generic `POST /print` | job JSON |
+| `printLabel({…})` **(v3.5.38)** | `POST /print` with `printer_type` — **no printer name needed**; the hub's TYPE ROUTES pick the printer | job JSON (+ `printer`, `routed_by`) |
 | `printPdfLink(url, title?, {timeout?, fallback?})` | silent print; on failure opens the URL in a tab (browser fallback) then **rejects** | job JSON |
 
 `destination: "file"` (or `printer: "__file__"`) saves as a PDF file
@@ -208,6 +209,45 @@ async function safePrint(payload) {
   return r.job_id;                                  // poll /jobs/{id} if needed
 }
 ```
+
+### 2.5 `window.advprint.printLabel()` — print by TYPE, no printer name (v3.5.38)
+
+The one-call label/receipt API. You say WHAT the job is (`kind`), the
+hub decides WHERE it prints from its **TYPE ROUTES** (section 3.7) —
+the first printer whose default type matches; none / disabled / hidden
+→ the **default printer**. No `printer:` name is mandatory any more.
+
+```js
+// a ZPL label -> the printer whose Type is "ZPL label" (the Zebra)
+await window.advprint.printLabel({
+  kind: 'zpl',                    // | "text" | "escpos" | "pdf" | "image" | "web"
+  text: '^XA^FO50,50^BCN,80,Y,N,N^FDTUBE-001^FS^XZ',
+  title: 'Tube 001', copies: 1
+});
+// a receipt -> the printer whose Type is "Text / ESC-POS" (the XP-58)
+await window.advprint.printLabel({ kind: 'text', text: 'TOTAL 35.50\\nTHANK YOU' });
+// a raw ESC-POS stream -> the same text-type printer, byte-for-byte
+await window.advprint.printLabel({ kind: 'escpos', text: '|center|HELLO' });
+// a PDF -> the printer whose Type is "PDF"
+await window.advprint.printLabel({ kind: 'pdf', pdfUrl: 'https://…/report.pdf' });
+// a .zpl URL -> downloaded, then routed exactly like kind:'zpl'
+await window.advprint.printLabel({ kind: 'zpl', url: 'https://…/label/123.zpl' });
+// r = {ok:true, job_id:44, kind:'raw', lang:'zpl', status:'printing',
+//      printer:'ZDesigner ZD230-203dpi ZPL', routed_by:'route', printer_type:'zpl', …}
+```
+
+| Field | Values | Notes |
+|---|---|---|
+| `kind` (or `type`) | `zpl` · `text` · `escpos` · `pdf` · `image` · `web` | aliases: `label`/`zebra`→`zpl`, `txt`/`receipt`/`thermal`→`text`, `a4`→`pdf`, `img`→`image`, `page`/`html`/`url`→`web`; missing/unknown → error |
+| payload | exactly ONE of `text` · `url` · `pdfBase64` · `pdfUrl` · `imageBase64` · `html` · `pageUrl` · `rawBase64` | `url` is downloaded first (plain text / .zpl); the hub `GET /print/zpl?url=` pull is the server-side twin |
+| `title`, `copies`, `priority` | as in `print()` | |
+| `printer` | optional exact name | given → used as-is (skips the type lookup) |
+| `lang` | optional override | `kind:'zpl'` already streams text verbatim as ZPL; `kind:'escpos'` sends a raw ESC-POS stream; `kind:'text'` renders a receipt page |
+
+The answer carries `printer` (the chosen destination) and
+`routed_by` — `route` (the type table picked it) · `explicit` (you
+named one) · `default` (nothing matched, default printer used) —
+so the page can log exactly which hardware got the job.
 
 ---
 
@@ -304,6 +344,7 @@ No payload → `400 {"ok":false,"error":"provide pdf_base64, pdf_url, …"}`.
 | `source` | string ≤ 20 | `"api"` | free tag shown in History |
 | `lang` | `escpos` \| `zpl` | `escpos` | with `text` in raw mode |
 | `cut` / `drawer` | bool | `true` / `false` | ESC/POS only |
+| `printer_type` **(v3.5.38)** | `zpl` \| `text` \| `pdf` \| `image` \| `web` | — | route by TYPE when no `printer` given; aliases `printer_kind`, `txt`/`escpos`/`a4`/`label`/`page`; beats the payload-derived kind; see 3.7 |
 
 ### 3.5 The response
 
@@ -335,6 +376,11 @@ No payload → `400 {"ok":false,"error":"provide pdf_base64, pdf_url, …"}`.
 * `duplicate: true` — an identical job (title+printer+kind+content
   hash) was accepted within the dedupe window (default 5 min); the
   block message names the original job id.
+* `printer` + `routed_by` **(v3.5.38)** — WHERE the job went and WHY:
+  `routed_by` is `explicit` (you sent a printer name) · `route` (the
+  TYPE ROUTES table picked it) · `default` (nothing matched — the
+  classic destination chain: selected / IP printer / OS default).
+  `printer_type` echoes your type hint when you sent one.
 
 ### 3.6 Errors
 
@@ -345,6 +391,55 @@ No payload → `400 {"ok":false,"error":"provide pdf_base64, pdf_url, …"}`.
 | 403 | IPP Print-Job from a browser Origin · non-local caller touching a UI-only route |
 | 421 | `Host` header is not this hub |
 | 500 | html/page render failure |
+
+### 3.7 v3.5.38 TYPE ROUTES — every printer gets a default type
+
+Give every printer a **default type** once, and jobs find their printer
+by themselves — no `printer:` name mandatory in any call any more.
+
+* **Where to set it** — the console **PRINTERS** tab: every printer card
+  has a **Type** select (`All / default` · `ZPL label` · `Text / ESC-POS`
+  · `PDF` · `Image` · `Web page`, default `All` = prints everything,
+  exactly the old behaviour). The TYPE ROUTES card below the grid shows
+  the same assignment as an ordered table you can add / remove /
+  reorder; several rows of one type = a **fallback chain**.
+* **How a job is routed** — a job WITHOUT an explicit printer walks the
+  rows of its type **in order** and prints on the FIRST printer that is
+  installed and visible. A hidden or uninstalled typed printer (the
+  manual enable/disable case) is skipped → the next row of that type →
+  then the **default printer**. With NO routes configured nothing
+  changes at all.
+* **Where routing applies** — `POST /print` (no `printer` field),
+  `GET /print/zpl` (no `?printer=` → the zpl route), `POST /testprint`
+  (no printer → thermal routes to the text-type printer, a4 to the
+  pdf-type printer) and every extension path that does not name a
+  printer. An explicit printer name always wins.
+* **How the job's type is derived** (no `printer_type` given):
+  `text + lang=zpl` → **zpl** · `text + lang=escpos` → **text** ·
+  plain thermal text → **text** · PDF / A4 → **pdf** · image → **image**
+  · html / page_url → **web**.
+* **API twins** —
+  `POST /printers/set-type {"name":"ZDesigner ZD230-203dpi ZPL","type":"zpl"}`
+  (one printer's type; `type:"all"` clears it) and
+  `POST /config {"type_routes":[{"kind":"zpl","printer":"…"},…]}` (the
+  whole ordered table, first match wins). `GET /printers` answers every
+  printer with its `type` field; `GET /config` carries `type_routes`.
+
+```bash
+# once: the Zebra takes zpl, the XP-58 takes text
+curl -X POST http://127.0.0.1:9235/printers/set-type \
+  -H "X-AdvPrint-Token: $TOKEN" -H "Content-Type: application/json" \
+  -d '{"name":"ZDesigner ZD230-203dpi ZPL","type":"zpl"}'
+curl -X POST http://127.0.0.1:9235/printers/set-type \
+  -H "X-AdvPrint-Token: $TOKEN" -H "Content-Type: application/json" \
+  -d '{"name":"XP-58","type":"text"}'
+
+# from now on: no printer name needed anywhere
+curl -X POST http://127.0.0.1:9235/print \
+  -H "X-AdvPrint-Token: $TOKEN" -H "Content-Type: application/json" \
+  -d '{"text":"^XA…^XZ","lang":"zpl","title":"Tube 7"}'
+# -> {"ok":true, "printer":"ZDesigner ZD230-203dpi ZPL", "routed_by":"route", …}
+```
 
 ---
 
