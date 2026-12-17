@@ -1,4 +1,4 @@
-/* AdvPrint Pro v3.5.34 - Options = BRANDING + THE HUB ADDRESS.
+/* AdvPrint Pro v3.5.36 - Options = BRANDING + THE HUB ADDRESS.
    Every other option lives inside the hub console (THE ONE UI).
    v3.5.28 THE FLEET: the hub ADDRESS is now a real setting here -
    default http://127.0.0.1:9235 (this PC's own hub); a PC with NO

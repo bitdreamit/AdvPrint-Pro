@@ -1975,7 +1975,7 @@ chrome.runtime.onMessage.addListener((msg, sender, reply) => {
                 body: JSON.stringify({
                   ext_id: chrome.runtime.id,
                   name: "Chrome extension",
-                  version: "3.5.34" })
+                  version: "3.5.36" })
               });
               const d = await pr.json().catch(() => ({}));
               if (pr.ok && d && d.ok) {

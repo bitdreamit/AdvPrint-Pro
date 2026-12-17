@@ -13,6 +13,67 @@ Web page ──► Chrome extension ──► AdvPrint Pro hub (localhost:9235) 
 
 ---
 
+## What's new in v3.5.36 (THE RAW-SPOOL FIX - Windows RAW/ZPL
+labels now really reach the spooler)
+
+The reason column added in v3.5.35 finally showed WHY the
+labels died: "argument 3: TypeError: expected LP_c_void_p
+instance instead of pointer to DOCINFO1". The hub's Windows
+RAW sender called StartDocPrinterW with a generic void-pointer
+argument declaration, so ctypes rejected the DOCINFO1 pointer
+at call time - every RAW (ZPL / ESC/POS) job failed BEFORE one
+byte reached the printer, while the hub had already answered
+ok:true (that only means the job was ACCEPTED; the worker
+prints after the response). What changed:
+
+- THE PROTOTYPE: StartDocPrinterW arg 3 is now a real
+  POINTER(DOCINFO1) and DOCINFO1 carries real LPCWSTR members
+  assigned as Python strings - the struct owns its buffers
+  (the old cast-to-c_void_p pattern kept addresses of
+  TEMPORARY string objects: a use-after-free).
+- BELT-AND-BRACES: a winspool call rejected by ctypes in the
+  SETUP phase raises RawSpoolSetupError - retryable with the
+  normal backoff, never a silent DEAD row.
+- UNCHANGED: setup-phase failures auto-retry (10 s / 20 s);
+  mid-stream failures keep the no-auto-retry dead-letter rule;
+  WritePrinter verifies every byte.
+- The extension version moves to 3.5.36 with the hub (the fix
+  itself is hub-side).
+
+- Details: RELEASE-NOTES-v3.5.36.md.
+
+## What's new in v3.5.35 (THE DEAD-HISTORY FIX - labels that
+failed in a busy moment now retry instead of dying)
+
+The hub history showed Sample label / Sample label-reprint
+jobs as DEAD while the label workflow kept printing. Root
+cause: RAW (ZPL/ESC/POS) jobs never auto-retried - by design
+for MID-STREAM failures (the label may be half-printed), but
+the rule also caught SETUP-PHASE failures (printer not
+reachable / StartDocPrinter / StartPagePrinter) where NOT ONE
+byte reached the printer, so a busy spooler or driver moment
+dead-lettered three labels in a row - and the row never said
+why. What changed:
+
+- SETUP-PHASE RAW failures raise RawSpoolSetupError and get
+  the normal exponential backoff (10 s / 20 s) - the job
+  self-heals and the history shows PRINTED. Nothing was ever
+  sent, so retrying cannot duplicate a label.
+- MID-STREAM failures (WritePrinter errors, no-answer
+  timeouts) keep the no-auto-retry dead-letter rule - one
+  Reprint click reprints them on purpose.
+- THE REASON ON EVERY ROW: the ONE-UI history table shows the
+  stored error text under the status chip (dead / failed /
+  held / retrying rows); the classic console history shows it
+  next to the status. "Dead" never arrives without its
+  reason again.
+- SHORT-WRITE GUARD: WritePrinter verifies the spooler
+  accepted every byte; a short write fails loudly.
+- The extension version moves to 3.5.35 with the hub (the
+  fix itself is hub-side).
+
+- Details: RELEASE-NOTES-v3.5.35.md.
+
 ## What's new in v3.5.34 (THE CENTER STATUS FIX - the popup said
 HUB OFFLINE while printing worked through the center hub)
 

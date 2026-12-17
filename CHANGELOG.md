@@ -1,6 +1,81 @@
 # Changelog - AdvPrint Pro (Advanced Printer)
 by Bit Dream IT - Innovative Healthcare Solutions
 
+## v3.5.36 - THE RAW-SPOOL FIX (2026-12-17)
+
+The owner: "#23 2026-12-17 16:36:23 Sample label ZDesigner
+ZD230-203dpi ZPL RAW DEAD argument 3: TypeError: expected
+LP_c_void_p instance instead of pointer to DOCINFO1".
+
+The reason column the v3.5.35 release put on every DEAD row
+exposed the REAL root cause: `raw_print_windows` declared
+`StartDocPrinterW.argtypes = [c_void_p, DWORD,
+POINTER(c_void_p)]` and then called `StartDocPrinterW(h, 1,
+byref(DOCINFO1))`. ctypes rejects a byref(DOCINFO1) for an
+LP_c_void_p argtype AT CALL TIME with exactly that
+ArgumentError - so EVERY Windows RAW (ZPL / ESC/POS) job died
+in the SETUP phase before ONE byte reached the printer. The
+hub had already answered ok:true / status:"printing" (that
+only means the job was ACCEPTED - the worker prints after the
+response), so the labels never came out and the history showed
+DEAD.
+
+- THE PROTOTYPE: arg 3 is now POINTER(DOCINFO1) and DOCINFO1
+  declares real LPCWSTR (c_wchar_p) members assigned as Python
+  strings so the struct owns its buffers (the old
+  cast-to-c_void_p pattern stored raw addresses of TEMPORARY
+  c_wchar_p objects - a use-after-free).
+- THE BELT-AND-BRACES GUARD: a winspool call rejected by
+  ctypes in the SETUP phase (any future prototype mismatch)
+  raises RawSpoolSetupError - retryable with the normal
+  backoff, never a silent DEAD row.
+- THE REST OF THE 3.5.35 CONTRACT STANDS: setup-phase failures
+  (printer not reachable / StartDocPrinter / StartPagePrinter)
+  auto-retry 10 s / 20 s; mid-stream failures (bytes already
+  flowing) keep the no-auto-retry dead-letter rule;
+  WritePrinter verifies every byte.
+- The extension version moves to 3.5.36 with the hub (the fix
+  itself is hub-side; the embedded EXT_ZIP_B64 + signed CRX
+  are rebuilt so the hub serves the matching extension).
+
+## v3.5.35 - THE DEAD-HISTORY FIX (2026-12-17)
+
+The owner: "#19/#20 Sample label, #21 Sample label-reprint (ZDesigner
+ZD230-203dpi ZPL, RAW) show DEAD in the history with a Reprint button -
+in history it show Dead - while the console proves the label workflow
+kept printing ([AdvPrint] result ok:true status:"printing", [Print]
+Printed ... in 995ms)".
+
+- THE SETUP-PHASE AUTO-RETRY: RAW (ZPL / ESC/POS) jobs never
+  auto-retried - the v2.9.1 rule exists to protect medical labels from
+  DUPLICATES, and it is correct for MID-STREAM failures (bytes already
+  flowing to the device, the label may be half-printed). But the same
+  rule also caught SETUP-PHASE failures (OpenPrinterW "printer not
+  reachable" / StartDocPrinter / StartPagePrinter) where NOT ONE byte
+  ever reached the printer - so one busy Windows-spooler / driver
+  moment dead-lettered three labels in a row and the workflow stopped
+  until somebody clicked Reprint. Those failures now raise
+  RawSpoolSetupError and get the NORMAL exponential backoff
+  (retry_base_seconds: 10 s / 20 s) - the job self-heals and the
+  history shows PRINTED. Retrying a setup failure can never duplicate
+  a label because nothing was ever sent.
+- MID-STREAM FAILURES KEEP THE NO-AUTO-RETRY RULE: WritePrinter
+  errors and no-answer timeouts still land in the dead-letter list
+  (one Reprint click reprints them on purpose).
+- THE REAL REASON ON EVERY ROW: the ONE-UI history table shows the
+  stored error text right under the status chip (dead / failed /
+  held / retrying rows) and the classic console history shows it
+  next to the status - "Dead" never arrives without its reason
+  again (the exact winspool error code says WHY the send was
+  refused; the extension popup already showed the text).
+- THE SHORT-WRITE GUARD: WritePrinter now verifies the spooler
+  accepted EVERY byte it was given - a short write fails loudly
+  with "WritePrinter accepted only N of M bytes (label may be
+  incomplete)" instead of silently reporting a printed label.
+- The extension version moves to 3.5.35 with the hub (the fix
+  itself is hub-side; the embedded EXT_ZIP_B64 + signed CRX are
+  rebuilt so the hub serves the matching extension).
+
 ## v3.5.34 - THE CENTER STATUS FIX (2026-12-09)
 
 The owner: "Hub offline - jobs are saved and will retry / Retry now /
