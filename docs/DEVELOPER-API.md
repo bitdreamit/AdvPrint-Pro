@@ -439,6 +439,35 @@ curl -X POST http://127.0.0.1:9235/print \
   -H "X-AdvPrint-Token: $TOKEN" -H "Content-Type: application/json" \
   -d '{"text":"^XA…^XZ","lang":"zpl","title":"Tube 7"}'
 # -> {"ok":true, "printer":"ZDesigner ZD230-203dpi ZPL", "routed_by":"route", …}
+
+### 3.8 GET /diag/printer — why do RAW labels fail on THIS queue (v3.5.39)
+
+A RAW/ZPL job that dies with `StartDocPrinter failed (winspool error 5)`
+was refused by the DRIVER/QUEUE before one byte was spooled. This
+endpoint reads the Windows spooler and answers WHY — the same one-line
+summary rides the DEAD row's error text, and the console printer card's
+**RAW diag** button opens it as a panel.
+
+```bash
+curl "http://127.0.0.1:9235/diag/printer?name=ZDesigner%20ZD230-203dpi%20ZPL&token=$TOKEN"
+```
+
+* `driver` + `driver_version` + `driver_date` — **the vendor driver must
+  be here**. `driver: "Microsoft IPP Class Driver"` = the vendor driver
+  was replaced (Windows protected print mode, or the driver was
+  removed) → turn WPP off (Settings → Bluetooth & devices → Printers &
+  scanners → Printer preferences → Windows protected print mode →
+  Turn off → Yes) and reinstall the ZDesigner driver.
+* `datatypes` + `raw_ok` — the print processor must offer **RAW**;
+  a queue without RAW cannot take ZPL / ESC-POS verbatim.
+* `attributes` / `status` — `work-offline` (untick *Use Printer
+  Offline*), `offline` / `error` / `paper-jam`, `pending-deletion`.
+* `port` — the same port a **Generic / Text Only** fallback queue must
+  use while the vendor driver is broken (labels print RAW through it
+  untouched).
+* `hints` — the targeted fix list; the first hint is what the DEAD row
+  carries. Full walkthrough: the built-in guide section 8.1
+  (`/docs/raw-denied`).
 ```
 
 ---

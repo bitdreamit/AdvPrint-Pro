@@ -968,7 +968,7 @@ html[data-frame="flush"] .window{max-width:none;border-radius:0;border:none;box-
             <div class="stat g"><div class="d">7d 17 ok / 1 fail</div><div class="v">94.7%</div><div class="l">Success Rate</div></div>
             <div class="stat w"><div class="d">live</div><div class="v">4</div><div class="l">In Queue</div></div>
             <div class="stat r"><div class="d">1 offline</div><div class="v">3/4</div><div class="l">Printers Ready</div></div>
-            <div class="stat"><div class="d">hub</div><div class="v">v3.5.38</div><div class="l">Version</div></div>
+            <div class="stat"><div class="d">hub</div><div class="v">v3.5.39</div><div class="l">Version</div></div>
           </div>
 
           <!-- v3.2.3: the Quick-actions card is GONE - all six of its
@@ -1954,7 +1954,7 @@ https://reports.example.com/*</textarea>
               </div>
               <div class="frow" style="margin-bottom:8px">
                 <button class="btn small" style="background:#16a34a;border-color:#16a34a;color:#fff;font-weight:700">Download extension ZIP</button>
-                <span class="mono" style="font-size:11px;color:var(--blue-deep)">AdvPrint-Pro-Extension-v3.5.38.zip</span>
+                <span class="mono" style="font-size:11px;color:var(--blue-deep)">AdvPrint-Pro-Extension-v3.5.39.zip</span>
                 <span style="flex:1"></span>
                 <span style="font-size:10.5px;color:var(--muted)">served by this hub &mdash; works from ANY PC on the LAN</span>
               </div>
@@ -4410,6 +4410,59 @@ function renderRecent(jobs){
 }
 
 /* ---- printers ---- */
+/* ---- v3.5.39 THE RAW DIAGNOSIS (printer card "RAW diag") ----
+   A refused RAW/ZPL job (winspool error 5) is the queue/driver saying
+   NO before one byte is spooled - the facts live in the Windows
+   spooler. This panel renders GET /diag/printer with the targeted
+   fix; the full walkthrough (Windows protected print, driver
+   reinstall, Generic / Text Only fallback) is guide section 8.1 -
+   /docs/raw-denied. */
+function showRawDiag(d){
+  d = d || {};
+  var old = document.getElementById("rawdiagbox");
+  if (old) old.remove();
+  var rows = "";
+  function row(k, v, bad){
+    if (v === "" || v == null || (Array.isArray(v) && !v.length)) v = "-";
+    if (Array.isArray(v)) v = v.join(", ");
+    rows += '<tr><td style="padding:3px 16px 3px 0;color:#64748b;white-space:nowrap;vertical-align:top">' + esc(k) +
+      '</td><td style="padding:3px 0;' + (bad ? "color:#dc2626;font-weight:600" : "") + 'word-break:break-word">' + esc(String(v)) + "</td></tr>";
+  }
+  var ippDriver = /ipp class driver/i.test(d.driver || "");
+  row("Printer", d.printer);
+  row("Driver", d.driver, ippDriver);
+  row("Driver version", ((d.driver_version || "") + (d.driver_date ? " (" + d.driver_date + ")" : "")).trim());
+  row("Port", d.port);
+  row("Print processor", d.processor);
+  row("Datatypes", d.datatypes, d.raw_ok === false);
+  row("RAW accepted", d.raw_ok == null ? "?" : (d.raw_ok ? "yes" : "NO"), d.raw_ok === false);
+  row("Queue flags", d.attributes);
+  row("Spooler status", d.status);
+  row("Jobs in queue", d.jobs);
+  row("Hub runs as", d.user);
+  var hints = (d.hints || []).map(function(h){
+    return "<li style='margin:6px 0'>" + esc(h) + "</li>"; }).join("");
+  var w = document.createElement("div");
+  w.id = "rawdiagbox";
+  w.style.cssText = "position:fixed;inset:0;background:rgba(2,6,23,.55);z-index:9999;display:flex;align-items:center;justify-content:center;padding:20px";
+  w.innerHTML = '<div style="background:#fff;color:#0f172a;max-width:640px;width:100%;max-height:86vh;overflow:auto;border-radius:14px;box-shadow:0 18px 40px rgba(2,6,23,.35)">' +
+    '<div style="padding:14px 22px;border-bottom:1px solid #e2e8f0;display:flex;align-items:center;gap:10px">' +
+    '<b style="font-size:15px">RAW diagnosis</b>' +
+    '<span style="font-size:12px;color:#64748b;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + esc(d.printer || "") + '</span>' +
+    '<button class="btn small" id="rdclose" style="margin-left:auto;flex:none">Close</button></div>' +
+    '<div style="padding:16px 22px">' +
+    '<table style="font-size:13px;border-collapse:collapse;width:100%">' + rows + "</table>" +
+    (hints ? '<div style="margin-top:14px;padding:12px 14px;background:#fff8eb;border:1px solid #f6d9a0;border-radius:10px"><b style="display:block;margin-bottom:4px">The fix</b><ul style="margin:0;padding-left:18px;font-size:13px">' + hints + "</ul></div>" : "") +
+    '<p style="margin:12px 0 0;font-size:12px;color:#64748b">Full walkthrough - every cause + the Generic / Text Only fallback: <a href="#" id="rddocs">guide 8.1 - the RAW label job is DEAD (winspool error 5)</a></p>' +
+    "</div></div>";
+  document.body.appendChild(w);
+  w.addEventListener("click", function(ev){ if (ev.target === w) w.remove(); });
+  var c = document.getElementById("rdclose");
+  if (c) c.addEventListener("click", function(){ w.remove(); });
+  var dc = document.getElementById("rddocs");
+  if (dc) dc.addEventListener("click", function(ev){ ev.preventDefault(); w.remove();
+    try { openDocs("raw-denied", "RAW label refused (winspool error 5)"); } catch (_e) {} });
+}
 function renderPrinters(list){
   printersCache = list || [];
   var real = printersCache.filter(function(p){ return !p.is_group; });
@@ -4452,7 +4505,13 @@ function renderPrinters(list){
           + " every printer - v3.4.6)"; }
       else { url.style.display = "none"; }
       var ops = c.querySelector(".ops");
+      /* v3.5.39 THE RAW DIAGNOSIS: the RAW diag button sits next to
+         Test Page - it answers "why do RAW/ZPL labels fail on THIS
+         printer" (driver + version, port, print processor, datatypes,
+         queue flags) with the targeted fix, guide section 8.1. */
       ops.innerHTML = '<button class="btn blue" data-ptest="' + esc(p.name) + '">Test Page</button>' +
+        '<button class="btn" data-rawdiag="' + esc(p.name) +
+        '" title="Why do RAW / ZPL labels fail here? Driver, port, datatypes, queue flags + the fix (guide 8.1)">RAW diag</button>' +
         '<button class="btn" data-setdef="' + esc(p.name) + '"' + (p.is_default ? " disabled" : "") +
         '>Set Default</button><button class="btn" data-open="' +
         esc(p.ipp_path || "") + '">Details</button>' +
@@ -5727,7 +5786,7 @@ function renderExt(audit){
     rows.slice(0, 6).forEach(function(r2){
       var tr = tmpl.cloneNode(true), td = tr.querySelectorAll("td");
       td[0].innerHTML = "<b>" + esc(r2.who) + "</b>";
-      td[1].textContent = "v" + (BOOT.version || "3.5.38");
+      td[1].textContent = "v" + (BOOT.version || "3.5.39");
       td[2].textContent = r2.at ? r2.at.slice(11, 19) : "\u2014";
       td[3].innerHTML = '<span class="chip ok"><span class="d"></span>PAIRED</span>';
       tbl.appendChild(tr);
@@ -5749,7 +5808,7 @@ function renderExt(audit){
       m2.textContent = BASE + "/extension/updates.xml";
   });
   var crxChip = document.querySelector("#p-extension .frow .chip.ok");
-  if (crxChip) crxChip.innerHTML = '<span class="d"></span>CRX v' + (BOOT.version || "3.5.38") + " READY";
+  if (crxChip) crxChip.innerHTML = '<span class="d"></span>CRX v' + (BOOT.version || "3.5.39") + " READY";
   /* v3.2.8 STALE-CRX GUARD: ask the hub which package it really
    * serves (/extension/info is open, no token). Older than the hub
    * itself -> Chrome never updates -> browsers keep the old bugs.
@@ -5962,7 +6021,7 @@ async function renderUpdate(res){
    builder stays as the fallback when the guide cannot load.
    ============================================================ */
 function docsHtml(){
-  var v = esc(BOOT.version || "3.5.38");
+  var v = esc(BOOT.version || "3.5.39");
   var ip = esc(BOOT.lan_ip || location.hostname || "127.0.0.1");
   var port = esc(String(BOOT.port || location.port || "9235"));
   var base = "http://" + ip + ":" + port;
@@ -6469,6 +6528,13 @@ function bindButtons(){
     var pt = t.getAttribute && t.getAttribute("data-ptest");
     if (pt) { try { await api("/testprint", { method: "POST", body: { printer: pt } });
         toast("Test page queued on " + pt, "ok"); poll(); } catch (e) { toast(e.message, "err"); } }
+    /* v3.5.39 THE RAW DIAGNOSIS: one click explains a refused RAW/ZPL
+       job (winspool error 5) - the facts from the Windows spooler + the
+       targeted fix; the same summary rides the DEAD row's reason. */
+    var rdg = t.getAttribute && t.getAttribute("data-rawdiag");
+    if (rdg) { try { var rrd = await api("/diag/printer?name=" +
+        encodeURIComponent(rdg)); showRawDiag(rrd); }
+      catch (e) { toast(e.message, "err"); } }
     /* v3.5.17 HIDE PRINTERS: Hide / Unhide / one-click preset */
     var hp = t.getAttribute && t.getAttribute("data-hide");
     if (hp) { try { var rh = await api("/printers/hide",

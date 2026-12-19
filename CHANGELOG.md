@@ -1,6 +1,63 @@
 # Changelog - AdvPrint Pro (Advanced Printer)
 by Bit Dream IT - Innovative Healthcare Solutions
 
+## v3.5.39 - THE RAW DIAGNOSIS RELEASE (2026-12-19)
+
+The owner: "in real printer when connect it not print but
+zdbrowser printer print" (history #35-#43: Sample label ->
+ZDesigner ZD230-203dpi ZPL, RAW, all DEAD "StartDocPrinter
+failed (winspool error 5 - the driver rejected the RAW job
+before any byte was sent)" while A4 kept printing) and
+"Docs - the full guide (with screenshots) http://127.0.0.1:9235/docs
+is many backdated manay think are missing in there update doc
+with base 3.5.38".
+
+- WHY error 5: StartDocPrinter is the DRIVER/QUEUE refusing to
+  open the RAW document BEFORE one byte is spooled (access
+  denied at job open). Rendered A4/PDF printing is untouched.
+  This is exactly what Windows protected print mode produces
+  when it swaps the vendor driver for the Microsoft IPP Class
+  Driver - and what a driver swap after a USB reconnect looks
+  like. The hub now MEASURES it instead of guessing.
+- THE RAW DIAGNOSIS: winspool_printer_diag() reads the Windows
+  spooler directly (GetPrinterW level 2, GetPrinterDriverW
+  level 6, EnumPrintProcessorDatatypesW; every probe
+  best-effort - the diagnosis can never break the send) and
+  answers the facts: driver name + version + date, port, print
+  processor, the datatypes the queue accepts (RAW present?),
+  the queue attributes (local / shared / network /
+  work-offline / pending-deletion), the spooler status bits,
+  the queued job count and the Windows user the hub runs as.
+- EVERY SETUP-PHASE ERROR TEXT NOW CARRIES THE DIAGNOSIS:
+  raw_print_windows appends a one-line summary + the first
+  targeted hint to the OpenPrinter / StartDocPrinter /
+  StartPagePrinter failure messages - the DEAD row itself says
+  WHY ("driver=Microsoft IPP Class Driver port=USB003
+  proc=winprint RAWok=NO ... | the queue sits on the Microsoft
+  IPP Class Driver - the vendor driver was REPLACED (Windows
+  protected print mode?): turn it off and reinstall the
+  ZDesigner driver - /docs/raw-denied").
+- THE RAW DIAG BUTTON: every printer card gets a RAW diag
+  button -> the new GET /diag/printer?name=... (+ /api/diag/
+  printer, token-gated like /printers) -> a readable panel with
+  the facts table, the fix highlighted in amber and a link to
+  guide section 8.1.
+- THE DOCS GUIDE CAUGHT UP (the owner's "many backdated"):
+  new section 8.1 "The RAW label job is DEAD - winspool error
+  5" at /docs/raw-denied (also in the TOC + the friendly 404
+  list) with the FULL walkthrough - what the diag line means,
+  Windows protected print mode (the exact Settings path to
+  turn it off + reinstall the vendor driver), the driver-lost-
+  after-USB-reconnect case, Work Offline, the spooler restart,
+  the Generic / Text Only fallback queue step-by-step, and WHY
+  Zebra Browser Print still prints while the queue refuses RAW.
+  The guide also gains printer_type in the 4.2 options table,
+  the printLabel kind:"txt" example in 9a, the /printers/
+  set-type + /diag/printer rows in the 9e URL map, the RAW diag
+  button in 3.3's button list and the "queue must sit on the
+  vendor driver" note in 9c.
+- docs/DEVELOPER-API.md gains 3.8 GET /diag/printer.
+
 ## v3.5.38 - THE TYPE-ROUTE RELEASE (2026-12-17)
 
 The owner: "in printer settinting defaut printer print ok / but

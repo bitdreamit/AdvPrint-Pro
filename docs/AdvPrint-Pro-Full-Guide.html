@@ -371,6 +371,7 @@ figure.shot figcaption{padding:11px 16px 12px;font-size:13px;line-height:1.55;co
   <a class="tocard" data-slug="send-portal" href="#d-send"><span>6. Print from any phone (portal)</span><code>/docs/send-portal</code></a>
   <a class="tocard" data-slug="security" href="#d-security"><span>7. Tokens &amp; privacy</span><code>/docs/security</code></a>
   <a class="tocard" data-slug="troubleshooting" href="#d-trouble"><span>8. Troubleshooting</span><code>/docs/troubleshooting</code></a>
+  <a class="tocard" data-slug="raw-denied" href="#raw-denied"><span>8.1 RAW label refused (error 5)</span><code>/docs/raw-denied</code></a>
   <a class="tocard" data-slug="api" href="#devapi"><span>9. Developer API</span><code>/docs/api</code></a>
   <a class="tocard" data-slug="files" href="#files"><span>10. Files &amp; endpoints</span><code>/docs/files</code></a>
  </div>
@@ -545,9 +546,13 @@ figure.shot figcaption{padding:11px 16px 12px;font-size:13px;line-height:1.55;co
     counter, its <b>own queue URL on the hub port</b>
     (<code>ipp://&lt;ip&gt;:9235/ipp/print/&lt;printer&gt;</code> &#8212;
     other PCs add exactly THIS url as a network printer, section 5) and
-    four buttons:</p>
+    five buttons:</p>
  <ul>
   <li><b>Test Page</b> &#8212; prints a test page on that printer.</li>
+  <li><b>RAW diag</b> &#8212; why do RAW / ZPL labels fail on THIS
+      printer? One click opens the diagnosis panel (driver + version,
+      port, print processor, the datatypes the queue accepts, the queue
+      flags) with the targeted fix &#8212; <a href="#raw-denied">8.1</a>.</li>
   <li><b>Set Default</b> &#8212; makes it the OS default (Windows
       dialog-free default set).</li>
   <li><b>Details</b> &#8212; opens the per-printer panel: driver, state,
@@ -913,6 +918,15 @@ figure.shot figcaption{padding:11px 16px 12px;font-size:13px;line-height:1.55;co
   <tr><td><code>printer</code></td><td>"" / exact name / group name</td>
       <td>"" = the Print destination; a group prints on its first ready
           member; a hidden printer still prints by exact name.</td></tr>
+  <tr><td><code>printer_type</code></td><td><code>zpl</code> &#183;
+      <code>text</code>/<code>escpos</code> &#183; <code>pdf</code>/
+      <code>a4</code> &#183; <code>image</code> &#183;
+      <code>web</code> (aliases <code>printer_kind</code>,
+      <code>type</code>, <code>txt</code>, <code>label</code>,
+      <code>page</code>)</td>
+      <td>no printer name needed - the TYPE ROUTES pick the printer
+          (3.3b); the answer reports <code>printer</code> +
+          <code>routed_by</code>.</td></tr>
   <tr><td><code>copies</code></td><td>1-99</td><td>copy count</td></tr>
   <tr><td><code>pages</code></td><td>"1-3,5" / "odd" / "even"</td>
       <td>print a page range or sides only</td></tr>
@@ -1387,6 +1401,78 @@ figure.shot figcaption{padding:11px 16px 12px;font-size:13px;line-height:1.55;co
 </div>
 
 <!-- ============================================================ -->
+<h3 id="raw-denied">8.1 The RAW label job is DEAD &#8212; winspool error
+  5<button class="slk" data-slug="raw-denied">/docs/raw-denied</button></h3>
+<div class="box">
+ <p><b>The symptom:</b> label jobs (RAW / ZPL / ESC-POS) to a REAL
+    printer die with <code>StartDocPrinter failed (winspool error 5 -
+    the driver refused the RAW job before any byte was sent)</code>
+    while normal A4 / PDF printing on the same machine keeps working
+    &#8212; and Zebra Browser Print (or the ZDesigner app's own preview)
+    still prints. Error 5 means <i>access denied</i>: the QUEUE / DRIVER
+    refused to open the RAW document <i>before one byte was spooled</i>.
+    It is not the network, not the cable and not the hub &#8212; the hub
+    retried it on its own (setup-phase failures auto-retry) and then
+    filed the row as DEAD, with the reason ON the row.</p>
+ <p><b>Step 1 &#8212; read the diagnosis:</b> Printers tab &#8594; the
+    printer card &#8594; <b>RAW diag</b>. The panel shows what the
+    Windows spooler knows about THIS queue: the driver name + version +
+    date, the port, the print processor, the datatypes the queue accepts
+    (<b>RAW</b> present?), the queue flags (work-offline / shared /
+    pending-deletion), the spooler status and the targeted fix. The same
+    summary rides the DEAD row's reason text, so old rows explain
+    themselves too once the hub is updated.</p>
+ <p><b>Cause 1 &#8212; Windows protected print mode (the usual suspect
+    on Windows 11):</b> when WPP is ON, Windows uninstalls the vendor
+    driver and every queue moves to the <i>Microsoft IPP Class
+    Driver</i> &#8212; which cannot pass RAW bytes through, so label
+    printing breaks while document printing works. The diagnosis line
+    says <code>driver=Microsoft IPP Class Driver</code>. Turn it OFF:
+    Start &#8594; <b>Settings &#8594; Bluetooth &amp; devices &#8594;
+    Printers &amp; scanners</b> &#8594; scroll to <b>Printer
+    preferences</b> &#8594; under <b>Windows protected print mode</b>
+    select <b>Turn Off</b> &#8594; <b>Yes</b> &#8594; then reinstall the
+    printer with its real ZDesigner / vendor driver (while WPP was
+    active, Windows deleted the old driver from its store).</p>
+ <p><b>Cause 2 &#8212; the driver got lost after a USB reconnect or a
+    Windows update:</b> remove the printer (Settings &#8594; Printers
+    &amp; scanners &#8594; Remove), remove the old driver package,
+    unplug + re-plug the printer, install the vendor driver (Zebra
+    Setup Utilities / the ZDesigner driver), re-add the printer, then
+    press RAW diag again &#8212; it must show the ZDesigner driver and
+    RAW ok.</p>
+ <p><b>Cause 3 &#8212; the queue is flagged Work Offline:</b> the
+    diagnosis shows the <code>work-offline</code> flag. Right-click the
+    printer in Windows &#8594; untick <i>Use Printer Offline</i>.</p>
+ <p><b>Cause 4 &#8212; a stuck spooler:</b> Services &#8594; restart
+    <i>Print Spooler</i>, power-cycle the printer, clear the queue, try
+    again.</p>
+ <p><b>The work-around while the driver is broken &#8212; Generic / Text
+    Only:</b> Add printer &#8594; "The printer that I want isn't
+    listed" &#8594; <b>Add a LOCAL printer</b> &#8594; use the SAME port
+    the diagnosis shows (e.g. <code>USB003</code>) &#8594; driver
+    <i>Generic / Text Only</i> &#8594; name it e.g. <code>Zebra
+    RAW</code> &#8594; in the hub's Printers tab set THIS entry's Type
+    to <b>ZPL label</b> (or point the TYPE ROUTES row at it). Generic /
+    Text Only hands RAW bytes to the port untouched &#8212; labels
+    print even when the ZDesigner driver refuses them.</p>
+ <div class="tip"><b>Why "zdbrowser" prints but the hub does not:</b>
+    Zebra Browser Print drives the printer through its own service
+    path &#8212; it does not depend on the ZDesigner queue accepting
+    RAW. The hub prints through the Windows spooler ON PURPOSE (one
+    queue, one history, LAN + IPP for free, no second driver to
+    babysit). Fix the queue per above and both tools print side by
+    side &#8212; the hub's RAW listener already avoids port 9100 for
+    exactly that reason (5.7 / 9e).</div>
+ <div class="ex"><b class="exb">Example</b>"#43 Sample label &#8594;
+    ZDesigner ZD230-203dpi ZPL &#8594; DEAD, winspool error 5": RAW diag
+    &#8594; <code>driver=Microsoft IPP Class Driver</code> &#8594; WPP
+    was ON. Turn Off + reinstall the ZDesigner driver &#8594; RAW diag
+    shows the ZDesigner driver + RAW ok &#8594; Reprint &#8594; the
+    label comes out.</div>
+</div>
+
+<!-- ============================================================ -->
 <h2 id="d-api"><span id="devapi"></span>9. Developer API &#8212; print
   from code<button class="slk" data-slug="api">/docs/api</button></h2>
 <div class="box">
@@ -1400,6 +1486,7 @@ await window.advprint.printers();        // the visible printer list
 await window.advprint.printPage({title:"Report"});        // print this page
 await window.advprint.printPdf(url, {title, printer});    // print a PDF link
 await window.advprint.printLabel({kind:"zpl", text:"^XA...^XZ"}); // label - the TYPE ROUTES pick the printer
+await window.advprint.printLabel({kind:"txt", text:"|center|#big RECEIPT\n|cut|", title:"Receipt", copies:2}); // ESC-POS -> the text-type printer
 await window.advprint.print({            // the full form
   title:"Invoice 42", printer:"HP LaserJet Pro", copies:2,
   pages:"1-3,5|odd|even", quality:"high", dpi:600, duplex:"long",
@@ -1470,7 +1557,11 @@ await window.advprint.print({            // the full form
      <code>^PW</code>/<code>^LL</code> label size and <code>^PQ</code>
      quantity. Delivery: Windows winspool RAW &#183; Linux
      <code>lp -o raw</code> &#183; upstream IP printer &#8594; direct
-     9100/631 socket.</p>
+     9100/631 socket. <b>Windows driver rule:</b> the queue must sit on
+     the vendor driver (ZDesigner) &#8212; if the printer card's RAW diag
+     button says <code>Microsoft IPP Class Driver</code>, the driver was
+     replaced (Windows protected print mode) and RAW is refused &#8212;
+     <a href="#raw-denied">8.1</a>.</p>
  </div>
 
  <h3>9e. URL &amp; token map</h3>
@@ -1493,6 +1584,12 @@ await window.advprint.print({            // the full form
   <tr><td><code>POST /print/combo</code></td><td>receipt PDF + ZPL
       label in ONE request &#8212; both print at the same time</td>
       <td>token</td></tr>
+  <tr><td><code>POST /printers/set-type</code></td><td>set a printer's
+      default type <code>{name, type}</code> - the API twin of the card
+      select (3.3b)</td><td>token</td></tr>
+  <tr><td><code>/diag/printer?name=</code></td><td>the RAW diagnosis of
+      one queue (driver, port, datatypes, flags + the fix) - the RAW
+      diag button's endpoint (8.1)</td><td>token</td></tr>
   <tr><td><code>/send?token=</code></td><td>phone upload portal</td>
       <td>token</td></tr>
   <tr><td><code>/jobs?limit=</code> &#183;

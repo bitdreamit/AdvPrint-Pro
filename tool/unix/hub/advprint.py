@@ -96,8 +96,8 @@ if _HUB_DIR not in sys.path:
     sys.path.insert(0, _HUB_DIR)
 
 
-VERSION = "3.5.38"
-VERSION_NAME = ("v3.5.38 (THE TYPE-ROUTE RELEASE - EVERY PRINTER GETS A DEFAULT TYPE AND JOBS FIND THEIR PRINTER BY TYPE - the owner: \"in printer settinting defaut printer print ok / but simple every printer kind/type if diffrent type seted defaut for this printer it managed auto print this seted type easy / suppost Hp printer is defaut it print all / same time ZDprinnter suppos on and set zpl or text ... await window.advprint.printLabel(type/kind=zpl/txt it must print using printer that is type zpl if no zpl/text exist it try defefaut simpe change in Developer api and printer default type it be by default all type input select diffrent type for this printer to solve ... type/kind = selecct zpl then select printer, agign type/kind = select option pdf, this type selected extention type override default printer easly so easy maanged no needed to send specific printer with name mandatory\" - WHAT SHIPPED IN v3.5.38 - (1) PER-PRINTER DEFAULT TYPE + TYPE ROUTES, ONE source of truth: config.json \"type_routes\" = an ORDERED [{\"kind\": \"zpl\", \"printer\": \"ZDesigner...\"}] list; every printer card in the console PRINTERS tab gets a Type select (All/default, ZPL label, Text/ESC-POS, PDF, Image, Web page - default All = print everything like before) that PROMOTES that printer to the TOP of its type's rows, POST /printers/set-type {name, type} is the API twin, GET /printers now answers every printer with its \"type\"; the TYPE ROUTES card edits the rows directly (add / remove / up / down / save, first match wins, several printers of one type = a fallback chain); (2) THE TYPE ROUTER: a job WITHOUT an explicit printer walks the route rows of its type IN ORDER and prints on the FIRST printer that is INSTALLED and VISIBLE - a hidden or uninstalled typed printer (the owner's manual enable/disable case) falls to the next row of that type, then to the default printer (\"if no zpl/text exist it try default\"); derived types: raw+lang=zpl -> zpl, raw+lang=escpos -> text, thermal -> text, a4 -> pdf, page -> web, image -> image; applied in POST /print, in GET /print/zpl (no ?printer= -> the zpl route) and in the raw URL layer; with NO routes configured NOTHING changes (the classic Selected / IP / OS-default chain stands); (3) THE DEVELOPER API: window.advprint.printLabel({kind: \"zpl\"|\"text\"|\"txt\"|\"pdf\"|\"image\"|\"web\", text | url | pdfBase64 | pdfUrl | html | imageBase64, title, copies, printer?}) - ONE call sends \"printer_type\" to the hub so the TYPE ROUTER picks the printer (no printer name mandatory any more), POST /print accepts the same \"printer_type\" (aliases printer_kind / txt / escpos / a4 / label / page) and the /print answer now reports \"printer\" + \"routed_by\" (explicit | route | default) so the caller sees WHICH printer the type table chose; (4) DOCS: docs/DEVELOPER-API.md gets the printLabel + printer_type section, docs/LARAVEL-ZPL-PRINTING.md gets the \"Page content + ZPL label page\" pitfall recipe (a PURE URL rule streams ZPL as lang=escpos receipt junk on a Zebra - a content rule with URL type ZPL label page forces lang=zpl byte-for-byte) and the inline-vs-attachment Content-Disposition warning. CARRIED: ""v3.5.37 (THE URL-PRINT RELEASE - ONE URL PRINTS THE LABEL, THE RECEIPT AND THE LABEL PRINT AT THE SAME TIME, AND ZEBRA BROWSER PRINT STOPS FIGHTING OVER PORT 9100 - the owner: \"hor my any areare specific url to hit and print through zpl please jsujjext rule and js script laravel url and controller code how managed any where just click buton to print zpl through AdvPrintjpl on rule url pattern creating also, priview page work ,it needed my extra option any web button hit and generate zpl to print specific one or multiple lavel print, some so when lab receipt print using specific pdf same time zpl to another print lavel same time. how i managege those situations .zebra browser print driver not run same time 9100 prort used same time it create a probelm also also solvethis probelm\" - after the 3.5.36 RAW-SPOOL FIX the labels really print (history shows PRINTED for #28-#31), so this release builds the URL layer on top of the WORKING base. WHAT SHIPPED IN v3.5.37 - (1) GET /print/zpl (+ /print/label, /api/print/zpl, /api/print/label): a plain <a href>, a window.open, a QR code or a Laravel redirect() now prints a ZPL label instantly - ?text=<urlencoded ^XA...^XZ> or ?url=<a .zpl / plain-text URL the hub downloads (the SAME SSRF guard as pdf_url, redirects re-guarded on every hop)> + &token= (every GET endpoint already accepts the token in the query string - browsers cannot send headers) + optional &printer= (validated against the installed list with a readable 400) / &title= / &copies=1..50 / &priority= / &queue=true (FIFO) / &dedupe=false; default = queue mode OFF, the label prints IMMEDIATELY in its own thread exactly like the page bridge. (2) POST /print/combo (+ /api/print/combo): the lab receipt PDF and the ZPL label ride ONE request and BOTH jobs print AT THE SAME TIME (queue mode off by default, each job in its own thread) - JSON {receipt: {pdf_base64 | pdf_url, printer, title, copies}, label: {text | raw_base64, printer, title, copies}} or multipart (Laravel Http::attach(pdf, $bytes) + the label_* text fields); both halves are validated BEFORE one job fires (a missing or broken half answers 400 with the exact fix, never a half-printed combo), the answer reports BOTH job ids, and the audit trail keeps one row for the pair. (3) THE ZEBRA 9100 FIX (zebra browser print driver not run same time, 9100 port used same time): Zebra Browser Print (Zebra\'s own driver companion) listens on localhost:9100 too - whichever app started second lost the bind; the hub\'s own RAW/ZPL label printing NEVER used that listener (labels go through the Windows spooler), so instead of fighting the JetDirect port now walks 9100 -> 9101 -> 9102 (raw_printer_fallback, default ON) and takes the first FREE port; the log + /health (raw_printer_port = the ACTUAL bound port, new raw_port_configured) + the LAN panel + the IPP guide all show the real port, the firewall helper opens 9101/9102 as well, and setting raw_printer_port 0 in config.json turns the listener off entirely - Zebra Browser Print and AdvPrint Pro then run side by side on the same PC. (4) THE LARAVEL KIT ships in the tree (laravel/): config/advprint.php (env ADVPRINT_HUB_URL / ADVPRINT_HUB_TOKEN), routes/advprint.php (the URL-pattern routes), AdvPrintController (label / labels multi / labelRedirect / zplFile / receiptAndLabel combo / printers), AdvPrintZpl (one ^XA...^XZ builder for the sample-collection tubes), advprint.js (browser helper: direct one-click + multi-label + combo through the page), a demo buttons blade and a README - plus docs/LARAVEL-ZPL-PRINTING.md with the full URL-pattern recipes (button -> print, server controller -> print, receipt + label same time, .zpl file URLs for GET /print/zpl?url=, and the extension rule patterns that auto-print matching lab URLs). CARRIED: ""v3.5.36 (THE RAW-SPOOL FIX - WINDOWS RAW/ZPL LABELS NOW REALLY REACH THE SPOOLER - the owner: \"#23 ... Sample label ZDesigner ZD230-203dpi ZPL RAW DEAD argument 3: TypeError: expected LP_c_void_p instance instead of pointer to DOCINFO1\" - the reason column the 3.5.35 release put on every DEAD row exposed the REAL root cause: raw_print_windows declared StartDocPrinterW.argtypes = [c_void_p, DWORD, POINTER(c_void_p)] and then called StartDocPrinterW(h, 1, byref(DOCINFO1)) - ctypes rejects a byref(DOCINFO1) for an LP_c_void_p argtype AT CALL TIME with exactly that ArgumentError, so EVERY Windows RAW (ZPL / ESC/POS) job died in the SETUP phase before ONE byte reached the printer; the hub had already answered ok:true / status:\"printing\" (that only means the job was ACCEPTED - the worker prints after the response), so the labels never came out and the history showed DEAD. WHAT SHIPPED IN v3.5.36 - (1) THE PROTOTYPE: arg 3 is now POINTER(DOCINFO1) and DOCINFO1 declares real LPCWSTR (c_wchar_p) members assigned as Python strings so the struct owns its buffers (the old cast-to-c_void_p pattern stored raw addresses of TEMPORARY c_wchar_p objects - a use-after-free). (2) THE BELT-AND-BRACES GUARD: a winspool call rejected by ctypes in the SETUP phase (any future prototype mismatch) raises RawSpoolSetupError - retryable with the normal backoff, never a silent DEAD row. (3) THE REST OF THE 3.5.35 CONTRACT STANDS: setup-phase failures (printer not reachable / StartDocPrinter / StartPagePrinter) auto-retry 10 s / 20 s; mid-stream failures (bytes already flowing) keep the no-auto-retry dead-letter rule; WritePrinter verifies every byte. CARRIED: ""v3.5.35 (THE DEAD-HISTORY FIX - LABELS THAT FAILED IN A BUSY MOMENT NOW RETRY INSTEAD OF DYING - + THE REAL REASON ON EVERY DEAD ROW - fresh clean base carried from the 3.5.34 release, the owner: \"in history it show Dead\" - the hub history showed #19/#20/#21 as DEAD (Sample label / Sample label-reprint jobs to the ZDesigner ZD230) while the label workflow kept printing - WHAT SHIPPED IN v3.5.35 - (1) THE SETUP-PHASE AUTO-RETRY: a RAW send that the Windows print spooler refused in the SETUP phase (printer not reachable / StartDocPrinter / StartPagePrinter) never handed ONE byte to the printer, so auto-retrying cannot duplicate a label - these failures now raise RawSpoolSetupError and get the normal exponential backoff (retry_base_seconds: 10 s / 20 s) instead of dead-lettering on the first hiccup; a busy spooler or driver moment self-heals and the history shows PRINTED. (2) THE REAL REASON ON EVERY ROW: the ONE-UI history table shows the stored error text right under the status chip (dead / failed / held / retrying rows) and the classic console history shows it next to the status - \"Dead\" never arrives without its reason again (the exact winspool error code says WHY the send was refused). (3) THE SHORT-WRITE GUARD: WritePrinter now verifies the spooler accepted EVERY byte (a short write fails loudly with \"accepted only N of M bytes\" instead of silently reporting a printed label). (4) MID-STREAM FAILURES KEEP THE NO-AUTO-RETRY RULE: a WritePrinter failure or a no-answer timeout may already hold part of the label, so those keep landing in the dead-letter list (one Reprint click reprints on purpose) - now WITH the reason visible on the row. CARRIED: ""v3.5.34 (CENTER STATUS FIX - THE POPUP SAID HUB OFFLINE WHILE PRINTING WORKED THROUGH THE CENTER HUB - the owner: \"hub offline show but print work, i think it show status off 127.0.0.1 but it connected enterpchub, option not goes ceter pc view\" - WHAT SHIPPED IN v3.5.34 - (1) THE ACTIVE-HUB STATUS: hubStatus now probes the ACTIVE hub (the SAME self/center ladder the printing uses) instead of always probing 127.0.0.1:9235 - a child PC printing through the center hub shows CONNECTED (center hub) with the center's own version, and the offline banner + hint name the CENTER hub with the fix on THAT PC (start AdvPrint Pro there + FIX-FIREWALL.bat). (2) THE OPTIONS PAGE FOLLOWS THE ACTIVE HUB: the hub address row is always visible again (it was display:none forever), the page resolves the ACTIVE hub via hubState, Use this hub runs the SAME pairing handshake as the popup Setup panel (loopback = This PC hub, LAN address = the center + centerToken), the token lands in the RIGHT field (token vs centerToken) and the center hub's console opens in a new tab. (3) THE CACHE + SYNC FIX: config changes written from outside the background now invalidate the config cache + probe cache (a hub switch reaches the print path without a service-worker restart); the rules mirror, ext_prefs sync and extension update checks follow the ACTIVE hub; token auto-heal + tokenDetect heal the ACTIVE hub's own token field (loopback-guarded). (4) THE HUB-SERVED EXTENSION REBUILT: EXT_ZIP_B64 + the signed CRX (same extension ID) now carry 3.5.34, so child PCs pulling the extension from the center hub get the fix. CARRIED: ""v3.5.33 (THE COMPLETE BASE - THE WORKING 3.5.25 TREE + EVERY LATER FEATURE - THE SIGNING KEY SHIPS AGAIN - the owner: \"copy https://github.com/bitdreamit/AdvPrint-Pro/archive/refs/tags/v3.5.25.zip work fine other later all version probem. now 3.5.32 instailation failed base 3.5.25 then add later all version seture in latest 3.5.33\" - WHAT SHIPPED IN v3.5.33 - (1) THE SIGNING KEY IS BACK IN THE RELEASE ZIP: extension-signing/advprint-printer.pem (byte-identical to the key every release since 3.5.25 signed the CRX with) ships in the source zip again, and the .gitignore lines (*.pem, extension-signing/) that let an export silently drop it are GONE - build-all's REQUIRED_TREE_FILES preflight passes and AdvPrint-Pro-Setup-3.5.33.exe builds; the 3.5.32 source zip shipped WITHOUT the key, which is exactly why the build stopped at \"MISSING 1 file(s): extension-signing/advprint-printer.pem\" and the installation failed. (2) THE COMPLETE BASE: this tree is the WORKING 3.5.25 product line, complete, with EVERY later-version feature stacked on top and nothing dropped - ONE UI console (17 tabs), LAN sharing + the mDNS advprint.local domain, IPP 631 + RAW 9100 + fast print, fleet peers + /api/peers, rules, ONE CONFIG FILE + TOKEN FINGERPRINT, GET /api/local-token, /connect OPTION A, the printto backend, the data-folder migration, run_hub.bat/.sh + FIX-FIREWALL.bat. (3) THE LAN FIX STAYS factory-ON: share_lan true + the one-time marker migration upgrades configs saved by older releases, the LAN listener binds EVERY interface (IPv4 + IPv6) right after the loopback one, /health carries hub_fw, the console LAN card shows the blocked note + the one-click UAC fix, the boot log prints the LAN URLs other devices use + a FIREWALL warning, doctor reports LAN sharing + the firewall rule, FIX-FIREWALL.bat adds the TCP 9235 + UDP 5353 inbound rules in one double-click - other phones / PCs open /send and /ui with the token from any LAN address. (4) CARRIED: the whole REAL HUB BACK II release and every older feature, untouched. "
+VERSION = "3.5.39"
+VERSION_NAME = ("v3.5.39 (THE RAW DIAGNOSIS RELEASE - EVERY REFUSED LABEL ROW NOW EXPLAINS ITSELF, AND THE DOCS GUIDE IS CAUGHT UP WITH THE TYPE-ROUTE BASE - the owner: \"in real printer when connect it not print but zdbrowser printer print\" (history #35-#43: Sample label -> ZDesigner ZD230-203dpi ZPL, RAW, DEAD \"StartDocPrinter failed (winspool error 5 - the driver rejected the RAW job before any byte was sent)\" while A4 kept printing) + \"Docs - the full guide (with screenshots) http://127.0.0.1:9235/docs is many backdated many think are missing in there update doc with base 3.5.38\" - WHY error 5: StartDocPrinter is the DRIVER/QUEUE refusing to open the RAW document BEFORE one byte is spooled (access denied at job open); rendered A4/PDF printing is untouched, and it is exactly what Windows protected print mode produces when it swaps the vendor driver for the Microsoft IPP Class Driver. WHAT SHIPPED IN v3.5.39 - (1) THE RAW DIAGNOSIS: winspool_printer_diag() reads the Windows spooler directly (GetPrinterW level 2, GetPrinterDriverW level 6, EnumPrintProcessorDatatypesW; every probe best-effort - the diagnosis can never break the send it was called from) and answers the facts behind a refused RAW job - driver name + version + date, port, print processor, the datatypes the queue accepts (RAW present?), the queue attributes (local / shared / network / work-offline / pending-deletion), the spooler status bits (offline / error / paper-jam...), the queued job count and the Windows user the hub runs as; raw_print_windows now appends a ONE-LINE summary + the first targeted hint to EVERY setup-phase error text, so the DEAD row itself says WHY (\"driver=Microsoft IPP Class Driver port=USB003 proc=winprint RAWok=NO ... | the queue sits on the Microsoft IPP Class Driver - the vendor driver was REPLACED (Windows protected print mode?): turn it off and reinstall the ZDesigner driver - /docs/raw-denied\"). (2) THE RAW DIAG BUTTON: every printer card in the console PRINTERS tab gets a RAW diag button -> the new GET /diag/printer?name=... (+ /api/diag/printer) -> a readable panel with the facts table, the fix highlighted in amber and a link to the new guide section - the owner SEES the diagnosis before a single retry. (3) THE DOCS GUIDE CAUGHT UP (the owner: \"many backdated, many things missing\"): new section 8.1 \"The RAW label job is DEAD - winspool error 5\" at /docs/raw-denied (also in the TOC + the friendly 404 list) with the FULL walkthrough - what the diag line means, Windows protected print mode (the exact Settings path to turn it off + reinstall the vendor driver), the driver-lost-after-USB-reconnect case, Work Offline, the spooler restart, the Generic / Text Only fallback queue step-by-step, and WHY Zebra Browser Print still prints while the queue refuses RAW; the guide also gains printer_type in the 4.2 options table, the printLabel kind:\"txt\" example in 9a, the /printers/set-type + /diag/printer rows in the 9e URL map, the RAW diag button in the 3.3 button list and the \"queue must sit on the vendor driver\" note in 9c - version strings everywhere read 3.5.39. CARRIED: \"\"v3.5.38 (THE TYPE-ROUTE RELEASE - EVERY PRINTER GETS A DEFAULT TYPE AND JOBS FIND THEIR PRINTER BY TYPE - the owner: \"in printer settinting defaut printer print ok / but simple every printer kind/type if diffrent type seted defaut for this printer it managed auto print this seted type easy / suppost Hp printer is defaut it print all / same time ZDprinnter suppos on and set zpl or text ... await window.advprint.printLabel(type/kind=zpl/txt it must print using printer that is type zpl if no zpl/text exist it try defefaut simpe change in Developer api and printer default type it be by default all type input select diffrent type for this printer to solve ... type/kind = selecct zpl then select printer, agign type/kind = select option pdf, this type selected extention type override default printer easly so easy maanged no needed to send specific printer with name mandatory\" - WHAT SHIPPED IN v3.5.38 - (1) PER-PRINTER DEFAULT TYPE + TYPE ROUTES, ONE source of truth: config.json \"type_routes\" = an ORDERED [{\"kind\": \"zpl\", \"printer\": \"ZDesigner...\"}] list; every printer card in the console PRINTERS tab gets a Type select (All/default, ZPL label, Text/ESC-POS, PDF, Image, Web page - default All = print everything like before) that PROMOTES that printer to the TOP of its type's rows, POST /printers/set-type {name, type} is the API twin, GET /printers now answers every printer with its \"type\"; the TYPE ROUTES card edits the rows directly (add / remove / up / down / save, first match wins, several printers of one type = a fallback chain); (2) THE TYPE ROUTER: a job WITHOUT an explicit printer walks the route rows of its type IN ORDER and prints on the FIRST printer that is INSTALLED and VISIBLE - a hidden or uninstalled typed printer (the owner's manual enable/disable case) falls to the next row of that type, then to the default printer (\"if no zpl/text exist it try default\"); derived types: raw+lang=zpl -> zpl, raw+lang=escpos -> text, thermal -> text, a4 -> pdf, page -> web, image -> image; applied in POST /print, in GET /print/zpl (no ?printer= -> the zpl route) and in the raw URL layer; with NO routes configured NOTHING changes (the classic Selected / IP / OS-default chain stands); (3) THE DEVELOPER API: window.advprint.printLabel({kind: \"zpl\"|\"text\"|\"txt\"|\"pdf\"|\"image\"|\"web\", text | url | pdfBase64 | pdfUrl | html | imageBase64, title, copies, printer?}) - ONE call sends \"printer_type\" to the hub so the TYPE ROUTER picks the printer (no printer name mandatory any more), POST /print accepts the same \"printer_type\" (aliases printer_kind / txt / escpos / a4 / label / page) and the /print answer now reports \"printer\" + \"routed_by\" (explicit | route | default) so the caller sees WHICH printer the type table chose; (4) DOCS: docs/DEVELOPER-API.md gets the printLabel + printer_type section, docs/LARAVEL-ZPL-PRINTING.md gets the \"Page content + ZPL label page\" pitfall recipe (a PURE URL rule streams ZPL as lang=escpos receipt junk on a Zebra - a content rule with URL type ZPL label page forces lang=zpl byte-for-byte) and the inline-vs-attachment Content-Disposition warning. CARRIED: ""v3.5.37 (THE URL-PRINT RELEASE - ONE URL PRINTS THE LABEL, THE RECEIPT AND THE LABEL PRINT AT THE SAME TIME, AND ZEBRA BROWSER PRINT STOPS FIGHTING OVER PORT 9100 - the owner: \"hor my any areare specific url to hit and print through zpl please jsujjext rule and js script laravel url and controller code how managed any where just click buton to print zpl through AdvPrintjpl on rule url pattern creating also, priview page work ,it needed my extra option any web button hit and generate zpl to print specific one or multiple lavel print, some so when lab receipt print using specific pdf same time zpl to another print lavel same time. how i managege those situations .zebra browser print driver not run same time 9100 prort used same time it create a probelm also also solvethis probelm\" - after the 3.5.36 RAW-SPOOL FIX the labels really print (history shows PRINTED for #28-#31), so this release builds the URL layer on top of the WORKING base. WHAT SHIPPED IN v3.5.37 - (1) GET /print/zpl (+ /print/label, /api/print/zpl, /api/print/label): a plain <a href>, a window.open, a QR code or a Laravel redirect() now prints a ZPL label instantly - ?text=<urlencoded ^XA...^XZ> or ?url=<a .zpl / plain-text URL the hub downloads (the SAME SSRF guard as pdf_url, redirects re-guarded on every hop)> + &token= (every GET endpoint already accepts the token in the query string - browsers cannot send headers) + optional &printer= (validated against the installed list with a readable 400) / &title= / &copies=1..50 / &priority= / &queue=true (FIFO) / &dedupe=false; default = queue mode OFF, the label prints IMMEDIATELY in its own thread exactly like the page bridge. (2) POST /print/combo (+ /api/print/combo): the lab receipt PDF and the ZPL label ride ONE request and BOTH jobs print AT THE SAME TIME (queue mode off by default, each job in its own thread) - JSON {receipt: {pdf_base64 | pdf_url, printer, title, copies}, label: {text | raw_base64, printer, title, copies}} or multipart (Laravel Http::attach(pdf, $bytes) + the label_* text fields); both halves are validated BEFORE one job fires (a missing or broken half answers 400 with the exact fix, never a half-printed combo), the answer reports BOTH job ids, and the audit trail keeps one row for the pair. (3) THE ZEBRA 9100 FIX (zebra browser print driver not run same time, 9100 port used same time): Zebra Browser Print (Zebra\'s own driver companion) listens on localhost:9100 too - whichever app started second lost the bind; the hub\'s own RAW/ZPL label printing NEVER used that listener (labels go through the Windows spooler), so instead of fighting the JetDirect port now walks 9100 -> 9101 -> 9102 (raw_printer_fallback, default ON) and takes the first FREE port; the log + /health (raw_printer_port = the ACTUAL bound port, new raw_port_configured) + the LAN panel + the IPP guide all show the real port, the firewall helper opens 9101/9102 as well, and setting raw_printer_port 0 in config.json turns the listener off entirely - Zebra Browser Print and AdvPrint Pro then run side by side on the same PC. (4) THE LARAVEL KIT ships in the tree (laravel/): config/advprint.php (env ADVPRINT_HUB_URL / ADVPRINT_HUB_TOKEN), routes/advprint.php (the URL-pattern routes), AdvPrintController (label / labels multi / labelRedirect / zplFile / receiptAndLabel combo / printers), AdvPrintZpl (one ^XA...^XZ builder for the sample-collection tubes), advprint.js (browser helper: direct one-click + multi-label + combo through the page), a demo buttons blade and a README - plus docs/LARAVEL-ZPL-PRINTING.md with the full URL-pattern recipes (button -> print, server controller -> print, receipt + label same time, .zpl file URLs for GET /print/zpl?url=, and the extension rule patterns that auto-print matching lab URLs). CARRIED: ""v3.5.36 (THE RAW-SPOOL FIX - WINDOWS RAW/ZPL LABELS NOW REALLY REACH THE SPOOLER - the owner: \"#23 ... Sample label ZDesigner ZD230-203dpi ZPL RAW DEAD argument 3: TypeError: expected LP_c_void_p instance instead of pointer to DOCINFO1\" - the reason column the 3.5.35 release put on every DEAD row exposed the REAL root cause: raw_print_windows declared StartDocPrinterW.argtypes = [c_void_p, DWORD, POINTER(c_void_p)] and then called StartDocPrinterW(h, 1, byref(DOCINFO1)) - ctypes rejects a byref(DOCINFO1) for an LP_c_void_p argtype AT CALL TIME with exactly that ArgumentError, so EVERY Windows RAW (ZPL / ESC/POS) job died in the SETUP phase before ONE byte reached the printer; the hub had already answered ok:true / status:\"printing\" (that only means the job was ACCEPTED - the worker prints after the response), so the labels never came out and the history showed DEAD. WHAT SHIPPED IN v3.5.36 - (1) THE PROTOTYPE: arg 3 is now POINTER(DOCINFO1) and DOCINFO1 declares real LPCWSTR (c_wchar_p) members assigned as Python strings so the struct owns its buffers (the old cast-to-c_void_p pattern stored raw addresses of TEMPORARY c_wchar_p objects - a use-after-free). (2) THE BELT-AND-BRACES GUARD: a winspool call rejected by ctypes in the SETUP phase (any future prototype mismatch) raises RawSpoolSetupError - retryable with the normal backoff, never a silent DEAD row. (3) THE REST OF THE 3.5.35 CONTRACT STANDS: setup-phase failures (printer not reachable / StartDocPrinter / StartPagePrinter) auto-retry 10 s / 20 s; mid-stream failures (bytes already flowing) keep the no-auto-retry dead-letter rule; WritePrinter verifies every byte. CARRIED: ""v3.5.35 (THE DEAD-HISTORY FIX - LABELS THAT FAILED IN A BUSY MOMENT NOW RETRY INSTEAD OF DYING - + THE REAL REASON ON EVERY DEAD ROW - fresh clean base carried from the 3.5.34 release, the owner: \"in history it show Dead\" - the hub history showed #19/#20/#21 as DEAD (Sample label / Sample label-reprint jobs to the ZDesigner ZD230) while the label workflow kept printing - WHAT SHIPPED IN v3.5.35 - (1) THE SETUP-PHASE AUTO-RETRY: a RAW send that the Windows print spooler refused in the SETUP phase (printer not reachable / StartDocPrinter / StartPagePrinter) never handed ONE byte to the printer, so auto-retrying cannot duplicate a label - these failures now raise RawSpoolSetupError and get the normal exponential backoff (retry_base_seconds: 10 s / 20 s) instead of dead-lettering on the first hiccup; a busy spooler or driver moment self-heals and the history shows PRINTED. (2) THE REAL REASON ON EVERY ROW: the ONE-UI history table shows the stored error text right under the status chip (dead / failed / held / retrying rows) and the classic console history shows it next to the status - \"Dead\" never arrives without its reason again (the exact winspool error code says WHY the send was refused). (3) THE SHORT-WRITE GUARD: WritePrinter now verifies the spooler accepted EVERY byte (a short write fails loudly with \"accepted only N of M bytes\" instead of silently reporting a printed label). (4) MID-STREAM FAILURES KEEP THE NO-AUTO-RETRY RULE: a WritePrinter failure or a no-answer timeout may already hold part of the label, so those keep landing in the dead-letter list (one Reprint click reprints on purpose) - now WITH the reason visible on the row. CARRIED: ""v3.5.34 (CENTER STATUS FIX - THE POPUP SAID HUB OFFLINE WHILE PRINTING WORKED THROUGH THE CENTER HUB - the owner: \"hub offline show but print work, i think it show status off 127.0.0.1 but it connected enterpchub, option not goes ceter pc view\" - WHAT SHIPPED IN v3.5.34 - (1) THE ACTIVE-HUB STATUS: hubStatus now probes the ACTIVE hub (the SAME self/center ladder the printing uses) instead of always probing 127.0.0.1:9235 - a child PC printing through the center hub shows CONNECTED (center hub) with the center's own version, and the offline banner + hint name the CENTER hub with the fix on THAT PC (start AdvPrint Pro there + FIX-FIREWALL.bat). (2) THE OPTIONS PAGE FOLLOWS THE ACTIVE HUB: the hub address row is always visible again (it was display:none forever), the page resolves the ACTIVE hub via hubState, Use this hub runs the SAME pairing handshake as the popup Setup panel (loopback = This PC hub, LAN address = the center + centerToken), the token lands in the RIGHT field (token vs centerToken) and the center hub's console opens in a new tab. (3) THE CACHE + SYNC FIX: config changes written from outside the background now invalidate the config cache + probe cache (a hub switch reaches the print path without a service-worker restart); the rules mirror, ext_prefs sync and extension update checks follow the ACTIVE hub; token auto-heal + tokenDetect heal the ACTIVE hub's own token field (loopback-guarded). (4) THE HUB-SERVED EXTENSION REBUILT: EXT_ZIP_B64 + the signed CRX (same extension ID) now carry 3.5.34, so child PCs pulling the extension from the center hub get the fix. CARRIED: ""v3.5.33 (THE COMPLETE BASE - THE WORKING 3.5.25 TREE + EVERY LATER FEATURE - THE SIGNING KEY SHIPS AGAIN - the owner: \"copy https://github.com/bitdreamit/AdvPrint-Pro/archive/refs/tags/v3.5.25.zip work fine other later all version probem. now 3.5.32 instailation failed base 3.5.25 then add later all version seture in latest 3.5.33\" - WHAT SHIPPED IN v3.5.33 - (1) THE SIGNING KEY IS BACK IN THE RELEASE ZIP: extension-signing/advprint-printer.pem (byte-identical to the key every release since 3.5.25 signed the CRX with) ships in the source zip again, and the .gitignore lines (*.pem, extension-signing/) that let an export silently drop it are GONE - build-all's REQUIRED_TREE_FILES preflight passes and AdvPrint-Pro-Setup-3.5.33.exe builds; the 3.5.32 source zip shipped WITHOUT the key, which is exactly why the build stopped at \"MISSING 1 file(s): extension-signing/advprint-printer.pem\" and the installation failed. (2) THE COMPLETE BASE: this tree is the WORKING 3.5.25 product line, complete, with EVERY later-version feature stacked on top and nothing dropped - ONE UI console (17 tabs), LAN sharing + the mDNS advprint.local domain, IPP 631 + RAW 9100 + fast print, fleet peers + /api/peers, rules, ONE CONFIG FILE + TOKEN FINGERPRINT, GET /api/local-token, /connect OPTION A, the printto backend, the data-folder migration, run_hub.bat/.sh + FIX-FIREWALL.bat. (3) THE LAN FIX STAYS factory-ON: share_lan true + the one-time marker migration upgrades configs saved by older releases, the LAN listener binds EVERY interface (IPv4 + IPv6) right after the loopback one, /health carries hub_fw, the console LAN card shows the blocked note + the one-click UAC fix, the boot log prints the LAN URLs other devices use + a FIREWALL warning, doctor reports LAN sharing + the firewall rule, FIX-FIREWALL.bat adds the TCP 9235 + UDP 5353 inbound rules in one double-click - other phones / PCs open /send and /ui with the token from any LAN address. (4) CARRIED: the whole REAL HUB BACK II release and every older feature, untouched. "
             "CARRIED FROM THE PREVIOUS RELEASE UNCHANGED - "
             "v3.5.32 (THE REAL HUB BACK II - THE COMPLETE SOURCE ZIP + EVERY 3.5.30 FEATURE AGAIN - the owner: \"your 3.5.31 full bug and incomple - build it from the 3.5.30 source zip then update it 3.5.32\" - WHAT SHIPPED IN v3.5.32 - (1) THE FULL SOURCE ZIP: the release source zip carries EVERY file again - extension-signing/advprint-printer.pem, the extension content scripts (api/hook/relay), i18n.js, managed.json - so the build-all REQUIRED_TREE_FILES check passes and the Setup EXE builds again (the missing signing key was why no installer - and no running hub - could be built from the 3.5.31 zip). (2) THE DATA FOLDER MOVE IS BACK: the canonical data folder is %LOCALAPPDATA%\\AdvPrintPro on Windows and ~/.advprint-pro on Unix (ADVPRINT_DATA / PRINTHUB_DATA still win) with the one-time _migrate_legacy() copy - tokens, pairings, printers and history stay exactly where 3.5.30 put them. (3) THE PRINTTO BACKEND IS BACK: a PC without SumatraPDF still prints - ShellExecuteW printto hands the document to the OS PDF handler silently before any install hint. (4) THE LAN PEERS REST IS BACK: GET/POST /api/peers + POST /api/peers/remove + the console Peer PCs card manager + the #peer= one-click hand-off bar. (5) CARRIED FROM 3.5.31: ONE CONFIG FILE (canonical scan + adopt), TOKEN FINGERPRINT sha256[:8] in /health + every 401 hint + the boot guard + token / doctor, GET /api/local-token (loopback), /connect OPTION A FIRST (extension-only + copy token), the embedded extension zip and console re-embedded at v3.5.32. (6) CARRIED: the whole SIMPLE CONNECT release and every older feature, untouched. CARRIED FROM THE PREVIOUS RELEASE UNCHANGED - v3.5.31 (THE SIMPLE CONNECT - ONE CONFIG FILE + TOKEN FINGERPRINT - THE REAL HUB BACK - the \"same token different time show different result\" kill + the \"not run hub any more\" repair after an experimental slim rebuild had replaced the real product files - WHAT SHIPPED IN v3.5.31 - (1) THE REAL HUB BACK (the complete working engine again, THE ONE UI + LAN sharing + IPP + RAW + mDNS + fleet + rules + service + tray, twins byte-identical); (2) ONE CONFIG FILE (scan every known config.json folder, keep ONE canonical, adopt the NEWER copy's token + port when it disagrees, marker .config-merged-3531, doctor lists every candidate); (3) TOKEN FINGERPRINT sha256(token)[:8] in /health (token_fp + config_file), every 401 hint (sent fp vs hub fp), the second-instance boot guard and 'token' / 'doctor'; (4) GET /api/local-token (loopback only); (5) /connect OPTION A FIRST (extension-only connect + copy-token button; the peer-hub install stays as Option B); (6) CARRIED: the whole SIMPLE CONNECT release and every older feature, untouched."
             "CARRIED FROM THE PREVIOUS RELEASE UNCHANGED - "
@@ -5937,6 +5937,317 @@ def escpos_bytes(text, cut=True, drawer=False):
         out += escpos_cut()
     return bytes(out)
 
+# ------------------------------------------------------------
+# v3.5.39 THE RAW DIAGNOSIS - a refused RAW job (winspool error 5 at
+# StartDocPrinter; the owner's "in real printer when connect it not
+# print but zdbrowser printer print": #35-#43 Sample label ->
+# ZDesigner ZD230-203dpi ZPL all DEAD error 5 while A4 kept printing)
+# is the DRIVER / QUEUE saying NO before one byte is spooled. The
+# facts that explain WHY live in the Windows spooler - this reads
+# them directly: GetPrinterW level 2 (port / processor / attributes /
+# status / jobs), GetPrinterDriverW level 6 (driver name + version +
+# date) and EnumPrintProcessorDatatypesW (RAW accepted?). Every probe
+# is best effort: a missing piece degrades to "" / [], it never
+# raises - the diagnosis must not break the send it was called from.
+# Consumers: (1) raw_print_windows appends the one-line summary + the
+# first hint to every setup-phase error text (the DEAD row explains
+# itself), (2) the console printer card's RAW diag button +
+# GET /diag/printer, (3) the guide's 8.1 walkthrough (/docs/raw-denied).
+# ------------------------------------------------------------
+def winspool_printer_diag(printer):
+    """v3.5.39: collect the RAW-queue facts + targeted hints for one
+    printer. JSON-safe dict - this is the GET /diag/printer answer."""
+    facts = {"ok": False, "printer": printer or "",
+             "platform": ("windows" if IS_WIN else "unix"),
+             "driver": "", "driver_version": "", "driver_date": "",
+             "port": "", "processor": "", "datatype": "",
+             "datatypes": [], "raw_ok": None, "attributes": [],
+             "status": [], "jobs": None, "user": "", "hints": []}
+    if not IS_WIN:
+        facts["hints"] = ["the diagnosis reads the Windows spooler - on"
+                          " Unix check 'lpstat -p' / the CUPS web UI"]
+        return facts
+    import ctypes
+    from ctypes import wintypes
+    try:
+        winspool = ctypes.WinDLL("winspool.drv", use_last_error=True)
+        advapi32 = ctypes.WinDLL("advapi32.dll", use_last_error=True)
+
+        class PRINTER_INFO_2W(ctypes.Structure):
+            _fields_ = [
+                ("pServerName", wintypes.LPWSTR),
+                ("pPrinterName", wintypes.LPWSTR),
+                ("pShareName", wintypes.LPWSTR),
+                ("pPortName", wintypes.LPWSTR),
+                ("pDriverName", wintypes.LPWSTR),
+                ("pComment", wintypes.LPWSTR),
+                ("pLocation", wintypes.LPWSTR),
+                ("pDevMode", ctypes.c_void_p),
+                ("pSepFile", wintypes.LPWSTR),
+                ("pPrintProcessor", wintypes.LPWSTR),
+                ("pDatatype", wintypes.LPWSTR),
+                ("pParameters", wintypes.LPWSTR),
+                ("pSecurityDescriptor", ctypes.c_void_p),
+                ("Attributes", wintypes.DWORD),
+                ("Priority", wintypes.DWORD),
+                ("DefaultPriority", wintypes.DWORD),
+                ("StartTime", wintypes.DWORD),
+                ("UntilTime", wintypes.DWORD),
+                ("Status", wintypes.DWORD),
+                ("cJobs", wintypes.DWORD),
+                ("AveragePPM", wintypes.DWORD)]
+
+        class DRIVER_INFO_6W(ctypes.Structure):
+            _fields_ = [
+                ("cVersion", wintypes.DWORD),
+                ("pName", wintypes.LPWSTR),
+                ("pEnvironment", wintypes.LPWSTR),
+                ("pDriverPath", wintypes.LPWSTR),
+                ("pDataFile", wintypes.LPWSTR),
+                ("pConfigFile", wintypes.LPWSTR),
+                ("pHelpFile", wintypes.LPWSTR),
+                ("pDependentFiles", wintypes.LPWSTR),
+                ("pMonitorName", wintypes.LPWSTR),
+                ("pDefaultDataType", wintypes.LPWSTR),
+                ("pMfgName", wintypes.LPWSTR),
+                ("pOEMUrl", wintypes.LPWSTR),
+                ("pHardwarePage", wintypes.LPWSTR),
+                ("pProvider", wintypes.LPWSTR),
+                ("ftDriverDate", wintypes.FILETIME),
+                ("dwlDriverVersion", ctypes.c_ulonglong)]
+
+        class PRINTPROCESSOR_1W(ctypes.Structure):
+            _fields_ = [("pDatatype", wintypes.LPWSTR)]
+
+        OpenPrinterW = winspool.OpenPrinterW
+        OpenPrinterW.argtypes = [wintypes.LPWSTR,
+                                 ctypes.POINTER(ctypes.c_void_p),
+                                 ctypes.c_void_p]
+        ClosePrinter = winspool.ClosePrinter
+        ClosePrinter.argtypes = [ctypes.c_void_p]
+        GetPrinterW = winspool.GetPrinterW
+        GetPrinterW.argtypes = [ctypes.c_void_p, wintypes.DWORD,
+                                ctypes.c_void_p, wintypes.DWORD,
+                                ctypes.POINTER(wintypes.DWORD)]
+        GetPrinterDriverW = winspool.GetPrinterDriverW
+        GetPrinterDriverW.argtypes = [ctypes.c_void_p, wintypes.LPWSTR,
+                                      wintypes.DWORD, ctypes.c_void_p,
+                                      wintypes.DWORD,
+                                      ctypes.POINTER(wintypes.DWORD)]
+        EnumPPD = winspool.EnumPrintProcessorDatatypesW
+        EnumPPD.argtypes = [wintypes.LPWSTR, wintypes.LPWSTR,
+                            wintypes.DWORD, ctypes.c_void_p,
+                            wintypes.DWORD,
+                            ctypes.POINTER(wintypes.DWORD),
+                            ctypes.POINTER(wintypes.DWORD)]
+
+        h = ctypes.c_void_p()
+        if not OpenPrinterW(ctypes.c_wchar_p(printer or ""),
+                            ctypes.byref(h), None):
+            err = ctypes.get_last_error()
+            try:
+                installed = [n.lower() for n in list_printers_cached()]
+            except Exception:
+                installed = []
+            if (printer or "").lower() not in installed:
+                facts["hints"].append(
+                    "the queue name is not in the installed printer list"
+                    " (renamed, reinstalled, or the printer is only"
+                    " connected to another PC?) - pick the exact name"
+                    " from the Printers tab")
+            facts["hints"].append(
+                "OpenPrinter refused the handle (winspool error %d -"
+                " restart the Print Spooler service and re-check the"
+                " printer name)" % err)
+            return facts
+        facts["ok"] = True
+        try:
+            need = wintypes.DWORD(0)
+            GetPrinterW(h, 2, None, 0, ctypes.byref(need))
+            if need.value:
+                buf = ctypes.create_string_buffer(need.value)
+                got = wintypes.DWORD(0)
+                if GetPrinterW(h, 2, buf, need.value, ctypes.byref(got)):
+                    pi = ctypes.cast(
+                        buf, ctypes.POINTER(PRINTER_INFO_2W))[0]
+                    facts["driver"] = pi.pDriverName or ""
+                    facts["port"] = pi.pPortName or ""
+                    facts["processor"] = pi.pPrintProcessor or ""
+                    facts["datatype"] = pi.pDatatype or ""
+                    facts["jobs"] = int(pi.cJobs or 0)
+                    attrs = []
+                    A = int(pi.Attributes or 0)
+                    for bit, label in ((0x2, "direct"),
+                                       (0x4, "pending-deletion"),
+                                       (0x8, "shared"),
+                                       (0x10, "network"),
+                                       (0x40, "local"),
+                                       (0x400, "work-offline")):
+                        if A & bit:
+                            attrs.append(label)
+                    facts["attributes"] = attrs
+                    stats = []
+                    S = int(pi.Status or 0)
+                    for bit, label in ((0x1, "paused"),
+                                       (0x2, "error"),
+                                       (0x8, "paper-jam"),
+                                       (0x10, "paper-out"),
+                                       (0x40, "paper-problem"),
+                                       (0x80, "offline"),
+                                       (0x4000, "processing")):
+                        if S & bit:
+                            stats.append(label)
+                    facts["status"] = stats
+            need = wintypes.DWORD(0)
+            GetPrinterDriverW(h, None, 6, None, 0, ctypes.byref(need))
+            if need.value:
+                buf = ctypes.create_string_buffer(need.value)
+                got = wintypes.DWORD(0)
+                if GetPrinterDriverW(h, None, 6, buf, need.value,
+                                     ctypes.byref(got)):
+                    di = ctypes.cast(
+                        buf, ctypes.POINTER(DRIVER_INFO_6W))[0]
+                    if not facts["driver"]:
+                        facts["driver"] = di.pName or ""
+                    v = int(di.dwlDriverVersion or 0)
+                    if v:
+                        hi, lo = v >> 32, v & 0xFFFFFFFF
+                        facts["driver_version"] = "%d.%d.%d.%d" % (
+                            (hi >> 16) & 0xFFFF, hi & 0xFFFF,
+                            (lo >> 16) & 0xFFFF, lo & 0xFFFF)
+                    ft = (int(di.ftDriverDate.dwHighDateTime) << 32) | \
+                        int(di.ftDriverDate.dwLowDateTime)
+                    if ft > 0:
+                        try:
+                            facts["driver_date"] = (
+                                datetime(1601, 1, 1) +
+                                timedelta(microseconds=ft // 10)
+                            ).strftime("%Y-%m-%d")
+                        except Exception:
+                            pass
+            proc = facts["processor"] or "winprint"
+            need = wintypes.DWORD(0)
+            cnt = wintypes.DWORD(0)
+            EnumPPD(None, ctypes.c_wchar_p(proc), 1, None, 0,
+                    ctypes.byref(need), ctypes.byref(cnt))
+            if need.value:
+                buf = ctypes.create_string_buffer(need.value)
+                got = wintypes.DWORD(0)
+                cnt = wintypes.DWORD(0)
+                if EnumPPD(None, ctypes.c_wchar_p(proc), 1, buf,
+                           need.value, ctypes.byref(got),
+                           ctypes.byref(cnt)):
+                    arr = ctypes.cast(
+                        buf, ctypes.POINTER(PRINTPROCESSOR_1W))
+                    dts = []
+                    for k in range(int(cnt.value)):
+                        try:
+                            dts.append(arr[k].pDatatype or "")
+                        except Exception:
+                            break
+                    facts["datatypes"] = dts
+                    facts["raw_ok"] = any(
+                        str(d).strip().lower() == "raw" for d in dts)
+        finally:
+            ClosePrinter(h)
+        try:
+            n = wintypes.DWORD(0)
+            advapi32.GetUserNameW(None, ctypes.byref(n))
+            b = ctypes.create_unicode_buffer(max(int(n.value or 2), 2))
+            if advapi32.GetUserNameW(b, ctypes.byref(n)):
+                facts["user"] = b.value
+        except Exception:
+            pass
+        drv = (facts["driver"] or "").lower()
+        if "ipp class driver" in drv:
+            facts["hints"].append(
+                "the queue sits on the Microsoft IPP Class Driver - the"
+                " vendor driver was REPLACED (Windows protected print"
+                " mode, or the driver was removed): turn it off (Start >"
+                " Settings > Bluetooth & devices > Printers & scanners >"
+                " Printer preferences > Windows protected print mode >"
+                " Turn off > Yes) and reinstall the ZDesigner / vendor"
+                " driver, then re-add the printer - guide 8.1:"
+                " /docs/raw-denied")
+        elif facts["raw_ok"] is False:
+            facts["hints"].append(
+                "print processor '%s' does not offer RAW on this queue -"
+                " reinstall the printer's driver (remove + re-add)"
+                % (facts["processor"] or "winprint"))
+        elif "work-offline" in facts["attributes"]:
+            facts["hints"].append(
+                "the queue is flagged Work Offline - right-click the"
+                " printer in Windows and untick 'Use Printer Offline'")
+        elif facts["status"]:
+            facts["hints"].append(
+                "the spooler reports %s - power-cycle the printer, clear"
+                " the queue, restart the Print Spooler service"
+                % "/".join(facts["status"]))
+        elif "zdesigner" in drv:
+            facts["hints"].append(
+                "the ZDesigner driver refused the RAW job: restart the"
+                " Print Spooler service, power-cycle the printer, remove"
+                " + re-add the printer, or add a 'Generic / Text Only'"
+                " queue on the SAME port shown above and point this"
+                " printer entry at it - guide 8.1: /docs/raw-denied")
+        else:
+            facts["hints"].append(
+                "restart the Print Spooler service + power-cycle the"
+                " printer, then remove + re-add the printer; while the"
+                " driver is broken a 'Generic / Text Only' queue on the"
+                " same port prints RAW anyway - guide 8.1:"
+                " /docs/raw-denied")
+        if ("zdesigner" in drv or "zebra" in drv) and \
+                facts["raw_ok"] is not False:
+            facts["hints"].append(
+                "Zebra Browser Print still prints because it drives the"
+                " printer through its own service - the hub prints"
+                " through the Windows spooler on purpose; fix the queue"
+                " above and both tools work side by side (the hub's RAW"
+                " listener already avoids port 9100)")
+    except Exception as exc:                      # never break the send
+        try:
+            facts["hints"].append(
+                "the diagnosis itself failed: %s" % str(exc)[:90])
+        except Exception:
+            pass
+    return facts
+
+
+def _raw_diag_line(printer):
+    """v3.5.39: the ONE-LINE diagnosis for the DEAD / retry reason text
+    (<= 300 chars): the queue facts + the first targeted hint."""
+    try:
+        f = winspool_printer_diag(printer)
+    except Exception:
+        return ""
+    bits = []
+    if f.get("driver"):
+        bits.append("driver=%s%s" % (
+            f["driver"], (" v%s" % f["driver_version"])
+            if f.get("driver_version") else ""))
+    if f.get("port"):
+        bits.append("port=%s" % f["port"])
+    if f.get("processor"):
+        bits.append("proc=%s RAWok=%s" % (
+            f["processor"],
+            "?" if f.get("raw_ok") is None
+            else ("yes" if f.get("raw_ok") else "NO")))
+    if f.get("attributes"):
+        bits.append("attrs=%s" % ",".join(f["attributes"]))
+    if f.get("status"):
+        bits.append("status=%s" % ",".join(f["status"]))
+    if f.get("jobs") is not None:
+        bits.append("jobs=%d" % int(f["jobs"]))
+    if f.get("user"):
+        bits.append("user=%s" % f["user"])
+    out = ("diag: " + " ".join(bits)) if bits else ""
+    hints = f.get("hints") or []
+    if hints:
+        out = (out + " | " + hints[0]) if out else hints[0]
+    return out[:300]
+
+
 def raw_print_windows(data, printer, job_id=None, title="raw"):
     """Send RAW bytes to a Windows printer via winspool (DATATYPE RAW)."""
     import ctypes
@@ -5976,11 +6287,15 @@ def raw_print_windows(data, printer, job_id=None, title="raw"):
     if not OpenPrinterW(name, ctypes.byref(h), None):
         # v3.5.35: SETUP phase - no byte was sent to the printer, so the
         # queue is free to auto-retry this job (RawSpoolSetupError).
+        # v3.5.39: the reason now carries the RAW diagnosis line
+        # (driver + version, port, processor, datatypes, flags + hint).
+        _dl = _raw_diag_line(printer)
         raise RawSpoolSetupError(
             "printer '%s' not reachable (winspool error %d - the Windows"
             " print spooler refused the RAW job before any byte was sent;"
-            " usually the spooler or the driver was busy for a moment)"
-            % (printer or "(default)", ctypes.get_last_error()))
+            " usually the spooler or the driver was busy for a moment)%s"
+            % (printer or "(default)", ctypes.get_last_error(),
+               (" | " + _dl) if _dl else ""))
     try:
         di = DOCINFO1()
         # v3.5.36: assign Python strings DIRECTLY to the c_wchar_p
@@ -6002,14 +6317,22 @@ def raw_print_windows(data, printer, job_id=None, title="raw"):
         if not doc:
             # v3.5.35: still SETUP phase - the driver refused to open the
             # document; no byte reached the device (RawSpoolSetupError).
+            # v3.5.39: the reason now carries the RAW diagnosis line -
+            # driver + version, port, processor, datatypes, queue flags
+            # and the first targeted fix (the DEAD row explains itself).
+            _dl = _raw_diag_line(printer)
             raise RawSpoolSetupError(
                 "StartDocPrinter failed (winspool error %d - the driver"
-                " rejected the RAW job before any byte was sent)"
-                % ctypes.get_last_error())
+                " rejected the RAW job before any byte was sent)%s"
+                % (ctypes.get_last_error(),
+                   (" | " + _dl) if _dl else ""))
         if not winspool.StartPagePrinter(h):
+            _dl = _raw_diag_line(printer)      # v3.5.39: diagnose too
             raise RawSpoolSetupError(
                 "StartPagePrinter failed (winspool error %d - no byte was"
-                " sent to the printer yet)" % ctypes.get_last_error())
+                " sent to the printer yet)%s"
+                % (ctypes.get_last_error(),
+                   (" | " + _dl) if _dl else ""))
         written = wintypes.DWORD(0)
         chunk = 65536
         for off in range(0, len(data), chunk):
@@ -8908,6 +9231,26 @@ embed,object,iframe{width:100%;height:100%;border:0}
             name = urllib.parse.unquote(
                 route[len("/printers/"):-len("/capabilities")])
             return self._send(200, printer_capabilities(name))
+        if route == "/diag/printer" or route == "/api/diag/printer":
+            # v3.5.39 THE RAW DIAGNOSIS: the facts behind a refused RAW
+            # job (winspool error 5) - driver + version + date, port,
+            # print processor, the datatypes the queue accepts, the
+            # queue flags, the spooler status + the targeted hints.
+            # The console printer card's "RAW diag" button opens this;
+            # the same one-line summary rides the DEAD row's reason.
+            # ?name= defaults to the OS default printer.
+            qn = (q.get("name") or [""])[0]
+            dname = urllib.parse.unquote(qn or "").strip() or \
+                default_printer_cached() or ""
+            if not dname:
+                return self._send(400, {
+                    "ok": False,
+                    "error": "no printer name given and no OS default"
+                             " printer found - pass ?name=<printer>"})
+            f = winspool_printer_diag(dname)
+            f["ok"] = bool(f.get("ok")) and bool(f.get("driver"))
+            f["version"] = VERSION
+            return self._send(200, f)
         if route == "/autostart":
             return self._send(200, {
                 "ok": True, "enabled": autostart_enabled(),
@@ -13828,7 +14171,7 @@ html[data-frame="flush"] .window{max-width:none;border-radius:0;border:none;box-
             <div class="stat g"><div class="d">7d 17 ok / 1 fail</div><div class="v">94.7%</div><div class="l">Success Rate</div></div>
             <div class="stat w"><div class="d">live</div><div class="v">4</div><div class="l">In Queue</div></div>
             <div class="stat r"><div class="d">1 offline</div><div class="v">3/4</div><div class="l">Printers Ready</div></div>
-            <div class="stat"><div class="d">hub</div><div class="v">v3.5.38</div><div class="l">Version</div></div>
+            <div class="stat"><div class="d">hub</div><div class="v">v3.5.39</div><div class="l">Version</div></div>
           </div>
 
           <!-- v3.2.3: the Quick-actions card is GONE - all six of its
@@ -14814,7 +15157,7 @@ https://reports.example.com/*</textarea>
               </div>
               <div class="frow" style="margin-bottom:8px">
                 <button class="btn small" style="background:#16a34a;border-color:#16a34a;color:#fff;font-weight:700">Download extension ZIP</button>
-                <span class="mono" style="font-size:11px;color:var(--blue-deep)">AdvPrint-Pro-Extension-v3.5.38.zip</span>
+                <span class="mono" style="font-size:11px;color:var(--blue-deep)">AdvPrint-Pro-Extension-v3.5.39.zip</span>
                 <span style="flex:1"></span>
                 <span style="font-size:10.5px;color:var(--muted)">served by this hub &mdash; works from ANY PC on the LAN</span>
               </div>
@@ -17270,6 +17613,59 @@ function renderRecent(jobs){
 }
 
 /* ---- printers ---- */
+/* ---- v3.5.39 THE RAW DIAGNOSIS (printer card "RAW diag") ----
+   A refused RAW/ZPL job (winspool error 5) is the queue/driver saying
+   NO before one byte is spooled - the facts live in the Windows
+   spooler. This panel renders GET /diag/printer with the targeted
+   fix; the full walkthrough (Windows protected print, driver
+   reinstall, Generic / Text Only fallback) is guide section 8.1 -
+   /docs/raw-denied. */
+function showRawDiag(d){
+  d = d || {};
+  var old = document.getElementById("rawdiagbox");
+  if (old) old.remove();
+  var rows = "";
+  function row(k, v, bad){
+    if (v === "" || v == null || (Array.isArray(v) && !v.length)) v = "-";
+    if (Array.isArray(v)) v = v.join(", ");
+    rows += '<tr><td style="padding:3px 16px 3px 0;color:#64748b;white-space:nowrap;vertical-align:top">' + esc(k) +
+      '</td><td style="padding:3px 0;' + (bad ? "color:#dc2626;font-weight:600" : "") + 'word-break:break-word">' + esc(String(v)) + "</td></tr>";
+  }
+  var ippDriver = /ipp class driver/i.test(d.driver || "");
+  row("Printer", d.printer);
+  row("Driver", d.driver, ippDriver);
+  row("Driver version", ((d.driver_version || "") + (d.driver_date ? " (" + d.driver_date + ")" : "")).trim());
+  row("Port", d.port);
+  row("Print processor", d.processor);
+  row("Datatypes", d.datatypes, d.raw_ok === false);
+  row("RAW accepted", d.raw_ok == null ? "?" : (d.raw_ok ? "yes" : "NO"), d.raw_ok === false);
+  row("Queue flags", d.attributes);
+  row("Spooler status", d.status);
+  row("Jobs in queue", d.jobs);
+  row("Hub runs as", d.user);
+  var hints = (d.hints || []).map(function(h){
+    return "<li style='margin:6px 0'>" + esc(h) + "</li>"; }).join("");
+  var w = document.createElement("div");
+  w.id = "rawdiagbox";
+  w.style.cssText = "position:fixed;inset:0;background:rgba(2,6,23,.55);z-index:9999;display:flex;align-items:center;justify-content:center;padding:20px";
+  w.innerHTML = '<div style="background:#fff;color:#0f172a;max-width:640px;width:100%;max-height:86vh;overflow:auto;border-radius:14px;box-shadow:0 18px 40px rgba(2,6,23,.35)">' +
+    '<div style="padding:14px 22px;border-bottom:1px solid #e2e8f0;display:flex;align-items:center;gap:10px">' +
+    '<b style="font-size:15px">RAW diagnosis</b>' +
+    '<span style="font-size:12px;color:#64748b;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + esc(d.printer || "") + '</span>' +
+    '<button class="btn small" id="rdclose" style="margin-left:auto;flex:none">Close</button></div>' +
+    '<div style="padding:16px 22px">' +
+    '<table style="font-size:13px;border-collapse:collapse;width:100%">' + rows + "</table>" +
+    (hints ? '<div style="margin-top:14px;padding:12px 14px;background:#fff8eb;border:1px solid #f6d9a0;border-radius:10px"><b style="display:block;margin-bottom:4px">The fix</b><ul style="margin:0;padding-left:18px;font-size:13px">' + hints + "</ul></div>" : "") +
+    '<p style="margin:12px 0 0;font-size:12px;color:#64748b">Full walkthrough - every cause + the Generic / Text Only fallback: <a href="#" id="rddocs">guide 8.1 - the RAW label job is DEAD (winspool error 5)</a></p>' +
+    "</div></div>";
+  document.body.appendChild(w);
+  w.addEventListener("click", function(ev){ if (ev.target === w) w.remove(); });
+  var c = document.getElementById("rdclose");
+  if (c) c.addEventListener("click", function(){ w.remove(); });
+  var dc = document.getElementById("rddocs");
+  if (dc) dc.addEventListener("click", function(ev){ ev.preventDefault(); w.remove();
+    try { openDocs("raw-denied", "RAW label refused (winspool error 5)"); } catch (_e) {} });
+}
 function renderPrinters(list){
   printersCache = list || [];
   var real = printersCache.filter(function(p){ return !p.is_group; });
@@ -17312,7 +17708,13 @@ function renderPrinters(list){
           + " every printer - v3.4.6)"; }
       else { url.style.display = "none"; }
       var ops = c.querySelector(".ops");
+      /* v3.5.39 THE RAW DIAGNOSIS: the RAW diag button sits next to
+         Test Page - it answers "why do RAW/ZPL labels fail on THIS
+         printer" (driver + version, port, print processor, datatypes,
+         queue flags) with the targeted fix, guide section 8.1. */
       ops.innerHTML = '<button class="btn blue" data-ptest="' + esc(p.name) + '">Test Page</button>' +
+        '<button class="btn" data-rawdiag="' + esc(p.name) +
+        '" title="Why do RAW / ZPL labels fail here? Driver, port, datatypes, queue flags + the fix (guide 8.1)">RAW diag</button>' +
         '<button class="btn" data-setdef="' + esc(p.name) + '"' + (p.is_default ? " disabled" : "") +
         '>Set Default</button><button class="btn" data-open="' +
         esc(p.ipp_path || "") + '">Details</button>' +
@@ -18587,7 +18989,7 @@ function renderExt(audit){
     rows.slice(0, 6).forEach(function(r2){
       var tr = tmpl.cloneNode(true), td = tr.querySelectorAll("td");
       td[0].innerHTML = "<b>" + esc(r2.who) + "</b>";
-      td[1].textContent = "v" + (BOOT.version || "3.5.38");
+      td[1].textContent = "v" + (BOOT.version || "3.5.39");
       td[2].textContent = r2.at ? r2.at.slice(11, 19) : "\u2014";
       td[3].innerHTML = '<span class="chip ok"><span class="d"></span>PAIRED</span>';
       tbl.appendChild(tr);
@@ -18609,7 +19011,7 @@ function renderExt(audit){
       m2.textContent = BASE + "/extension/updates.xml";
   });
   var crxChip = document.querySelector("#p-extension .frow .chip.ok");
-  if (crxChip) crxChip.innerHTML = '<span class="d"></span>CRX v' + (BOOT.version || "3.5.38") + " READY";
+  if (crxChip) crxChip.innerHTML = '<span class="d"></span>CRX v' + (BOOT.version || "3.5.39") + " READY";
   /* v3.2.8 STALE-CRX GUARD: ask the hub which package it really
    * serves (/extension/info is open, no token). Older than the hub
    * itself -> Chrome never updates -> browsers keep the old bugs.
@@ -18822,7 +19224,7 @@ async function renderUpdate(res){
    builder stays as the fallback when the guide cannot load.
    ============================================================ */
 function docsHtml(){
-  var v = esc(BOOT.version || "3.5.38");
+  var v = esc(BOOT.version || "3.5.39");
   var ip = esc(BOOT.lan_ip || location.hostname || "127.0.0.1");
   var port = esc(String(BOOT.port || location.port || "9235"));
   var base = "http://" + ip + ":" + port;
@@ -19329,6 +19731,13 @@ function bindButtons(){
     var pt = t.getAttribute && t.getAttribute("data-ptest");
     if (pt) { try { await api("/testprint", { method: "POST", body: { printer: pt } });
         toast("Test page queued on " + pt, "ok"); poll(); } catch (e) { toast(e.message, "err"); } }
+    /* v3.5.39 THE RAW DIAGNOSIS: one click explains a refused RAW/ZPL
+       job (winspool error 5) - the facts from the Windows spooler + the
+       targeted fix; the same summary rides the DEAD row's reason. */
+    var rdg = t.getAttribute && t.getAttribute("data-rawdiag");
+    if (rdg) { try { var rrd = await api("/diag/printer?name=" +
+        encodeURIComponent(rdg)); showRawDiag(rrd); }
+      catch (e) { toast(e.message, "err"); } }
     /* v3.5.17 HIDE PRINTERS: Hide / Unhide / one-click preset */
     var hp = t.getAttribute && t.getAttribute("data-hide");
     if (hp) { try { var rh = await api("/printers/hide",
@@ -21106,7 +21515,7 @@ figure.shot figcaption{padding:11px 16px 12px;font-size:13px;line-height:1.55;co
   <div class="sb-top">
    <a class="brand" href="#top">
     <span class="brand-mark"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><path d="M7 9V3h10v6"/><rect x="3" y="9" width="18" height="9" rx="2"/><path d="M7 14h10v7H7z"/></svg></span>
-    <span><b>AdvPrint Pro</b><small>The complete guide</small></span>
+    <span><b>AdvPrint Pro</b><small>The complete guide&#160;&#183;&#160;v@@VERSION@@</small></span>
    </a>
   </div>
   <div class="sb-search">
@@ -21189,6 +21598,7 @@ figure.shot figcaption{padding:11px 16px 12px;font-size:13px;line-height:1.55;co
   <a class="tocard" data-slug="send-portal" href="#d-send"><span>6. Print from any phone (portal)</span><code>/docs/send-portal</code></a>
   <a class="tocard" data-slug="security" href="#d-security"><span>7. Tokens &amp; privacy</span><code>/docs/security</code></a>
   <a class="tocard" data-slug="troubleshooting" href="#d-trouble"><span>8. Troubleshooting</span><code>/docs/troubleshooting</code></a>
+  <a class="tocard" data-slug="raw-denied" href="#raw-denied"><span>8.1 RAW label refused (error 5)</span><code>/docs/raw-denied</code></a>
   <a class="tocard" data-slug="api" href="#devapi"><span>9. Developer API</span><code>/docs/api</code></a>
   <a class="tocard" data-slug="files" href="#files"><span>10. Files &amp; endpoints</span><code>/docs/files</code></a>
  </div>
@@ -21363,9 +21773,13 @@ figure.shot figcaption{padding:11px 16px 12px;font-size:13px;line-height:1.55;co
     counter, its <b>own queue URL on the hub port</b>
     (<code>ipp://&lt;ip&gt;:@@PORT@@/ipp/print/&lt;printer&gt;</code> &#8212;
     other PCs add exactly THIS url as a network printer, section 5) and
-    four buttons:</p>
+    five buttons:</p>
  <ul>
   <li><b>Test Page</b> &#8212; prints a test page on that printer.</li>
+  <li><b>RAW diag</b> &#8212; why do RAW / ZPL labels fail on THIS
+      printer? One click opens the diagnosis panel (driver + version,
+      port, print processor, the datatypes the queue accepts, the queue
+      flags) with the targeted fix &#8212; <a href="#raw-denied">8.1</a>.</li>
   <li><b>Set Default</b> &#8212; makes it the OS default (Windows
       dialog-free default set).</li>
   <li><b>Details</b> &#8212; opens the per-printer panel: driver, state,
@@ -21731,6 +22145,15 @@ figure.shot figcaption{padding:11px 16px 12px;font-size:13px;line-height:1.55;co
   <tr><td><code>printer</code></td><td>"" / exact name / group name</td>
       <td>"" = the Print destination; a group prints on its first ready
           member; a hidden printer still prints by exact name.</td></tr>
+  <tr><td><code>printer_type</code></td><td><code>zpl</code> &#183;
+      <code>text</code>/<code>escpos</code> &#183; <code>pdf</code>/
+      <code>a4</code> &#183; <code>image</code> &#183;
+      <code>web</code> (aliases <code>printer_kind</code>,
+      <code>type</code>, <code>txt</code>, <code>label</code>,
+      <code>page</code>)</td>
+      <td>no printer name needed - the TYPE ROUTES pick the printer
+          (3.3b); the answer reports <code>printer</code> +
+          <code>routed_by</code>.</td></tr>
   <tr><td><code>copies</code></td><td>1-99</td><td>copy count</td></tr>
   <tr><td><code>pages</code></td><td>"1-3,5" / "odd" / "even"</td>
       <td>print a page range or sides only</td></tr>
@@ -22205,6 +22628,78 @@ figure.shot figcaption{padding:11px 16px 12px;font-size:13px;line-height:1.55;co
 </div>
 
 <!-- ============================================================ -->
+<h3 id="raw-denied">8.1 The RAW label job is DEAD &#8212; winspool error
+  5<button class="slk" data-slug="raw-denied">/docs/raw-denied</button></h3>
+<div class="box">
+ <p><b>The symptom:</b> label jobs (RAW / ZPL / ESC-POS) to a REAL
+    printer die with <code>StartDocPrinter failed (winspool error 5 -
+    the driver refused the RAW job before any byte was sent)</code>
+    while normal A4 / PDF printing on the same machine keeps working
+    &#8212; and Zebra Browser Print (or the ZDesigner app's own preview)
+    still prints. Error 5 means <i>access denied</i>: the QUEUE / DRIVER
+    refused to open the RAW document <i>before one byte was spooled</i>.
+    It is not the network, not the cable and not the hub &#8212; the hub
+    retried it on its own (setup-phase failures auto-retry) and then
+    filed the row as DEAD, with the reason ON the row.</p>
+ <p><b>Step 1 &#8212; read the diagnosis:</b> Printers tab &#8594; the
+    printer card &#8594; <b>RAW diag</b>. The panel shows what the
+    Windows spooler knows about THIS queue: the driver name + version +
+    date, the port, the print processor, the datatypes the queue accepts
+    (<b>RAW</b> present?), the queue flags (work-offline / shared /
+    pending-deletion), the spooler status and the targeted fix. The same
+    summary rides the DEAD row's reason text, so old rows explain
+    themselves too once the hub is updated.</p>
+ <p><b>Cause 1 &#8212; Windows protected print mode (the usual suspect
+    on Windows 11):</b> when WPP is ON, Windows uninstalls the vendor
+    driver and every queue moves to the <i>Microsoft IPP Class
+    Driver</i> &#8212; which cannot pass RAW bytes through, so label
+    printing breaks while document printing works. The diagnosis line
+    says <code>driver=Microsoft IPP Class Driver</code>. Turn it OFF:
+    Start &#8594; <b>Settings &#8594; Bluetooth &amp; devices &#8594;
+    Printers &amp; scanners</b> &#8594; scroll to <b>Printer
+    preferences</b> &#8594; under <b>Windows protected print mode</b>
+    select <b>Turn Off</b> &#8594; <b>Yes</b> &#8594; then reinstall the
+    printer with its real ZDesigner / vendor driver (while WPP was
+    active, Windows deleted the old driver from its store).</p>
+ <p><b>Cause 2 &#8212; the driver got lost after a USB reconnect or a
+    Windows update:</b> remove the printer (Settings &#8594; Printers
+    &amp; scanners &#8594; Remove), remove the old driver package,
+    unplug + re-plug the printer, install the vendor driver (Zebra
+    Setup Utilities / the ZDesigner driver), re-add the printer, then
+    press RAW diag again &#8212; it must show the ZDesigner driver and
+    RAW ok.</p>
+ <p><b>Cause 3 &#8212; the queue is flagged Work Offline:</b> the
+    diagnosis shows the <code>work-offline</code> flag. Right-click the
+    printer in Windows &#8594; untick <i>Use Printer Offline</i>.</p>
+ <p><b>Cause 4 &#8212; a stuck spooler:</b> Services &#8594; restart
+    <i>Print Spooler</i>, power-cycle the printer, clear the queue, try
+    again.</p>
+ <p><b>The work-around while the driver is broken &#8212; Generic / Text
+    Only:</b> Add printer &#8594; "The printer that I want isn't
+    listed" &#8594; <b>Add a LOCAL printer</b> &#8594; use the SAME port
+    the diagnosis shows (e.g. <code>USB003</code>) &#8594; driver
+    <i>Generic / Text Only</i> &#8594; name it e.g. <code>Zebra
+    RAW</code> &#8594; in the hub's Printers tab set THIS entry's Type
+    to <b>ZPL label</b> (or point the TYPE ROUTES row at it). Generic /
+    Text Only hands RAW bytes to the port untouched &#8212; labels
+    print even when the ZDesigner driver refuses them.</p>
+ <div class="tip"><b>Why "zdbrowser" prints but the hub does not:</b>
+    Zebra Browser Print drives the printer through its own service
+    path &#8212; it does not depend on the ZDesigner queue accepting
+    RAW. The hub prints through the Windows spooler ON PURPOSE (one
+    queue, one history, LAN + IPP for free, no second driver to
+    babysit). Fix the queue per above and both tools print side by
+    side &#8212; the hub's RAW listener already avoids port 9100 for
+    exactly that reason (5.7 / 9e).</div>
+ <div class="ex"><b class="exb">Example</b>"#43 Sample label &#8594;
+    ZDesigner ZD230-203dpi ZPL &#8594; DEAD, winspool error 5": RAW diag
+    &#8594; <code>driver=Microsoft IPP Class Driver</code> &#8594; WPP
+    was ON. Turn Off + reinstall the ZDesigner driver &#8594; RAW diag
+    shows the ZDesigner driver + RAW ok &#8594; Reprint &#8594; the
+    label comes out.</div>
+</div>
+
+<!-- ============================================================ -->
 <h2 id="d-api"><span id="devapi"></span>9. Developer API &#8212; print
   from code<button class="slk" data-slug="api">/docs/api</button></h2>
 <div class="box">
@@ -22218,6 +22713,7 @@ await window.advprint.printers();        // the visible printer list
 await window.advprint.printPage({title:"Report"});        // print this page
 await window.advprint.printPdf(url, {title, printer});    // print a PDF link
 await window.advprint.printLabel({kind:"zpl", text:"^XA...^XZ"}); // label - the TYPE ROUTES pick the printer
+await window.advprint.printLabel({kind:"txt", text:"|center|#big RECEIPT\n|cut|", title:"Receipt", copies:2}); // ESC-POS -> the text-type printer
 await window.advprint.print({            // the full form
   title:"Invoice 42", printer:"HP LaserJet Pro", copies:2,
   pages:"1-3,5|odd|even", quality:"high", dpi:600, duplex:"long",
@@ -22288,7 +22784,11 @@ await window.advprint.print({            // the full form
      <code>^PW</code>/<code>^LL</code> label size and <code>^PQ</code>
      quantity. Delivery: Windows winspool RAW &#183; Linux
      <code>lp -o raw</code> &#183; upstream IP printer &#8594; direct
-     9100/631 socket.</p>
+     9100/631 socket. <b>Windows driver rule:</b> the queue must sit on
+     the vendor driver (ZDesigner) &#8212; if the printer card's RAW diag
+     button says <code>Microsoft IPP Class Driver</code>, the driver was
+     replaced (Windows protected print mode) and RAW is refused &#8212;
+     <a href="#raw-denied">8.1</a>.</p>
  </div>
 
  <h3>9e. URL &amp; token map</h3>
@@ -22311,6 +22811,12 @@ await window.advprint.print({            // the full form
   <tr><td><code>POST /print/combo</code></td><td>receipt PDF + ZPL
       label in ONE request &#8212; both print at the same time</td>
       <td>token</td></tr>
+  <tr><td><code>POST /printers/set-type</code></td><td>set a printer's
+      default type <code>{name, type}</code> - the API twin of the card
+      select (3.3b)</td><td>token</td></tr>
+  <tr><td><code>/diag/printer?name=</code></td><td>the RAW diagnosis of
+      one queue (driver, port, datatypes, flags + the fix) - the RAW
+      diag button's endpoint (8.1)</td><td>token</td></tr>
   <tr><td><code>/send?token=</code></td><td>phone upload portal</td>
       <td>token</td></tr>
   <tr><td><code>/jobs?limit=</code> &#183;
@@ -22722,6 +23228,7 @@ DOCS_SLUGS = {
     "send-portal": "d-send",
     "security": "d-security",
     "troubleshooting": "d-trouble",
+    "raw-denied": "raw-denied",
     "api": "d-api",
     "printer-types": "d-types",
     "zpl-labels": "d-zpl",

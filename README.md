@@ -13,6 +13,30 @@ Web page ──► Chrome extension ──► AdvPrint Pro hub (localhost:9235) 
 
 ---
 
+## What's new in v3.5.39 (THE RAW DIAGNOSIS RELEASE - every refused
+label row explains itself, and the built-in guide is caught up)
+
+- THE RAW DIAGNOSIS - a RAW/ZPL label job that dies with
+  `StartDocPrinter failed (winspool error 5)` (the driver/queue
+  refuses the RAW document before one byte is spooled) now carries
+  its own diagnosis ON the DEAD row: driver name + version, port,
+  print processor, the datatypes the queue accepts (RAW present?),
+  the queue flags and the first targeted fix. Classic causes the
+  diagnosis catches: Windows protected print mode (the vendor
+  driver replaced by the Microsoft IPP Class Driver), a driver lost
+  after a USB reconnect, Work Offline, a stuck spooler.
+- RAW diag button - every printer card in the console PRINTERS tab
+  gets a **RAW diag** button backed by the new
+  `GET /diag/printer?name=...` endpoint: the facts + the fix in one
+  panel, before a single retry.
+- THE GUIDE IS CAUGHT UP - the hub's built-in full guide
+  (/docs, with screenshots) gains section 8.1 "The RAW label job is
+  DEAD - winspool error 5" (/docs/raw-denied): the full walkthrough
+  incl. turning Windows protected print off, reinstalling the
+  ZDesigner driver, and the Generic / Text Only fallback queue -
+  plus printer_type in the options table, the printLabel kind:"txt"
+  example, and /printers/set-type + /diag/printer in the URL map.
+
 ## What's new in v3.5.38 (THE TYPE-ROUTE RELEASE - every printer
 gets a default type, jobs find their printer by type, and
 printLabel() needs NO printer name)

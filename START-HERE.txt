@@ -1,8 +1,29 @@
-AdvPrint Pro (Advanced Printer) v3.5.38 - START HERE
+AdvPrint Pro (Advanced Printer) v3.5.39 - START HERE
 ====================================================
 by Bit Dream IT - Innovative Healthcare Solutions
 
-QUICK NOTE ON v3.5.38 - THE TYPE-ROUTE RELEASE
+QUICK NOTE ON v3.5.39 - THE RAW DIAGNOSIS RELEASE
+("in real printer when connect it not print but zdbrowser
+printer print" - #35-#43 Sample label -> ZDesigner ZD230
+DEAD "winspool error 5" while A4 kept printing)
+1. Update the hub, then open console > Printers > the Zebra
+   card > RAW diag. The panel reads the Windows spooler:
+   driver + version, port, print processor, the datatypes
+   the queue accepts, the queue flags - and THE FIX.
+2. The same one-line diagnosis now rides every DEAD row's
+   reason text - the row explains itself (e.g.
+   "driver=Microsoft IPP Class Driver ... | turn Windows
+   protected print off and reinstall the ZDesigner driver").
+3. The usual fixes, in order: RAW diag says Microsoft IPP
+   Class Driver -> Settings > Bluetooth & devices > Printers
+   & scanners > Printer preferences > Windows protected print
+   mode > Turn Off, reinstall the ZDesigner driver. Still
+   broken -> remove + re-add the printer. Hurry -> a
+   "Generic / Text Only" queue on the SAME USB port prints
+   RAW anyway - point the printer entry / TYPE ROUTES at it.
+4. The guide documents ALL of it: /docs/raw-denied (guide
+   section 8.1, also in the Docs modal and the TOC).
+QUICK NOTE ON v3.5.38 (CARRIED) - THE TYPE-ROUTE RELEASE
 Every printer gets a default TYPE, jobs find their printer
 by type, and the Developer API learns printLabel() -
 NO printer name mandatory any more.
