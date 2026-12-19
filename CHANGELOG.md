@@ -1,6 +1,30 @@
 # Changelog - AdvPrint Pro (Advanced Printer)
 by Bit Dream IT - Innovative Healthcare Solutions
 
+## v3.5.40 - THE STALLED-QUEUE + RAW-VIEWER RELEASE (2026-12-19)
+
+The owner (AW diagnosis on the ZD230): "RAW accepted yes ... Jobs in
+queue 4 ... but no label print through the printer, also needed view
+option of this raw so it more clear what this raw data this printer
+has received". The 3.5.39 diagnosis caught the REFUSED job; this run
+exposed the NEXT failure mode: the queue accepts the RAW job, the hub
+reports PRINTED, and the spooled jobs never drain to the (stale) USB
+port - while Zebra Browser Print keeps printing over its own USB path.
+
+- THE DIAGNOSIS READS THE QUEUE: EnumJobs (per-job id / doc / status /
+  pages) + EnumPorts (the port list) join the panel; a stalled-queue
+  verdict ("accepted but NOT draining - retick the port, purge, resend")
+  leads the hints, ahead of the generic refusal text.
+- THE STUCK-JOB ACTIONS: POST /diag/printer/action - purge (SetPrinter
+  command 3, Windows queue only, hub history untouched) / resume
+  (command 2); the panel grows both buttons and re-runs the diagnosis.
+- THE RAW VIEWER: RAW rows get an eye button -> /jobs/<id>/file?text=1
+  - glance chips (^XA count, ^PQ qty, ^PW/^LL, ~SD, ^XZ), highlighted
+  ZPL text, hex view, .prn download; the page never prints.
+- GUIDE 8.1b: "The queue ACCEPTED the job but nothing drains" - the
+  stale USB port walkthrough, stuck head job + Purge, bidirectional
+  support, print-directly bypass, the RAW view.
+
 ## v3.5.39 - THE RAW DIAGNOSIS RELEASE (2026-12-19)
 
 The owner: "in real printer when connect it not print but

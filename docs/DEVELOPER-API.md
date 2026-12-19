@@ -440,7 +440,7 @@ curl -X POST http://127.0.0.1:9235/print \
   -d '{"text":"^XA…^XZ","lang":"zpl","title":"Tube 7"}'
 # -> {"ok":true, "printer":"ZDesigner ZD230-203dpi ZPL", "routed_by":"route", …}
 
-### 3.8 GET /diag/printer — why do RAW labels fail on THIS queue (v3.5.39)
+### 3.8 GET /diag/printer — why do RAW labels fail on THIS queue (v3.5.40)
 
 A RAW/ZPL job that dies with `StartDocPrinter failed (winspool error 5)`
 was refused by the DRIVER/QUEUE before one byte was spooled. This
@@ -465,10 +465,45 @@ curl "http://127.0.0.1:9235/diag/printer?name=ZDesigner%20ZD230-203dpi%20ZPL&tok
 * `port` — the same port a **Generic / Text Only** fallback queue must
   use while the vendor driver is broken (labels print RAW through it
   untouched).
+* `queue_jobs` (v3.5.40) — the queued jobs themselves: Windows job id,
+  document name, spooler status, pages printed/total. The STALLED QUEUE
+  is visible: N spooled jobs with 0 pages printed while the hub already
+  reported PRINTED.
+* `ports` (v3.5.40) — every port on the PC (`USB001, USB003, USB005,
+  USB006`). A queue whose `port` is NOT the current one is STALE —
+  Windows hands the printer a NEW USB00x port after every re-plug and
+  the spooled jobs then wait forever; retick the port (Printer
+  properties → Ports), purge the stuck jobs, send a fresh label.
 * `hints` — the targeted fix list; the first hint is what the DEAD row
-  carries. Full walkthrough: the built-in guide section 8.1
+  carries. The stalled-queue verdict leads when the job was ACCEPTED
+  but nothing drains. Full walkthrough: the built-in guide 8.1 + 8.1b
   (`/docs/raw-denied`).
+
+### 3.9 POST /diag/printer/action — purge the stuck jobs / resume the queue (v3.5.40)
+
+```bash
+curl -X POST "http://127.0.0.1:9235/diag/printer/action" \
+  -H "X-AdvPrint-Token: $TOKEN" -H "Content-Type: application/json" \
+  -d '{"name":"ZDesigner ZD230-203dpi ZPL","action":"purge"}'
 ```
+
+* `action:"purge"` — SetPrinter command 3: deletes EVERY job stuck in
+  the WINDOWS spooler queue. The hub's history rows are untouched —
+  the Reprint buttons keep working.
+* `action:"resume"` — SetPrinter command 2: unpauses the queue.
+* The RAW diag panel in the console carries both buttons and re-runs
+  the diagnosis after every press. Windows only; best effort — the
+  answer carries `ok` + a readable `message`.
+
+### 3.10 GET /jobs/<id>/file?text=1 — the RAW VIEWER (v3.5.40)
+
+The History's RAW rows get an eye button that opens the RAW DATA page:
+the EXACT byte stream the hub handed the spooler for that printer —
+at-a-glance chips (`^XA` label count, `^PQ` quantity, `^PW`/`^LL`
+media size, `~SD` darkness, `^XZ` terminator), every `^XX` command
+highlighted, control bytes dotted, a HEX view (first 64 KB) and the
+`.prn` download. Read-only: the page never prints. Default
+(`/jobs/<id>/file` without `text=1`) stays the `.prn` download.
 
 ---
 

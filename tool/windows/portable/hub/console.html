@@ -968,7 +968,7 @@ html[data-frame="flush"] .window{max-width:none;border-radius:0;border:none;box-
             <div class="stat g"><div class="d">7d 17 ok / 1 fail</div><div class="v">94.7%</div><div class="l">Success Rate</div></div>
             <div class="stat w"><div class="d">live</div><div class="v">4</div><div class="l">In Queue</div></div>
             <div class="stat r"><div class="d">1 offline</div><div class="v">3/4</div><div class="l">Printers Ready</div></div>
-            <div class="stat"><div class="d">hub</div><div class="v">v3.5.39</div><div class="l">Version</div></div>
+            <div class="stat"><div class="d">hub</div><div class="v">v3.5.40</div><div class="l">Version</div></div>
           </div>
 
           <!-- v3.2.3: the Quick-actions card is GONE - all six of its
@@ -1954,7 +1954,7 @@ https://reports.example.com/*</textarea>
               </div>
               <div class="frow" style="margin-bottom:8px">
                 <button class="btn small" style="background:#16a34a;border-color:#16a34a;color:#fff;font-weight:700">Download extension ZIP</button>
-                <span class="mono" style="font-size:11px;color:var(--blue-deep)">AdvPrint-Pro-Extension-v3.5.39.zip</span>
+                <span class="mono" style="font-size:11px;color:var(--blue-deep)">AdvPrint-Pro-Extension-v3.5.40.zip</span>
                 <span style="flex:1"></span>
                 <span style="font-size:10.5px;color:var(--muted)">served by this hub &mdash; works from ANY PC on the LAN</span>
               </div>
@@ -4439,29 +4439,76 @@ function showRawDiag(d){
   row("Queue flags", d.attributes);
   row("Spooler status", d.status);
   row("Jobs in queue", d.jobs);
+  /* v3.5.40 THE DIAGNOSIS READS THE QUEUE: the queued jobs themselves
+     (Windows job id / document / status / pages printed) - the stall is
+     VISIBLE: N spooled jobs with 0 pages printed while the hub already
+     said PRINTED - plus the PC's port list, so the STALE USB00x port a
+     re-plug left behind is right there on the panel. */
+  if ((d.queue_jobs || []).length) {
+    var qh = d.queue_jobs[0];
+    rows += '<tr><td style="padding:3px 16px 3px 0;color:#64748b;white-space:nowrap;vertical-align:top">Queue head</td><td style="padding:3px 0;word-break:break-word">' +
+      esc(String(qh.doc || "job")) + ' [Windows job #' + esc(String(qh.id)) +
+      ', ' + esc(String(qh.status || "queued")) + ', pages ' +
+      esc(String(qh.pages_printed || 0)) + '/' + esc(String(qh.pages_total || 0)) + ']</td></tr>';
+    var stuck = 0;
+    d.queue_jobs.forEach(function(q){
+      var s = String(q.status || "");
+      if (s.indexOf("error") >= 0 || s.indexOf("blocked") >= 0 ||
+          s.indexOf("deleting") >= 0 || s.indexOf("offline") >= 0 ||
+          s.indexOf("user-intervention") >= 0 ||
+          (q.pages_printed || 0) === 0) stuck++; });
+    row("Jobs stuck (0 pages printed)", stuck + " of " + d.queue_jobs.length, stuck > 0);
+  }
+  if ((d.ports || []).length > 1 && d.port) {
+    var pl = d.ports.map(function(p){ return String(p.name || ""); });
+    var pnames = pl.join(", ") + "  \u2014 this queue uses " + d.port;
+    row("Ports on this PC", pnames);
+  }
   row("Hub runs as", d.user);
   var hints = (d.hints || []).map(function(h){
     return "<li style='margin:6px 0'>" + esc(h) + "</li>"; }).join("");
   var w = document.createElement("div");
   w.id = "rawdiagbox";
   w.style.cssText = "position:fixed;inset:0;background:rgba(2,6,23,.55);z-index:9999;display:flex;align-items:center;justify-content:center;padding:20px";
+  var rdCanAct = (d.platform === "windows" && d.ok);
   w.innerHTML = '<div style="background:#fff;color:#0f172a;max-width:640px;width:100%;max-height:86vh;overflow:auto;border-radius:14px;box-shadow:0 18px 40px rgba(2,6,23,.35)">' +
-    '<div style="padding:14px 22px;border-bottom:1px solid #e2e8f0;display:flex;align-items:center;gap:10px">' +
+    '<div style="padding:14px 22px;border-bottom:1px solid #e2e8f0;display:flex;align-items:center;gap:10px;flex-wrap:wrap">' +
     '<b style="font-size:15px">RAW diagnosis</b>' +
     '<span style="font-size:12px;color:#64748b;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + esc(d.printer || "") + '</span>' +
+    (rdCanAct ? '<button class="btn small" id="rdpurge" title="Delete every job stuck in this Windows spooler queue (the hub History rows stay untouched)">Purge stuck jobs</button>' : '') +
+    (rdCanAct ? '<button class="btn small" id="rdresume" title="Unpause this queue">Resume queue</button>' : '') +
     '<button class="btn small" id="rdclose" style="margin-left:auto;flex:none">Close</button></div>' +
     '<div style="padding:16px 22px">' +
     '<table style="font-size:13px;border-collapse:collapse;width:100%">' + rows + "</table>" +
     (hints ? '<div style="margin-top:14px;padding:12px 14px;background:#fff8eb;border:1px solid #f6d9a0;border-radius:10px"><b style="display:block;margin-bottom:4px">The fix</b><ul style="margin:0;padding-left:18px;font-size:13px">' + hints + "</ul></div>" : "") +
-    '<p style="margin:12px 0 0;font-size:12px;color:#64748b">Full walkthrough - every cause + the Generic / Text Only fallback: <a href="#" id="rddocs">guide 8.1 - the RAW label job is DEAD (winspool error 5)</a></p>' +
+    '<p style="margin:12px 0 0;font-size:12px;color:#64748b">Full walkthrough - every cause (refused AND stuck) + the Generic / Text Only fallback: <a href="#" id="rddocs">guide 8.1 - the RAW label job is DEAD or stuck</a></p>' +
     "</div></div>";
   document.body.appendChild(w);
   w.addEventListener("click", function(ev){ if (ev.target === w) w.remove(); });
   var c = document.getElementById("rdclose");
   if (c) c.addEventListener("click", function(){ w.remove(); });
+  /* v3.5.40 THE STUCK-JOB ACTIONS: purge = SetPrinter command 3 (delete
+     every queued job - the hub's history rows stay), resume = command 2
+     (unpause). Each press re-runs the diagnosis so the numbers move. */
+  function rdAction(act){
+    return function(){
+      api("/diag/printer/action", { method: "POST",
+          body: { name: d.printer, action: act } })
+        .then(function(r){
+          toast(r.message || (act + " sent"), "ok");
+          return api("/diag/printer?name=" + encodeURIComponent(d.printer));
+        })
+        .then(function(rr){ showRawDiag(rr); })
+        .catch(function(e){ toast(e.message || String(e), "err"); });
+    };
+  }
+  var pg = document.getElementById("rdpurge");
+  if (pg) pg.addEventListener("click", rdAction("purge"));
+  var rs = document.getElementById("rdresume");
+  if (rs) rs.addEventListener("click", rdAction("resume"));
   var dc = document.getElementById("rddocs");
   if (dc) dc.addEventListener("click", function(ev){ ev.preventDefault(); w.remove();
-    try { openDocs("raw-denied", "RAW label refused (winspool error 5)"); } catch (_e) {} });
+    try { openDocs("raw-denied", "RAW label refused (winspool error 5) or stuck in the queue"); } catch (_e) {} });
 }
 function renderPrinters(list){
   printersCache = list || [];
@@ -5130,17 +5177,25 @@ function renderJobs(jobs){
         : "");
       var canStill = ["queued", "held", "printing"].indexOf(j.status) >= 0;
       /* v3.5.2 VIEW FILE: rows that still have the stored file open it
-         in a new tab (inline PDF view). Raw .prn spool files stay
-         download-only (no browser viewer for them) so they get no
-         View button. */
+         in a new tab (inline PDF view). v3.5.40 THE RAW VIEWER: a RAW
+         row gets its own eye button - /jobs/<id>/file?text=1 renders
+         the EXACT bytes the printer received (glance chips, ^XX
+         commands highlighted, hex view, .prn download; never prints).
+         "view option of this raw so it more clear what this raw data
+         this printer has received" - the owner, the ZD230 case. */
       var vw = (j.file_path && j.kind !== "raw")
         ? '<a class="btn small" target="_blank" rel="noopener" title="LOCKED preview - view only, never prints (v3.5.13)" href="' +
           esc(viewFileUrl(j)) + '">&#128065; View</a> '
         : "";
+      var vraw = (j.file_path && j.kind === "raw")
+        ? '<a class="btn small" target="_blank" rel="noopener" title="See the exact RAW bytes this printer received - ZPL commands highlighted, hex view, download (v3.5.40, never prints)" href="' +
+          esc(BASE + "/jobs/" + j.id + "/file?text=1&token=" +
+              encodeURIComponent(TOKEN)) + '">&#128065; RAW</a> '
+        : "";
       td[7].innerHTML = fleetRow
         ? '<span style="font-size:11px;color:var(--muted)">printed on '
           + esc(j.node_name || "another PC") + "</span>"
-        : (vw +
+        : (vraw + vw +
         (canStill ? '<button class="btn small danger" data-cancel="' + j.id + '">Cancel</button>'
                   : '<button class="btn small" data-reprint="' + j.id + '"' +
                     (j.file_path || ["printed", "saved"].indexOf(j.status) >= 0 ? "" : " disabled") +
@@ -5786,7 +5841,7 @@ function renderExt(audit){
     rows.slice(0, 6).forEach(function(r2){
       var tr = tmpl.cloneNode(true), td = tr.querySelectorAll("td");
       td[0].innerHTML = "<b>" + esc(r2.who) + "</b>";
-      td[1].textContent = "v" + (BOOT.version || "3.5.39");
+      td[1].textContent = "v" + (BOOT.version || "3.5.40");
       td[2].textContent = r2.at ? r2.at.slice(11, 19) : "\u2014";
       td[3].innerHTML = '<span class="chip ok"><span class="d"></span>PAIRED</span>';
       tbl.appendChild(tr);
@@ -5808,7 +5863,7 @@ function renderExt(audit){
       m2.textContent = BASE + "/extension/updates.xml";
   });
   var crxChip = document.querySelector("#p-extension .frow .chip.ok");
-  if (crxChip) crxChip.innerHTML = '<span class="d"></span>CRX v' + (BOOT.version || "3.5.39") + " READY";
+  if (crxChip) crxChip.innerHTML = '<span class="d"></span>CRX v' + (BOOT.version || "3.5.40") + " READY";
   /* v3.2.8 STALE-CRX GUARD: ask the hub which package it really
    * serves (/extension/info is open, no token). Older than the hub
    * itself -> Chrome never updates -> browsers keep the old bugs.
@@ -6021,7 +6076,7 @@ async function renderUpdate(res){
    builder stays as the fallback when the guide cannot load.
    ============================================================ */
 function docsHtml(){
-  var v = esc(BOOT.version || "3.5.39");
+  var v = esc(BOOT.version || "3.5.40");
   var ip = esc(BOOT.lan_ip || location.hostname || "127.0.0.1");
   var port = esc(String(BOOT.port || location.port || "9235"));
   var base = "http://" + ip + ":" + port;

@@ -13,6 +13,48 @@ Web page ──► Chrome extension ──► AdvPrint Pro hub (localhost:9235) 
 
 ---
 
+## What's new in v3.5.40 (THE STALLED-QUEUE + RAW-VIEWER RELEASE -
+the diagnosis reads the QUEUE itself, and every RAW row shows the exact
+bytes its printer received)
+
+The 3.5.39 RAW diag caught the REFUSED job (winspool error 5 at
+StartDocPrinter). The owner's next run answered with the NEXT failure
+mode: "RAW accepted yes ... Jobs in queue 4 ... but no label print
+through the printer, also needed view option of this raw so it more
+clear what this raw data this printer has received". Rows #55/#56 said
+PRINTED (WritePrinter succeeded - the spooler accepted the bytes) while
+the queue never drained them to USB005, and Zebra Browser Print kept
+printing because it drives the device directly over USB.
+
+- THE DIAGNOSIS READS THE QUEUE - `winspool_printer_diag` now also
+  EnumJobs (JOB_INFO_1: each queued job's Windows id, document, spooler
+  status, pages printed/total - the stall is visible: N jobs with 0
+  pages printed) and EnumPorts (every port on the PC, so the STALE
+  USB00x port a re-plug left behind is right there on the panel). The
+  hint ladder gained the stalled-queue verdict: "the queue ACCEPTED the
+  RAW job (N spooled) but it is NOT draining to port X - retick the
+  port (Printer properties > Ports, tick the port the device is on
+  NOW), Purge the stuck jobs, send a fresh label".
+- THE STUCK-JOB ACTIONS - `POST /diag/printer/action {name, action}`:
+  `purge` deletes every job stuck in the WINDOWS queue (SetPrinter
+  command 3; the hub's history rows stay untouched, Reprint keeps
+  working), `resume` unpauses it (command 2). The RAW diag panel grows
+  "Purge stuck jobs" + "Resume queue" buttons, shows the queue head +
+  "jobs stuck (0 pages printed) X of N" and the PC's port list, and
+  re-runs the diagnosis after every press.
+- THE RAW VIEWER - every RAW history row with its file on disk gets an
+  eye button -> `/jobs/<id>/file?text=1`: the RAW DATA page renders the
+  EXACT byte stream the hub handed the spooler - an at-a-glance chip
+  row (language, ^XA label count, ^PQ quantity, ^PW/^LL media size,
+  ~SD darkness, ^XZ terminator, encoding, bytes), the full text with
+  every ^XX / ~XX command highlighted (control bytes dotted), a HEX
+  view (offsets + ascii, first 64 KB) and the .prn download. Read-only
+  - the page never prints (Reprint stays the one deliberate way).
+- GUIDE 8.1 grew **8.1b "The queue ACCEPTED the job but nothing
+  drains"**: the stale-USB-port walkthrough first, the stuck head job +
+  Purge, bidirectional support, the print-directly bypass test and the
+  RAW view - version strings everywhere read 3.5.40.
+
 ## What's new in v3.5.39 (THE RAW DIAGNOSIS RELEASE - every refused
 label row explains itself, and the built-in guide is caught up)
 

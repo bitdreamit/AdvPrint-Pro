@@ -1,8 +1,28 @@
-AdvPrint Pro (Advanced Printer) v3.5.39 - START HERE
+AdvPrint Pro (Advanced Printer) v3.5.40 - START HERE
 ====================================================
 by Bit Dream IT - Innovative Healthcare Solutions
 
-QUICK NOTE ON v3.5.39 - THE RAW DIAGNOSIS RELEASE
+QUICK NOTE ON v3.5.40 - THE STALLED-QUEUE + RAW-VIEWER RELEASE
+("RAW accepted yes ... Jobs in queue 4 ... but no label
+print through the printer" + "needed view option of this
+raw") - the diagnosis reads the QUEUE itself and every
+RAW history row shows the EXACT bytes the printer got.
+1. Printers > the Zebra card > RAW diag: it now lists the
+   queued jobs (status, pages printed) and every USB port
+   - if it says "accepted but NOT draining", the port is
+   STALE (Windows gave the printer USB006 after a re-plug,
+   the queue still points at USB005).
+2. Fix: Printer properties > Ports > tick the CURRENT port
+   (unplug + re-plug and watch which port lights up), press
+   Purge stuck jobs, send a fresh label.
+3. The RAW diag panel has Purge stuck jobs / Resume queue
+   buttons now (they only touch the Windows queue - the
+   hub history stays).
+4. The eye button on a RAW history row opens the RAW DATA
+   viewer: language + ^PQ qty + ^PW/^LL + ~SD at a glance,
+   the ZPL with every ^XX highlighted, hex view, download.
+5. Guide 8.1b (/docs/raw-denied) walks every cause.
+QUICK NOTE ON v3.5.39 (CARRIED) - THE RAW DIAGNOSIS RELEASE
 ("in real printer when connect it not print but zdbrowser
 printer print" - #35-#43 Sample label -> ZDesigner ZD230
 DEAD "winspool error 5" while A4 kept printing)
