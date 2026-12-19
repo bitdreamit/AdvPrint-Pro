@@ -78,6 +78,25 @@ mandatory".
   now AUTO-SYNCS those version strings from the release version and
   keeps building (same self-heal philosophy as the install-script
   re-staging).
+- GUIDE REFRESH: the /docs full guide was still the v3.5.19-era text
+  (no Auto-Print rule types, no URL print, no Laravel kit, no printer
+  types). It now covers the CURRENT product: 3.3b Printer types &amp;
+  the TYPE ROUTES card (with fresh console screenshots of the Type
+  selects + the routes card), 3.5b ZPL label pages &amp; raw streams
+  in rules (the lang=escpos pitfall + the inline Content-Disposition
+  warning), 4.4 who prints the job (explicit &gt; type routes &gt;
+  default), 9a printLabel(), 9b printer_type + routed_by +
+  /testprint routing, 9f ONE URL prints one label (GET /print/zpl +
+  POST /print/combo + the Zebra Browser Print 9100 coexistence),
+  9g Laravel (the kit, the text/plain inline route, the server-side
+  printer_type example), the 9e URL map rows, and the config bullet
+  (type_routes + raw-port fallback). New section addresses:
+  /docs/printer-types, /docs/zpl-labels, /docs/laravel (+ the
+  /content/ aliases and TOC cards). The standalone
+  docs/AdvPrint-Pro-Full-Guide.html + .pdf are re-exported from the
+  same embedded text (scripts/export_docs_3538.py), and
+  scripts/shoot_v3538.py / verify_docs_3538.py keep the screenshots
+  and the section checks reproducible.
 
 ## v3.5.37 - THE URL-PRINT RELEASE (2026-12-17)
 
