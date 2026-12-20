@@ -864,6 +864,18 @@ figure.shot figcaption{padding:11px 16px 12px;font-size:13px;line-height:1.55;co
       print retries after 10 s, not 30 s. Set
       <code>hold_grace_seconds: 0</code> (config / API) for the old
       strict wait-forever behavior.</li>
+  <li><b>Zebra Browser Print channel (v3.5.41)</b> &#8212; when the
+      Windows spooler refuses a RAW label (winspool errors 5 / 122 at
+      the document open &#8212; the ZDesigner language-monitor case) and
+      Zebra's OWN Browser Print service is running (127.0.0.1:9100),
+      the hub re-sends the SAME job through it (USB direct, no
+      spooler) and the row prints with a <b>&#9889; via Browser
+      Print</b> note. Mode <code>browserprint_channel</code> (config
+      / POST /config): <code>auto</code> (default &#8212; spooler
+      first), <code>prefer</code> (service first for Zebra queues),
+      <code>off</code>. The RAW diagnosis panel shows the service and
+      carries a <b>Send test via Browser Print</b> button &#8212;
+      guide 8.1c.</li>
   <li><b>Browser</b> &#8212; sends any URL through the hub's headless
       browser: it opens the page, prints it to PDF and feeds the printer
       (used by "page print" rules and the New Job &#8594; URL field).</li>
@@ -1539,6 +1551,59 @@ figure.shot figcaption{padding:11px 16px 12px;font-size:13px;line-height:1.55;co
     USB003, USB005": the ZD230 had MOVED to USB006 after a re-plug.
     Tick USB006 in the Ports tab &#8594; Purge stuck jobs &#8594;
     Reprint &#8594; the label comes out.</div>
+ <p><b>8.1c &#8212; the Zebra Browser Print channel (v3.5.41):</b>
+    your PC showed the worst case: the spooler refused the RAW job
+    with <code>winspool error 122</code>
+    (ERROR_INSUFFICIENT_BUFFER at the document open &#8212; the
+    ZDesigner language monitor refusing it after spooler restarts,
+    purges and USB churn) while <b>Zebra's own Browser Print tool
+    printed the same label fine</b> &#8212; its local Windows service
+    (127.0.0.1:9100, the exact endpoint the official BrowserPrint.js
+    SDK uses) talks to the device <b>directly over USB</b>: no
+    spooler, no queue, no driver document open. Since v3.5.41 the hub
+    speaks that protocol itself and uses it as a SECOND channel:</p>
+ <ul>
+  <li><b>auto (default)</b> &#8212; every RAW job goes through the
+      Windows spooler exactly as before; when the spooler refuses the
+      job <b>before one byte is sent</b> (errors 5 / 122 / any
+      setup-phase refusal), the SAME bytes are re-sent through Browser
+      Print and the label prints. This can never double-print: the
+      fallback only fires when nothing reached the device.</li>
+  <li><b>prefer</b> &#8212; the Browser Print service goes FIRST for
+      Zebra-looking queues (the spooler stays the fallback). Set it
+      with POST /config <code>{"browserprint_channel":
+      "prefer"}</code> or config.json.</li>
+  <li><b>off</b> &#8212; never touch the service (the 3.5.40
+      behaviour).</li>
+ </ul>
+ <ul>
+  <li><b>Device matching is safe:</b> the Windows queue name must
+      match the Browser Print device (exact &#8594; normalized
+      &#8594; contains, e.g. "(Copy 1)"); the wider shortcuts fire only
+      when the queue name itself is Zebra-ish &#8212; an XP-58 receipt
+      can never land on a Zebra.</li>
+  <li><b>You see it everywhere:</b> the history row gets a
+      <b>&#9889; via Browser Print</b> note, the RAW DATA viewer shows
+      a <b>channel</b> chip + the matching hint, the audit trail logs
+      <code>print.browserprint</code> (device, match kind, bytes, the
+      spooler refusal that triggered it), and the RAW diag panel shows
+      <b>Zebra Browser Print: RUNNING</b> + the RAW fallback channel
+      mode.</li>
+  <li><b>Prove it in one click:</b> the RAW diag panel's
+      <b>Send test via Browser Print</b> button sends a small ZPL test
+      label straight through the service (POST
+      /diag/browserprint/test) &#8212; when it comes out of the printer
+      while the spooler path refuses, the channel is proven and
+      refused real labels will ride it automatically.</li>
+ </ul>
+ <div class="ex"><b class="exb">Example</b>"#70/#71 Sample label
+    &#8594; ZDesigner ZD230-203dpi ZPL &#8594; DEAD StartDocPrinter
+    failed (winspool error 122 / ERROR_INSUFFICIENT_BUFFER)" while
+    Browser Print printed the same label: v3.5.41 auto mode re-sends
+    that label through the service (device <i>ZDesigner ZD230-203dpi
+    ZPL</i>, USB direct) and the row prints with <b>&#9889; via
+    Browser Print</b>. The spooler itself is still worth fixing
+    (8.1b) &#8212; the channel is the safety net while you do.</div>
 </div>
 
 <!-- ============================================================ -->
@@ -1630,7 +1695,10 @@ await window.advprint.print({            // the full form
      the vendor driver (ZDesigner) &#8212; if the printer card's RAW diag
      button says <code>Microsoft IPP Class Driver</code>, the driver was
      replaced (Windows protected print mode) and RAW is refused &#8212;
-     <a href="#raw-denied">8.1</a>.</p>
+     <a href="#raw-denied">8.1</a>. And when the spooler refuses a
+     RAW job anyway (errors 5 / 122) while Zebra's Browser Print
+     service is running, refused labels print through it
+     automatically &#8212; <a href="#raw-denied">8.1c</a>.</p>
  </div>
 
  <h3>9e. URL &amp; token map</h3>
@@ -1666,6 +1734,13 @@ await window.advprint.print({            // the full form
   <tr><td><code>/jobs/{id}/file?text=1</code></td><td>the RAW DATA
       viewer - the exact bytes the printer received (8.1b)</td>
       <td>token</td></tr>
+  <tr><td><code>/diag/browserprint?name=</code></td><td>the Zebra
+      Browser Print service facts (running? version? devices?) +
+      which device would carry this queue (8.1c)</td><td>token</td></tr>
+  <tr><td><code>POST /diag/browserprint/test</code></td><td>send the
+      small ZPL test label through Browser Print NOW
+      <code>{name, text?}</code> - proves the channel end to end
+      (8.1c)</td><td>token</td></tr>
   <tr><td><code>/send?token=</code></td><td>phone upload portal</td>
       <td>token</td></tr>
   <tr><td><code>/jobs?limit=</code> &#183;

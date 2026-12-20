@@ -968,7 +968,7 @@ html[data-frame="flush"] .window{max-width:none;border-radius:0;border:none;box-
             <div class="stat g"><div class="d">7d 17 ok / 1 fail</div><div class="v">94.7%</div><div class="l">Success Rate</div></div>
             <div class="stat w"><div class="d">live</div><div class="v">4</div><div class="l">In Queue</div></div>
             <div class="stat r"><div class="d">1 offline</div><div class="v">3/4</div><div class="l">Printers Ready</div></div>
-            <div class="stat"><div class="d">hub</div><div class="v">v3.5.40</div><div class="l">Version</div></div>
+            <div class="stat"><div class="d">hub</div><div class="v">v3.5.41</div><div class="l">Version</div></div>
           </div>
 
           <!-- v3.2.3: the Quick-actions card is GONE - all six of its
@@ -1954,7 +1954,7 @@ https://reports.example.com/*</textarea>
               </div>
               <div class="frow" style="margin-bottom:8px">
                 <button class="btn small" style="background:#16a34a;border-color:#16a34a;color:#fff;font-weight:700">Download extension ZIP</button>
-                <span class="mono" style="font-size:11px;color:var(--blue-deep)">AdvPrint-Pro-Extension-v3.5.40.zip</span>
+                <span class="mono" style="font-size:11px;color:var(--blue-deep)">AdvPrint-Pro-Extension-v3.5.41.zip</span>
                 <span style="flex:1"></span>
                 <span style="font-size:10.5px;color:var(--muted)">served by this hub &mdash; works from ANY PC on the LAN</span>
               </div>
@@ -4465,6 +4465,21 @@ function showRawDiag(d){
     row("Ports on this PC", pnames);
   }
   row("Hub runs as", d.user);
+  /* v3.5.41 THE BROWSER-PRINT CHANNEL: the Zebra Browser Print service
+     facts right next to the spooler facts - when the service answers,
+     every REFUSED RAW job is re-sent through it automatically (USB
+     direct, no spooler), so the channel + its mode live on this panel. */
+  var bp = d.browserprint || {};
+  row("Zebra Browser Print", bp.available
+    ? ("RUNNING" + (bp.version ? " v" + bp.version : "") +
+       ((bp.devices || []).length ? " \u2014 " + (bp.devices || []).join(", ")
+        : ""))
+    : "not detected (start Zebra Browser Print / Zebra Setup Utilities)",
+    false);
+  row("RAW fallback channel", String(bp.channel || "auto") +
+    (bp.available
+      ? " \u2014 refused RAW jobs re-sent via Browser Print"
+      : " \u2014 armed when the Browser Print service is running"));
   var hints = (d.hints || []).map(function(h){
     return "<li style='margin:6px 0'>" + esc(h) + "</li>"; }).join("");
   var w = document.createElement("div");
@@ -4477,6 +4492,9 @@ function showRawDiag(d){
     '<span style="font-size:12px;color:#64748b;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + esc(d.printer || "") + '</span>' +
     (rdCanAct ? '<button class="btn small" id="rdpurge" title="Delete every job stuck in this Windows spooler queue (the hub History rows stay untouched)">Purge stuck jobs</button>' : '') +
     (rdCanAct ? '<button class="btn small" id="rdresume" title="Unpause this queue">Resume queue</button>' : '') +
+    (((d.browserprint || {}).available)
+      ? '<button class="btn small" id="rdtest" title="Send a small ZPL test label NOW through the Zebra Browser Print service (USB direct, no spooler) - when it comes out of the printer, the channel is proven">Send test via Browser Print</button>'
+      : '') +
     '<button class="btn small" id="rdclose" style="margin-left:auto;flex:none">Close</button></div>' +
     '<div style="padding:16px 22px">' +
     '<table style="font-size:13px;border-collapse:collapse;width:100%">' + rows + "</table>" +
@@ -4506,6 +4524,19 @@ function showRawDiag(d){
   if (pg) pg.addEventListener("click", rdAction("purge"));
   var rs = document.getElementById("rdresume");
   if (rs) rs.addEventListener("click", rdAction("resume"));
+  /* v3.5.41 THE BROWSER-PRINT CHANNEL: the deliberate test - one small
+     ZPL label straight through Zebra's service. The RAW DATA viewer
+     stays read-only; THIS button prints on purpose (audited). */
+  var tb = document.getElementById("rdtest");
+  if (tb) tb.addEventListener("click", function(){
+    tb.disabled = true;
+    api("/diag/browserprint/test", { method: "POST",
+        body: { name: d.printer } })
+      .then(function(r){ toast(r.message ||
+        "test label sent via Browser Print", "ok"); },
+        function(e){ toast(e.message || String(e), "err"); })
+      .then(function(){ tb.disabled = false; });
+  });
   var dc = document.getElementById("rddocs");
   if (dc) dc.addEventListener("click", function(ev){ ev.preventDefault(); w.remove();
     try { openDocs("raw-denied", "RAW label refused (winspool error 5) or stuck in the queue"); } catch (_e) {} });
@@ -5174,7 +5205,18 @@ function renderJobs(jobs){
           + 'word-break:break-word" title="' + esc(_why) + '">'
           + esc(_why.slice(0, 90)) + (_why.length > 90 ? "\u2026" : "")
           + "</div>"
-        : "");
+        : "")
+        /* v3.5.41 THE BROWSER-PRINT CHANNEL: the row says WHEN Zebra's
+           own service carried it (the spooler refused the RAW job and
+           the auto-fallback re-sent the same bytes USB-direct). */
+        + (j.channel === "browser-print"
+          ? '<div style="font-size:10px;font-weight:700;color:#0e7490;'
+            + 'margin-top:2px" title="The Windows spooler refused this RAW'
+            + ' job before any byte was sent, so the SAME bytes were'
+            + ' re-sent through the Zebra Browser Print service (USB'
+            + ' direct, no spooler) - the details are in the audit trail">'
+            + "\u26A1 via Browser Print</div>"
+          : "");
       var canStill = ["queued", "held", "printing"].indexOf(j.status) >= 0;
       /* v3.5.2 VIEW FILE: rows that still have the stored file open it
          in a new tab (inline PDF view). v3.5.40 THE RAW VIEWER: a RAW
@@ -5841,7 +5883,7 @@ function renderExt(audit){
     rows.slice(0, 6).forEach(function(r2){
       var tr = tmpl.cloneNode(true), td = tr.querySelectorAll("td");
       td[0].innerHTML = "<b>" + esc(r2.who) + "</b>";
-      td[1].textContent = "v" + (BOOT.version || "3.5.40");
+      td[1].textContent = "v" + (BOOT.version || "3.5.41");
       td[2].textContent = r2.at ? r2.at.slice(11, 19) : "\u2014";
       td[3].innerHTML = '<span class="chip ok"><span class="d"></span>PAIRED</span>';
       tbl.appendChild(tr);
@@ -5863,7 +5905,7 @@ function renderExt(audit){
       m2.textContent = BASE + "/extension/updates.xml";
   });
   var crxChip = document.querySelector("#p-extension .frow .chip.ok");
-  if (crxChip) crxChip.innerHTML = '<span class="d"></span>CRX v' + (BOOT.version || "3.5.40") + " READY";
+  if (crxChip) crxChip.innerHTML = '<span class="d"></span>CRX v' + (BOOT.version || "3.5.41") + " READY";
   /* v3.2.8 STALE-CRX GUARD: ask the hub which package it really
    * serves (/extension/info is open, no token). Older than the hub
    * itself -> Chrome never updates -> browsers keep the old bugs.

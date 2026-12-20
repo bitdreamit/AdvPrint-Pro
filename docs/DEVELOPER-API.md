@@ -505,6 +505,59 @@ highlighted, control bytes dotted, a HEX view (first 64 KB) and the
 `.prn` download. Read-only: the page never prints. Default
 (`/jobs/<id>/file` without `text=1`) stays the `.prn` download.
 
+### 3.11 THE BROWSER-PRINT CHANNEL — Zebra's own service as a second RAW path (v3.5.41)
+
+When the Windows spooler refuses a RAW label in the SETUP phase
+(`StartDocPrinter failed (winspool error 122 / ERROR_INSUFFICIENT_BUFFER)`
+— the ZDesigner language-monitor refusal — or the classic error 5)
+while Zebra's own **Browser Print** tool prints the same label fine,
+the hub can use that channel itself: its local Windows service
+(`127.0.0.1:9100`) drives the device **directly over USB** — no
+spooler, no queue, no driver document open. The hub speaks the exact
+protocol the official BrowserPrint.js SDK speaks (GET `/available`,
+GET `/default?type=printer`, GET `/config`, POST `/write`
+`{device, data}`; any non-ASCII payload rides the multipart blob
+write byte-exact).
+
+**Config — `browserprint_channel`** (config.json or POST /config,
+validated `auto|prefer|off`):
+
+* `auto` (default) — spooler first, exactly the old path; when the
+  spooler refuses the job BEFORE one byte is sent, the SAME bytes are
+  re-sent through Browser Print and the row prints. Cannot
+  double-print: the fallback only fires on a setup-phase refusal.
+* `prefer` — Browser Print first for Zebra-looking queues; the
+  spooler stays the fallback.
+* `off` — never touch the service (the 3.5.40 behaviour).
+
+**Endpoints:**
+
+```bash
+# the service facts + which device would carry this queue (read-only)
+curl "http://127.0.0.1:9235/diag/browserprint?name=ZDesigner%20ZD230-203dpi%20ZPL&token=$TOKEN"
+
+# send the small ZPL test label through Browser Print NOW
+curl -X POST "http://127.0.0.1:9235/diag/browserprint/test" \
+  -H "X-AdvPrint-Token: $TOKEN" -H "Content-Type: application/json" \
+  -d '{"name":"ZDesigner ZD230-203dpi ZPL"}'
+# optional: {"text":"^XA...^XZ"} sends YOUR label instead of the sample
+```
+
+**Device matching ladder** (never the wrong device): exact queue name
+→ normalized name → containment (`(Copy 1)` renames) → manufacturer /
+service-default shortcut — the last two fire ONLY when the target
+queue name itself is Zebra-ish (`zebra`, `zdesigner`, `zdNNN`), so an
+XP-58 receipt can never land on a Zebra.
+
+**The trail:** a carried job gets `channel:"browser-print"` on the row
+(the console History shows a ⚡ *via Browser Print* note; the RAW DATA
+viewer shows the *channel* chip + the matching hint), the audit trail
+logs `print.browserprint` (device, match kind, bytes, the spooler
+refusal that triggered it), `/health` carries `browserprint` +
+`browserprint_channel`, and the RAW diag panel shows the service +
+the **Send test via Browser Print** button. Guide 8.1c:
+`/docs/raw-denied`.
+
 ---
 
 ## 4. Printing to MULTIPLE printers — one PC

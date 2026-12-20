@@ -1,6 +1,37 @@
 # Changelog - AdvPrint Pro (Advanced Printer)
 by Bit Dream IT - Innovative Healthcare Solutions
 
+## v3.5.41 - THE BROWSER-PRINT CHANNEL RELEASE (2026-12-19)
+
+The owner: the RAW DATA view works (job #71 shows the exact 301-byte
+ZPL), but rows #70/#71 die with a NEW failure mode - "StartDocPrinter
+failed (winspool error 122)" (ERROR_INSUFFICIENT_BUFFER at the
+document open - the ZDesigner language-monitor refusal) - while
+"browser printer zebra own print well printer". The owner shipped the
+official BrowserPrint.js-3.1.250 SDK. This release makes the hub speak
+that protocol itself, so a wedged spooler can no longer swallow a
+label.
+
+- THE BROWSER-PRINT CLIENT: the hub talks to Zebra's own local service
+  (127.0.0.1:9100 - GET /available, GET /default, GET /config,
+  POST /write {device, data}; non-ASCII payloads ride the multipart
+  blob write byte-exact), with a 5 s cached, best-effort probe.
+- THE AUTO-FALLBACK: browserprint_channel = auto (default - spooler
+  first, refused SETUP-phase jobs re-sent through Browser Print) |
+  prefer (service first for Zebra queues) | off. Cannot double-print:
+  the fallback fires only when nothing reached the device.
+- THE PROOF ON THE ROW: jobs.channel = "browser-print", the ONE-UI
+  row shows a 'via Browser Print' note, the RAW DATA viewer grows a
+  channel chip + hint, the audit logs print.browserprint.
+- THE DIAG GROWS THE CHANNEL: /diag/browserprint (facts + device
+  match), POST /diag/browserprint/test (the small ZPL test label
+  through the service), /health browserprint + browserprint_channel,
+  RAW diag panel shows the service + 'Send test via Browser Print',
+  StartDocPrinter errors decode the winspool code (122 =
+  ERROR_INSUFFICIENT_BUFFER, 5 = ERROR_ACCESS_DENIED).
+- GUIDE 8.1c "The Zebra Browser Print channel" + the 9e URL map rows +
+  docs/DEVELOPER-API.md 3.11.
+
 ## v3.5.40 - THE STALLED-QUEUE + RAW-VIEWER RELEASE (2026-12-19)
 
 The owner (AW diagnosis on the ZD230): "RAW accepted yes ... Jobs in

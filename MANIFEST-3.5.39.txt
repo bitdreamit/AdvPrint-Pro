@@ -1,27 +1,26 @@
-AdvPrint Pro (Advanced Printer) v3.5.40 - SOURCE MANIFEST
+AdvPrint Pro (Advanced Printer) v3.5.39 - SOURCE MANIFEST
 
-FILE COUNT (without this manifest): 401
-TOTAL SIZE: 62395607 bytes
+FILE COUNT (without this manifest): 397
+TOTAL SIZE: 61304287 bytes
 
         87 .gitignore
-    257293 CHANGELOG.md
+    255881 CHANGELOG.md
       1963 FIX-FIREWALL.bat
       2807 INSTALL-FIX.txt
       1068 LICENSE
       2127 README-BUILDKIT.txt
-    117937 README.md
+    115358 README.md
       7158 RELEASE-NOTES-v3.5.38.md
       4531 RELEASE-NOTES-v3.5.39.md
-      3891 RELEASE-NOTES-v3.5.40.md
-     38735 START-HERE.txt
+     37644 START-HERE.txt
        108 VERSION.txt
       1464 build.cmd
      41796 docs/API.md
     260046 docs/AdvPrint-Pro-3.1.2-BUILD-and-DEPLOY-Guide.pdf
     152449 docs/AdvPrint-Pro-AllInOne-UI-Design-v3.1.3.html
     394096 docs/AdvPrint-Pro-Console-UI-Template-v3.5.1-ProTheme.html
-   1852148 docs/AdvPrint-Pro-Full-Guide.html
-   4770647 docs/AdvPrint-Pro-Full-Guide.pdf
+   1653228 docs/AdvPrint-Pro-Full-Guide.html
+   4378559 docs/AdvPrint-Pro-Full-Guide.pdf
      11786 docs/AdvPrint-Pro-v3.2.0-A-to-Z-DEV-GUIDE.md
    1057982 docs/AdvPrint-Pro-v3.2.0-ONE-UI-preview.png
      15180 docs/AdvPrint-Pro-v3.2.1-A-to-Z-DEV-GUIDE.md
@@ -50,7 +49,7 @@ TOTAL SIZE: 62395607 bytes
      17347 docs/BUILD-and-DEPLOY-Guide.html
       3328 docs/CENTER-CHILD-PCS (1).md
       3328 docs/CENTER-CHILD-PCS.md
-     41298 docs/DEVELOPER-API.md
+     39392 docs/DEVELOPER-API.md
       5321 docs/ENTERPRISE.md
      10149 docs/EXTENSION-API.md
       6883 docs/EXTENSION-TEST.md
@@ -204,7 +203,7 @@ TOTAL SIZE: 62395607 bytes
      73640 prebuilt/AdvPrint-Pro-Crx-3.5.4.zip
      74453 prebuilt/AdvPrint-Pro-Extension-3.5.4.zip
   10178097 prebuilt/AdvPrint-Pro-Setup-3.5.4.exe
-     94612 prebuilt/AdvPrint-Pro.crx
+     94609 prebuilt/AdvPrint-Pro.crx
     363500 prebuilt/advprint-pro_3.5.4_all.deb
        959 run_hub.bat
        708 run_hub.sh
@@ -244,7 +243,6 @@ TOTAL SIZE: 62395607 bytes
       4924 scripts/embed_console.py
       3162 scripts/export_docs_3538.py
       3754 scripts/export_docs_3539.py
-      3751 scripts/export_docs_3540.py
       9093 scripts/live_ipp_smoke.py
       7000 scripts/live_ipp_smoke_v346.py
       6638 scripts/package_3510.py
@@ -271,7 +269,6 @@ TOTAL SIZE: 62395607 bytes
       7151 scripts/package_3537.py
       8596 scripts/package_3538.py
       7233 scripts/package_3539.py
-      7283 scripts/package_3540.py
       5625 scripts/patch_3513_console.py
      18831 scripts/patch_3513_hub.py
       6291 scripts/patch_3529_console.py
@@ -299,7 +296,6 @@ TOTAL SIZE: 62395607 bytes
       8748 scripts/shoot_v3518.py
       9733 scripts/shoot_v3519.py
       4488 scripts/shoot_v3538.py
-      8170 scripts/shoot_v3540.py
      14462 scripts/shots_3529.py
       3805 scripts/smoke_v328.py
       7041 scripts/smoke_v329.py
@@ -346,14 +342,14 @@ TOTAL SIZE: 62395607 bytes
    1305915 scripts/v3519_guide_template.html
       3000 scripts/verify_docs_3538.py
      11590 tool/crx3.py
-   3545915 tool/unix/hub/advprint.py
-    502880 tool/unix/hub/console.html
-     94612 tool/unix/hub/extension/AdvPrint-Pro.crx
+   3314226 tool/unix/hub/advprint.py
+    499459 tool/unix/hub/console.html
+     94609 tool/unix/hub/extension/AdvPrint-Pro.crx
       8368 tool/unix/hub/gui_app.py
      34810 tool/windows/portable/hub/advprint.ico
-   3545915 tool/windows/portable/hub/advprint.py
-    502880 tool/windows/portable/hub/console.html
-     94612 tool/windows/portable/hub/extension/AdvPrint-Pro.crx
+   3314226 tool/windows/portable/hub/advprint.py
+    499459 tool/windows/portable/hub/console.html
+     94609 tool/windows/portable/hub/extension/AdvPrint-Pro.crx
       8368 tool/windows/portable/hub/gui_app.py
       7433 tool/windows/portable/hub/service/AdvPrintProService.cs
      10559 tool/windows/portable/hub/service_main.py
